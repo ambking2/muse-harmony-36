@@ -68,7 +68,7 @@ function sample(y: number, keys: number[], poses: Pose[]): Pose {
 function Crystal({ className, topY, bottomY }: { className: string; topY: MotionValue<number>; bottomY: MotionValue<number> }) {
   const faces = [0, 1, 2, 3, 4, 5];
   const half = (cls: string) => (
-    <motion.div className={`wm-half ${cls}`} style={cls === "wm-half-t" ? { y: topY } : { y: bottomY }}>
+    <motion.div className={`wm-half ${cls}`} style={cls === "wm-half-t" ? { y: topY, rotateX: 0 } : { y: bottomY, rotateX: 180 }}>
       {faces.map((i) => (
         <i key={i} className={`wm-face${i % 2 ? " wm-face-bright" : ""}${i % 3 === 0 ? " wm-face-muted" : ""}`} style={vars({ "--a": `${i * 60}deg`, "--ga": `${(i * 57 + 20) % 360}deg` })} />
       ))}
