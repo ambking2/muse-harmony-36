@@ -2,7 +2,7 @@ import { createFileRoute, Link, useRouter } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { motion } from "framer-motion";
-import { GlassButton, GlassSelect } from "@/components/liquid-glass";
+import { GlassActionButton, GlassButton, GlassSelect } from "@/components/liquid-glass";
 import {
   GlassButtonGroup,
   GlassButtonGroupItem,
@@ -249,9 +249,28 @@ export function NowPlayingOverlay() {
                     <Library /> {inLibrary ? "حذف از کتابخانه" : "افزودن به کتابخانه"}
                   </GlassMenuItem>
                   <GlassMenuSeparator />
-                  <GlassMenuItem disabled={downloaded} onSelect={() => void downloadTrack(track, quality)}>
-                    <Download /> {downloaded ? "دانلود شده" : "دانلود برای پخش آفلاین"}
-                  </GlassMenuItem>
+                  <div className="px-2 py-2">
+                    <GlassActionButton
+                      type="button"
+                      material="tinted"
+                      size="sm"
+                      icon={<Download className="size-4" />}
+                      className="w-full bg-ios-surface/60 text-foreground"
+                      disabled={downloaded}
+                      pendingLabel="در حال دانلود…"
+                      successLabel="دانلود شد"
+                      onAction={async () => {
+                        await downloadTrack(track, quality);
+                        const id = track.source + ":" + track.id + ":" + quality;
+                        const saved = useLibrary.getState().downloads.find((item) => item.id === id);
+                        if (saved?.status !== "done") {
+                          throw new Error("Offline download did not complete");
+                        }
+                      }}
+                    >
+                      {downloaded ? "دانلود شده" : "دانلود برای پخش آفلاین"}
+                    </GlassActionButton>
+                  </div>
                   <div className="px-2 py-2">
                     <GlassSelect
                       label="کیفیت صدا"
