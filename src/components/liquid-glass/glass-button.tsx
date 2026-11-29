@@ -50,7 +50,7 @@ export function GlassButton({
 }: GlassButtonProps) {
   const child = asChild ? Children.only(children) as ReactElement<{ className?: string; children?: ReactNode }> : null
   const own = asChild ? `${child?.props.className ?? ''} ${className}` : className
-  const corners = /(^|\\s)!?rounded-/.test(own) ? '' : 'rounded-full'
+  const corners = /(^|\s)!?rounded-/.test(own) ? '' : 'rounded-full'
   const classes = cn(
     'inline-flex shrink-0 cursor-pointer items-center justify-center font-semibold whitespace-nowrap select-none outline-none focus-visible:ring-2 focus-visible:ring-[#3291FF] focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-40 aria-disabled:opacity-40 [&_svg]:shrink-0',
     corners,
