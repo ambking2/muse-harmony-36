@@ -48,6 +48,32 @@ const fa = (n: number) => n.toLocaleString("fa-IR");
 
 function HomeExperience() {
   const reduce = !!useReducedMotion();
+  const [quality, setQuality] = useState<"high" | "low">("high");
+  useEffect(() => {
+    const nav = navigator as Navigator & { deviceMemory?: number };
+    const compactTouch = window.matchMedia("(pointer: coarse)").matches && window.innerWidth < 700;
+    if ((nav.hardwareConcurrency || 8) <= 4 || (nav.deviceMemory || 8) <= 4 || compactTouch) setQuality("low");
+    let raf = 0;
+    let started = 0;
+    let previous = 0;
+    let frames = 0;
+    let elapsed = 0;
+    let sampling = false;
+    const sample = (now: number) => {
+      if (!started) started = now;
+      if (previous) { elapsed += now - previous; frames += 1; }
+      previous = now;
+      if (now - started < 1500) raf = requestAnimationFrame(sample);
+      else { sampling = false; if (frames > 10 && elapsed / frames > 24) setQuality("low"); }
+    };
+    const onScroll = () => {
+      if (sampling) return;
+      sampling = true; started = 0; previous = 0; frames = 0; elapsed = 0;
+      raf = requestAnimationFrame(sample);
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => { window.removeEventListener("scroll", onScroll); if (raf) cancelAnimationFrame(raf); };
+  }, []);
   const mounted = useMounted();
   const current = usePlayer((state) => state.queue[state.index]);
   const history = useLibrary((state) => state.history);
@@ -107,8 +133,8 @@ function HomeExperience() {
   } as CSSProperties;
 
   return (
-    <div className={`wm-page${reduce ? " wm-reduced" : ""}`} style={pageStyle}>
-      <CrystalScene anchorIds={anchorIds} reduce={reduce} />
+    <div className={`wm-page${reduce ? " wm-reduced" : ""}`} data-quality={quality} style={pageStyle}>
+      <CrystalScene anchorIds={anchorIds} reduce={reduce} quality={quality} />
       <EdgeRail chapters={chapters} reduce={reduce} />
       <Hero reduce={reduce} onOverview={() => scrollToId("wm-overview", reduce)} />
 

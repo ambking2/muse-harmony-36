@@ -90,11 +90,11 @@ const BANDS = [
   { y: 22, h: 16, r: 224 },
 ];
 
-function Ring({ spread }: { spread: MotionValue<number> }) {
+function Ring({ spread, quality }: { spread: MotionValue<number>; quality: "high" | "low" }) {
   return (
     <motion.div className="wm-ring3d" style={{ scale: spread }}>
-      {BANDS.map((band, b) =>
-        Array.from({ length: SEGMENTS }, (_, i) => (
+      {(quality === "low" ? [BANDS[1]] : BANDS).map((band, b) =>
+        Array.from({ length: quality === "low" ? 12 : SEGMENTS }, (_, i) => (
           <i
             key={`${b}-${i}`}
             className="wm-seg"
@@ -114,7 +114,7 @@ function Ring({ spread }: { spread: MotionValue<number> }) {
   );
 }
 
-export function CrystalScene({ anchorIds, reduce }: { anchorIds: string[]; reduce: boolean }) {
+export function CrystalScene({ anchorIds, reduce, quality }: { anchorIds: string[]; reduce: boolean; quality: "high" | "low" }) {
   const { scrollY } = useScroll();
   const keysRef = useRef<number[]>([0]);
   const posesRef = useRef<Pose[]>([poseFor(0, 1, false)]);
@@ -179,14 +179,14 @@ export function CrystalScene({ anchorIds, reduce }: { anchorIds: string[]; reduc
   const px = useSpring(pxRaw, { stiffness: 60, damping: 18 });
   const py = useSpring(pyRaw, { stiffness: 60, damping: 18 });
   useEffect(() => {
-    if (reduce) return;
+    if (reduce || quality === "low" || !window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
     const on = (e: PointerEvent) => {
       pxRaw.set(e.clientX / window.innerWidth - 0.5);
       pyRaw.set(e.clientY / window.innerHeight - 0.5);
     };
     window.addEventListener("pointermove", on, { passive: true });
     return () => window.removeEventListener("pointermove", on);
-  }, [reduce, pxRaw, pyRaw]);
+  }, [reduce, quality, pxRaw, pyRaw]);
 
   const pose = useTransform([scrollY, tick], ([y]) =>
     sample(y as number, keysRef.current, posesRef.current),
@@ -258,7 +258,7 @@ export function CrystalScene({ anchorIds, reduce }: { anchorIds: string[]; reduc
               <div className="wm-ringtilt">
                 <motion.div className="wm-ringaxis" style={reduce ? undefined : { rotateX: tilt }}>
                   <motion.div style={reduce ? undefined : { rotateY: ringSpin }} className="wm-ringspin">
-                    <Ring spread={ringSpread} />
+                    <Ring spread={ringSpread} quality={quality} />
                   </motion.div>
                 </motion.div>
               </div>
