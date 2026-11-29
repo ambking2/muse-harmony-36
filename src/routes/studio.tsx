@@ -1,4 +1,3 @@
-import { GlassButton } from "@/components/liquid-glass";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { motion, useReducedMotion, useScroll, useSpring } from "framer-motion";
 import { ArrowLeft, ArrowUpLeft, Check, Mail, MapPin, Phone } from "lucide-react";
@@ -605,12 +604,12 @@ function Contact() {
                 </div>
               </div>
 
-              <GlassButton material="tinted" pull={false}
+              <button
                 type="submit"
                 className="mt-8 min-h-14 w-full border-2 border-[var(--ink)] bg-[var(--ink)] px-6 text-lg font-black text-[var(--paper)] transition-none hover:bg-[var(--pink)] hover:text-[var(--ink)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--cyan)]"
               >
                 فرستادن
-              </GlassButton>
+              </button>
             </form>
           )}
         </div>

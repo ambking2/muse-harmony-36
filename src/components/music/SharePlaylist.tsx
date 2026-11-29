@@ -1,4 +1,3 @@
-import { GlassButton } from "@/components/liquid-glass";
 import { useEffect, useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
@@ -109,12 +108,12 @@ export function SharePlaylist({
 
   return (
     <>
-      <GlassButton material="tinted" pull={false}
+      <button
         onClick={() => setOpen(true)}
         className="glass flex items-center gap-2 rounded-full px-4 py-2.5 text-sm"
       >
         <Share2 className="size-4" /> اشتراک‌گذاری
-      </GlassButton>
+      </button>
 
       {open && (
         <div
@@ -137,22 +136,22 @@ export function SharePlaylist({
                   نسخه روی سرور ساخته می‌شود.
                 </p>
                 <div className="mt-5 grid gap-2">
-                  <GlassButton material="tinted" pull={false}
+                  <button
                     onClick={() => publish.mutate(true)}
                     disabled={publish.isPending}
                     className="flex items-center gap-3 rounded-2xl bg-primary px-5 py-3 text-sm font-semibold text-primary-foreground transition hover:bg-primary/90 disabled:opacity-50"
                   >
                     <Globe className="size-4" />
                     عمومی — هر کسی با لینک باز کند
-                  </GlassButton>
-                  <GlassButton material="tinted" pull={false}
+                  </button>
+                  <button
                     onClick={() => publish.mutate(false)}
                     disabled={publish.isPending}
                     className="glass flex items-center gap-3 rounded-2xl px-5 py-3 text-sm font-semibold transition hover:bg-accent disabled:opacity-50"
                   >
                     <Lock className="size-4" />
                     خصوصی — فقط با لینک
-                  </GlassButton>
+                  </button>
                 </div>
               </>
             ) : (
@@ -167,7 +166,7 @@ export function SharePlaylist({
                   >
                     {url}
                   </code>
-                  <GlassButton material="tinted" pull={false}
+                  <button
                     onClick={async () => {
                       await navigator.clipboard.writeText(url);
                       setCopied(true);
@@ -177,7 +176,7 @@ export function SharePlaylist({
                   >
                     {copied ? <Check className="size-4" /> : <Copy className="size-4" />}
                     {copied ? "کپی شد" : "کپی"}
-                  </GlassButton>
+                  </button>
                 </div>
 
                 <div className="mt-5 flex gap-2">
@@ -187,7 +186,7 @@ export function SharePlaylist({
                       [false, "خصوصی", Lock],
                     ] as const
                   ).map(([value, label, Icon]) => (
-                    <GlassButton material="tinted" pull={false}
+                    <button
                       key={label}
                       onClick={() => publish.mutate(value)}
                       disabled={publish.isPending || remote.isPublic === value}
@@ -200,7 +199,7 @@ export function SharePlaylist({
                     >
                       <Icon className="size-4" />
                       {label}
-                    </GlassButton>
+                    </button>
                   ))}
                 </div>
                 <p className="mt-3 text-xs leading-relaxed text-muted-foreground">
@@ -210,12 +209,12 @@ export function SharePlaylist({
               </>
             )}
 
-            <GlassButton material="tinted" pull={false}
+            <button
               onClick={() => setOpen(false)}
               className="mt-5 w-full rounded-2xl py-2.5 text-sm text-muted-foreground hover:text-foreground"
             >
               بستن
-            </GlassButton>
+            </button>
           </div>
         </div>
       )}

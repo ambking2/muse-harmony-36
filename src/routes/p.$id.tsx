@@ -1,4 +1,3 @@
-import { GlassButton } from "@/components/liquid-glass";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { EyeOff, Globe, Play, Shuffle } from "lucide-react";
 import { toast } from "sonner";
@@ -99,11 +98,11 @@ function SharedPlaylistPage() {
 
           {tracks.length > 0 && (
             <div className="flex flex-wrap gap-2">
-              <GlassButton material="tinted" pull={false} type="button" onClick={() => playQueue(tracks)} className="btn btn-filled">
+              <button type="button" onClick={() => playQueue(tracks)} className="btn btn-filled">
                 <Play className="size-4 fill-current" strokeWidth={0} />
                 پخش
-              </GlassButton>
-              <GlassButton material="tinted" pull={false}
+              </button>
+              <button
                 type="button"
                 onClick={() => {
                   toggleShuffle();
@@ -113,8 +112,8 @@ function SharedPlaylistPage() {
               >
                 <Shuffle className="size-4" strokeWidth={2} />
                 تصادفی
-              </GlassButton>
-              <GlassButton material="tinted" pull={false}
+              </button>
+              <button
                 type="button"
                 onClick={() => {
                   tracks.forEach(addToLibrary);
@@ -125,7 +124,7 @@ function SharedPlaylistPage() {
                 className="btn btn-gray"
               >
                 افزودن همه به کتابخانه
-              </GlassButton>
+              </button>
             </div>
           )}
 

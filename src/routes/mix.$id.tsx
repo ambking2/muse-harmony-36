@@ -1,4 +1,3 @@
-import { GlassButton } from "@/components/liquid-glass";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { Loader2, Play, Shuffle, ListMusic } from "lucide-react";
@@ -61,13 +60,13 @@ function MixPage() {
               title="آهنگ‌های این پلی‌لیست دریافت نشد"
               description="سرویس موسیقی این فهرست را برنگرداند. به صفحه کشف برگردید و یک پلی‌لیست دیگر را امتحان کنید."
               action={
-                <GlassButton material="tinted" pull={false}
+                <button
                   type="button"
                   onClick={() => navigate({ to: "/explore" })}
                   className="btn btn-filled"
                 >
                   برگشت به پلی‌لیست‌ها
-                </GlassButton>
+                </button>
               }
             />
           )}
@@ -102,7 +101,7 @@ function MixPage() {
                   </p>
 
                   <div className="mt-5 flex flex-wrap justify-center gap-2 sm:justify-start">
-                    <GlassButton material="tinted" pull={false}
+                    <button
                       type="button"
                       disabled={tracks.length === 0}
                       onClick={() => usePlayer.getState().playQueue(tracks, 0)}
@@ -110,8 +109,8 @@ function MixPage() {
                     >
                       <Play className="size-4 fill-current" strokeWidth={0} />
                       پخش
-                    </GlassButton>
-                    <GlassButton material="tinted" pull={false}
+                    </button>
+                    <button
                       type="button"
                       disabled={tracks.length === 0}
                       onClick={() => {
@@ -122,8 +121,8 @@ function MixPage() {
                     >
                       <Shuffle className="size-4" strokeWidth={2} />
                       تصادفی
-                    </GlassButton>
-                    <GlassButton material="tinted" pull={false}
+                    </button>
+                    <button
                       type="button"
                       disabled={tracks.length === 0}
                       onClick={() => {
@@ -134,7 +133,7 @@ function MixPage() {
                       aria-label="افزودن به صف"
                     >
                       <ListMusic className="size-4" strokeWidth={2} />
-                    </GlassButton>
+                    </button>
                   </div>
                 </div>
               </div>

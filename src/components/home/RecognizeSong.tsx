@@ -1,4 +1,3 @@
-import { GlassButton } from "@/components/liquid-glass";
 import { useRef, useState } from "react";
 import { Loader2, Mic, Square } from "lucide-react";
 
@@ -142,7 +141,7 @@ export function RecognizeSong() {
 
   return (
     <div className="mt-3">
-      <GlassButton material="tinted" pull={false}
+      <button
         type="button"
         onClick={recording ? stop : start}
         disabled={busy}
@@ -158,7 +157,7 @@ export function RecognizeSong() {
         <span>
           {busy ? "در حال تشخیص..." : recording ? "توقف و تشخیص" : "تشخیص آهنگ"}
         </span>
-      </GlassButton>
+      </button>
 
       {result && (
         <div className="mt-3 rounded-2xl border border-ios-separator bg-ios-surface/70 p-3 backdrop-blur-xl">

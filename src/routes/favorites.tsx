@@ -1,4 +1,3 @@
-import { GlassButton } from "@/components/liquid-glass";
 import { createFileRoute } from "@tanstack/react-router";
 import { Heart, Mic2, Play, Shuffle } from "lucide-react";
 import { useState } from "react";
@@ -50,15 +49,15 @@ function FavoritesPage() {
           <>
             {tracks.length > 0 && (
               <div className="mt-4 flex gap-2">
-                <GlassButton material="tinted" pull={false}
+                <button
                   type="button"
                   onClick={() => playQueue(tracks, 0)}
                   className="btn btn-filled flex-1"
                 >
                   <Play className="size-4 fill-current" strokeWidth={0} />
                   پخش همه
-                </GlassButton>
-                <GlassButton material="tinted" pull={false}
+                </button>
+                <button
                   type="button"
                   onClick={() => {
                     playQueue(tracks, 0);
@@ -68,7 +67,7 @@ function FavoritesPage() {
                 >
                   <Shuffle className="size-4" strokeWidth={2} />
                   تصادفی
-                </GlassButton>
+                </button>
               </div>
             )}
 

@@ -34,17 +34,16 @@ export interface ButtonProps
 
 const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
   ({ className, variant, size, asChild = false, children, ...props }, ref) => {
-    const classes = cn("muis-glisse-button", buttonVariants({ variant, size, className }), size === "icon" && "px-0");
+    const classes = cn("muis-glisse-button", buttonVariants({ variant, size, className }));
     const material = variant === "default" || variant === "destructive" || variant === "secondary"
       ? "tinted"
       : "clear";
-    const glassSize = size === "sm" ? "sm" : size === "lg" ? "lg" : "md";
     return (
       <GlassButton
         ref={ref}
         asChild={asChild}
         material={material}
-        size={glassSize}
+        size="md"
         className={classes}
         {...props}
       >

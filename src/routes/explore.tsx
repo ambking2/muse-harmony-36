@@ -1,4 +1,3 @@
-import { GlassButton } from "@/components/liquid-glass";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useInfiniteQuery } from "@tanstack/react-query";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -216,13 +215,13 @@ function Explore() {
                 title="جستجو انجام نشد"
                 description="ارتباط با سرویس موسیقی برقرار نشد. چند لحظه بعد دوباره تلاش کنید."
                 action={
-                  <GlassButton material="tinted" pull={false}
+                  <button
                     type="button"
                     onClick={() => results.refetch()}
                     className="btn btn-filled"
                   >
                     تلاش دوباره
-                  </GlassButton>
+                  </button>
                 }
               />
             ) : (
@@ -327,18 +326,18 @@ function ResultSummary({
       </p>
       {count > 0 && (
         <div className="flex gap-2">
-          <GlassButton material="tinted" pull={false} type="button" onClick={onPlayAll} className="btn btn-filled">
+          <button type="button" onClick={onPlayAll} className="btn btn-filled">
             <Play className="size-4 fill-current" strokeWidth={0} />
             پخش همه
-          </GlassButton>
-          <GlassButton material="tinted" pull={false}
+          </button>
+          <button
             type="button"
             onClick={onShuffle}
             className="btn btn-gray"
             aria-label="پخش تصادفی"
           >
             <Shuffle className="size-4" strokeWidth={2} />
-          </GlassButton>
+          </button>
         </div>
       )}
     </div>

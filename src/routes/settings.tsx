@@ -1,4 +1,3 @@
-import { GlassButton } from "@/components/liquid-glass";
 import { createFileRoute } from "@tanstack/react-router";
 import {
   BellRing,
@@ -152,13 +151,13 @@ function SettingsPage() {
               <div className="flex items-center justify-between gap-3">
                 <p className="type-body">تایمر خواب</p>
                 {sleepAt && (
-                  <GlassButton material="tinted" pull={false}
+                  <button
                     type="button"
                     onClick={() => setSleep(null)}
                     className="press rounded-lg px-2 py-2 type-footnote text-ios-red"
                   >
                     لغو
-                  </GlassButton>
+                  </button>
                 )}
               </div>
               <Segmented

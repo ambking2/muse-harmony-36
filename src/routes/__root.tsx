@@ -21,7 +21,7 @@ import appCss from "../styles.css?url";
 import vazirmatnArabic from "@fontsource-variable/vazirmatn/files/vazirmatn-arabic-wght-normal.woff2?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { GlassDefs } from "@/components/ios/GlassDefs";
-import { GlassButton, GlassStyles } from "@/components/liquid-glass";
+import { GlassStyles } from "@/components/liquid-glass";
 import { DynamicNotifications, NowPlayingIsland } from "@/components/ios/dynamic-island";
 import { useSession } from "@/lib/account";
 import { initGlassMode } from "@/lib/glass";
@@ -68,7 +68,7 @@ function ErrorComponent({ error, reset }: { error: Error; reset: () => void }) {
           مشکلی پیش آمد. می‌توانید دوباره تلاش کنید یا به خانه برگردید.
         </p>
         <div className="mt-6 flex flex-wrap justify-center gap-2">
-          <GlassButton material="tinted" pull={false}
+          <button
             onClick={() => {
               router.invalidate();
               reset();
@@ -76,7 +76,7 @@ function ErrorComponent({ error, reset }: { error: Error; reset: () => void }) {
             className="inline-flex items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90"
           >
             تلاش دوباره
-          </GlassButton>
+          </button>
           <a
             href="/"
             className="inline-flex items-center justify-center rounded-full border border-input bg-background px-4 py-2 text-sm font-medium text-foreground transition-colors hover:bg-accent"
@@ -269,9 +269,9 @@ function WebAppInstallPrompt() {
         aria-labelledby="muis-install-title"
       >
         <div className="muis-install-handle" aria-hidden="true" />
-        <GlassButton material="tinted" pull={false} className="muis-install-close" onClick={dismiss} aria-label="بستن اعلان نصب">
+        <button className="muis-install-close" onClick={dismiss} aria-label="بستن اعلان نصب">
           <X size={18} />
-        </GlassButton>
+        </button>
         <div className="muis-install-heading">
           <div className="muis-install-icon">
             <Smartphone size={24} />
@@ -283,10 +283,10 @@ function WebAppInstallPrompt() {
           </div>
         </div>
         {!helpOpen ? (
-          <GlassButton material="tinted" pull={false} className="btn btn-filled muis-install-primary" onClick={install}>
+          <button className="btn btn-filled muis-install-primary" onClick={install}>
             <Download size={18} />
             نصب وب‌اپ
-          </GlassButton>
+          </button>
         ) : (
           <div className="muis-install-help">
             {ios ? (
@@ -308,9 +308,9 @@ function WebAppInstallPrompt() {
             )}
           </div>
         )}
-        <GlassButton material="tinted" pull={false} className="btn btn-gray muis-install-later" onClick={dismiss}>
+        <button className="btn btn-gray muis-install-later" onClick={dismiss}>
           فعلاً نه
-        </GlassButton>
+        </button>
       </section>
     </div>
   );

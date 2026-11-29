@@ -1,4 +1,3 @@
-import { GlassButton } from "@/components/liquid-glass";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { AppShell } from "@/components/layout/AppShell";
 import { EmptyState } from "@/components/ios/EmptyState";
@@ -39,7 +38,7 @@ function DownloadsPage() {
         }
         actions={
           downloadable.length > 1 ? (
-            <GlassButton material="tinted" pull={false}
+            <button
               type="button"
               onClick={() => {
                 playTrack(downloadable[0], downloadable);
@@ -48,7 +47,7 @@ function DownloadsPage() {
               className="press type-footnote text-ios-tint"
             >
               پخش
-            </GlassButton>
+            </button>
           ) : undefined
         }
       >
@@ -196,7 +195,7 @@ function IconBtn({
   danger?: boolean;
 }) {
   return (
-    <GlassButton material="tinted" pull={false}
+    <button
       type="button"
       onClick={onClick}
       aria-label={label}
@@ -211,6 +210,6 @@ function IconBtn({
       )}
     >
       {children}
-    </GlassButton>
+    </button>
   );
 }

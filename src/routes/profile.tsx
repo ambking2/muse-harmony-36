@@ -1,4 +1,3 @@
-import { GlassButton } from "@/components/liquid-glass";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import {
   Disc3,
@@ -91,13 +90,13 @@ function ProfilePage() {
                 </div>
                 <DropdownMenu dir="rtl">
                   <DropdownMenuTrigger asChild>
-                    <GlassButton material="tinted" pull={false} type="button" className="grid size-10 shrink-0 place-items-center rounded-full text-ios-label-secondary transition-colors hover:bg-ios-fill focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ios-tint" aria-label="گزینه‌های حساب">
+                    <button type="button" className="grid size-10 shrink-0 place-items-center rounded-full text-ios-label-secondary transition-colors hover:bg-ios-fill focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ios-tint" aria-label="گزینه‌های حساب">
                       <span className="flex gap-1" aria-hidden>
                         <span className="size-1 rounded-full bg-current" />
                         <span className="size-1 rounded-full bg-current" />
                         <span className="size-1 rounded-full bg-current" />
                       </span>
-                    </GlassButton>
+                    </button>
                   </DropdownMenuTrigger>
                   <DropdownMenuContent align="end" className="min-w-48 rounded-2xl p-1.5">
                     <DropdownMenuItem asChild className="rounded-xl py-2.5">
@@ -151,10 +150,10 @@ function ProfilePage() {
                 <Row plain icon={Disc3} tone="violet" label="پلی‌لیست‌های اشتراکی" detail="مدیریت مجموعه‌های منتشرشده" to="/account" />
                 {session && (
                   <div className="px-4 py-2">
-                    <GlassButton material="tinted" pull={false} type="button" onClick={() => void handleLogout()} className="flex min-h-12 w-full items-center gap-3 rounded-xl px-2 text-right text-red-500 transition-colors hover:bg-red-500/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500">
+                    <button type="button" onClick={() => void handleLogout()} className="flex min-h-12 w-full items-center gap-3 rounded-xl px-2 text-right text-red-500 transition-colors hover:bg-red-500/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500">
                       <LogOut className="size-5 shrink-0" strokeWidth={1.8} />
                       <span className="flex-1">خروج از حساب کاربری</span>
-                    </GlassButton>
+                    </button>
                   </div>
                 )}
               </div>
