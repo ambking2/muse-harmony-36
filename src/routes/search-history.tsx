@@ -1,3 +1,4 @@
+import { GlassButton } from "@/components/liquid-glass";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { Clock, Trash2 } from "lucide-react";
 
@@ -29,13 +30,13 @@ function SearchHistoryPage() {
         back={{ to: "/explore", label: "جستجو" }}
         actions={
           searchHistory.length > 0 ? (
-            <button
+            <GlassButton material="tinted" pull={false}
               type="button"
               onClick={clearSearchHistory}
               className="press type-footnote rounded-lg px-2 py-2 text-ios-red"
             >
               پاک کردن همه
-            </button>
+            </GlassButton>
           ) : undefined
         }
       >
@@ -74,14 +75,14 @@ function SearchHistoryPage() {
 
         {searchHistory.length > 0 && (
           <div className="mt-4">
-            <button
+            <GlassButton material="tinted" pull={false}
               type="button"
               onClick={clearSearchHistory}
               className="press btn btn-gray w-full"
             >
               <Trash2 className="size-4" strokeWidth={2} />
               پاک کردن تاریخچه
-            </button>
+            </GlassButton>
           </div>
         )}
       </Screen>
