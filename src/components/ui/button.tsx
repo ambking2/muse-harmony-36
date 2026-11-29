@@ -1,8 +1,7 @@
 import * as React from "react";
-import { Slot } from "@radix-ui/react-slot";
 import { cva, type VariantProps } from "class-variance-authority";
 
-import { Button as GlisseButton } from "glisse";
+import { GlassButton } from "@/components/liquid-glass";
 import { cn } from "@/lib/utils";
 
 const buttonVariants = cva(
@@ -12,8 +11,7 @@ const buttonVariants = cva(
       variant: {
         default: "bg-primary text-primary-foreground shadow hover:bg-primary/90",
         destructive: "bg-destructive text-destructive-foreground shadow-sm hover:bg-destructive/90",
-        outline:
-          "border border-input bg-background shadow-sm hover:bg-accent hover:text-accent-foreground",
+        outline: "border border-input bg-background shadow-sm hover:bg-accent hover:text-accent-foreground",
         secondary: "bg-secondary text-secondary-foreground shadow-sm hover:bg-secondary/80",
         ghost: "hover:bg-accent hover:text-accent-foreground",
         link: "text-primary underline-offset-4 hover:underline",
@@ -25,10 +23,7 @@ const buttonVariants = cva(
         icon: "h-9 w-9",
       },
     },
-    defaultVariants: {
-      variant: "default",
-      size: "default",
-    },
+    defaultVariants: { variant: "default", size: "default" },
   },
 );
 
@@ -38,11 +33,23 @@ export interface ButtonProps
 }
 
 const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
-  ({ className, variant, size, asChild = false, ...props }, ref) => {
+  ({ className, variant, size, asChild = false, children, ...props }, ref) => {
     const classes = cn("muis-glisse-button", buttonVariants({ variant, size, className }));
-    if (asChild) return <Slot className={classes} ref={ref} {...props} />;
-    return <GlisseButton ref={ref} className={classes} {...props} />;
-
+    const material = variant === "default" || variant === "destructive" || variant === "secondary"
+      ? "tinted"
+      : "clear";
+    return (
+      <GlassButton
+        ref={ref}
+        asChild={asChild}
+        material={material}
+        size="md"
+        className={classes}
+        {...props}
+      >
+        {children}
+      </GlassButton>
+    );
   },
 );
 Button.displayName = "Button";
