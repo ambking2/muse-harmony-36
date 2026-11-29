@@ -2,7 +2,8 @@ import { createFileRoute, Link, useRouter } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { motion } from "framer-motion";
-import { Button as GlisseButton, Menu as GlisseMenu } from "glisse";
+import { Menu as GlisseMenu } from "glisse";
+import { GlassButton } from "@/components/liquid-glass";
 import { EmptyState } from "@/components/ios/EmptyState";
 import { usePlayer } from "@/stores/player";
 import { useLibrary } from "@/stores/library";
@@ -248,8 +249,10 @@ export function NowPlayingOverlay() {
               </button>
             </div>
 
-            <GlisseButton
+            <GlassButton
               type="button"
+              material="clear"
+              pull={false}
               className="muis-glisse-player-share"
               icon={<Share2 className="size-5" strokeWidth={2} />}
               aria-label="اشتراک‌گذاری آهنگ"
@@ -309,8 +312,10 @@ export function NowPlayingOverlay() {
                 </div>
               </div>
               <div className="shrink-0">
-                <GlisseButton
+                <GlassButton
                   type="button"
+                  material="tinted"
+                  pull={false}
                   className={cn("muis-glisse-player-favorite", isFav && "is-favorite")}
                   icon={<Heart className={cn("size-5", isFav && "fill-current")} strokeWidth={1.9} />}
                   aria-label={isFav ? "حذف از علاقه‌مندی‌ها" : "افزودن به علاقه‌مندی‌ها"}
@@ -343,32 +348,36 @@ export function NowPlayingOverlay() {
             </div>
           </div>
 
-          {/* Transport — one row on every width, play at the centre and larger. */}
-          <div className="now-playing-transport mx-auto mt-3 flex w-full max-w-md shrink-0 flex-nowrap items-center justify-between">
-            <button
+          {/* Transport — Liquid Glass controls, with the primary play action visually dominant. */}
+          <div className="now-playing-transport mx-auto mt-3 flex w-full max-w-md shrink-0 flex-nowrap items-center justify-between gap-1">
+            <GlassButton
               type="button"
+              material="tinted"
+              pull={false}
               onClick={toggleShuffle}
               aria-pressed={shuffle}
-              className={cn(
-                "press grid size-11 shrink-0 place-items-center rounded-lg",
-                shuffle ? "text-ios-tint" : "text-ios-label-secondary",
-              )}
+              className={cn("!h-11 !w-11 !shrink-0 !p-0 rounded-full bg-ios-surface/55", shuffle ? "text-ios-tint" : "text-ios-label-secondary")}
               aria-label="پخش تصادفی"
             >
               <Shuffle className="size-5" />
-            </button>
-            <button
+            </GlassButton>
+            <GlassButton
               type="button"
+              material="clear"
+              pull={false}
               onClick={prev}
-              className="press grid size-12 shrink-0 place-items-center rounded-lg text-ios-label"
+              className="!h-12 !w-12 !shrink-0 !p-0 rounded-full text-ios-label"
               aria-label="قبلی"
             >
-              <SkipBack className="size-8" strokeWidth={1.8} />
-            </button>
-            <button
+              <SkipBack className="size-7" strokeWidth={1.8} />
+            </GlassButton>
+            <GlassButton
               type="button"
+              material="tinted"
+              pull={false}
+              size="xl"
               onClick={togglePlay}
-              className="press grid size-16 shrink-0 place-items-center rounded-full bg-ios-tint text-white shadow-xl shadow-black/30"
+              className="!h-16 !w-16 !shrink-0 !p-0 rounded-full bg-ios-tint text-white shadow-xl shadow-black/30"
               aria-label={isPlaying ? "توقف" : "پخش"}
             >
               {isPlaying ? (
@@ -376,26 +385,28 @@ export function NowPlayingOverlay() {
               ) : (
                 <Play className="size-7 translate-x-px fill-current" strokeWidth={0} />
               )}
-            </button>
-            <button
+            </GlassButton>
+            <GlassButton
               type="button"
+              material="clear"
+              pull={false}
               onClick={next}
-              className="press grid size-12 shrink-0 place-items-center rounded-lg text-ios-label"
+              className="!h-12 !w-12 !shrink-0 !p-0 rounded-full text-ios-label"
               aria-label="بعدی"
             >
-              <SkipForward className="size-8" strokeWidth={1.8} />
-            </button>
-            <button
+              <SkipForward className="size-7" strokeWidth={1.8} />
+            </GlassButton>
+            <GlassButton
               type="button"
+              material="tinted"
+              pull={false}
               onClick={cycleRepeat}
-              className={cn(
-                "press grid size-11 shrink-0 place-items-center rounded-lg",
-                repeat !== "off" ? "text-ios-tint" : "text-ios-label-secondary",
-              )}
+              aria-pressed={repeat !== "off"}
+              className={cn("!h-11 !w-11 !shrink-0 !p-0 rounded-full bg-ios-surface/55", repeat !== "off" ? "text-ios-tint" : "text-ios-label-secondary")}
               aria-label="تکرار"
             >
               {repeat === "one" ? <Repeat1 className="size-5" /> : <Repeat className="size-5" />}
-            </button>
+            </GlassButton>
           </div>
           </div>
         </div>
