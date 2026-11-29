@@ -145,16 +145,30 @@ export function CrystalScene({ anchorIds, reduce }: { anchorIds: string[]; reduc
   }, [anchorKey, tick]);
 
   useEffect(() => {
-    measure();
-    const raf = requestAnimationFrame(measure);
-    window.addEventListener("resize", measure);
-    window.addEventListener("load", measure);
-    const ro = new ResizeObserver(measure);
-    ro.observe(document.documentElement);
+    const page = document.querySelector(".wm-page");
+    let raf = 0;
+    let debounce = 0;
+    const schedule = (delayed: boolean) => {
+      window.clearTimeout(debounce);
+      if (raf) cancelAnimationFrame(raf);
+      const run = () => {
+        raf = requestAnimationFrame(() => {
+          raf = 0;
+          measure();
+        });
+      };
+      if (delayed) debounce = window.setTimeout(run, 100);
+      else run();
+    };
+    schedule(false);
+    const onResize = () => schedule(true);
+    window.addEventListener("resize", onResize, { passive: true });
+    const ro = new ResizeObserver(() => schedule(true));
+    if (page) ro.observe(page);
     return () => {
-      cancelAnimationFrame(raf);
-      window.removeEventListener("resize", measure);
-      window.removeEventListener("load", measure);
+      window.clearTimeout(debounce);
+      if (raf) cancelAnimationFrame(raf);
+      window.removeEventListener("resize", onResize);
       ro.disconnect();
     };
   }, [measure]);
