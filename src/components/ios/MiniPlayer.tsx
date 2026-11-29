@@ -2,6 +2,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import { Heart, Pause, Play } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import { Glass } from "glisse";
+import { GlassButton } from "@/components/liquid-glass";
 
 import { getPicUrl, picKey } from "@/lib/gdmusic";
 import { crossfade, morph, snappy, swapIcon, swapLine } from "@/lib/design/motion";
@@ -68,12 +69,18 @@ export function MiniPlayer() {
           className="fixed inset-x-0 bottom-[calc(var(--tabbar-inset)+0.5rem)] z-40 px-3"
         >
           <Glass className="muis-glisse-mini-player material lens specular dock-hero relative mx-auto flex w-[min(100%,30rem)] items-center gap-1 overflow-hidden rounded-[2.25rem] border border-ios-separator p-1.5 shadow-[var(--floating-shadow)]">
-            <motion.button
-              type="button"
-              onClick={() => setExpanded(true)}
-              className="press relative flex min-h-11 min-w-0 flex-1 items-center gap-2.5 rounded-tile ps-1 pe-2 text-start"
-              aria-label={`باز کردن پلیر: ${track.name}`}
+            <GlassButton
+              asChild
+              material="clear"
+              pull={false}
+              className="!h-auto !min-h-11 !min-w-0 !flex-1 !justify-start !gap-2.5 !rounded-tile !px-1 !py-0 text-start"
             >
+              <motion.button
+                type="button"
+                onClick={() => setExpanded(true)}
+                className="press relative flex min-h-11 min-w-0 flex-1 items-center gap-2.5 rounded-tile ps-1 pe-2 text-start"
+                aria-label={`باز کردن پلیر: ${track.name}`}
+              >
               {/* Shared with the full player: the same album, the same object,
                   carried from here into the large artwork rather than cut. */}
               <motion.span
@@ -130,14 +137,14 @@ export function MiniPlayer() {
                   </motion.span>
                 </AnimatePresence>
               </span>
-            </motion.button>
+              </motion.button>
+            </GlassButton>
 
-            <motion.button
+            <GlassButton
               type="button"
+              material="tinted"
+              pull={false}
               onClick={(event) => {
-                // Rapport's reward pair: the icon snaps in and a badge floats
-                // off the action — only when something was added, never when
-                // it was taken away.
                 if (!isFavorite) {
                   floatUp(event.currentTarget, "به علاقه‌مندی‌ها اضافه شد");
                   iconPop(event.currentTarget);
@@ -146,10 +153,8 @@ export function MiniPlayer() {
               }}
               aria-label={isFavorite ? "حذف از علاقه‌مندی‌ها" : "افزودن به علاقه‌مندی‌ها"}
               aria-pressed={isFavorite}
-              whileTap={{ scale: 0.88 }}
-              transition={snappy}
               className={cn(
-                "press relative grid size-11 shrink-0 place-items-center rounded-lg text-ios-label-secondary",
+                "press relative grid size-11 shrink-0 place-items-center rounded-lg bg-ios-surface/45 text-ios-label-secondary",
                 isFavorite && "text-ios-tint",
               )}
             >
@@ -160,15 +165,15 @@ export function MiniPlayer() {
               >
                 <Heart className={cn("size-5", isFavorite && "fill-current")} strokeWidth={1.8} />
               </motion.span>
-            </motion.button>
+            </GlassButton>
 
-            <motion.button
+            <GlassButton
               type="button"
               ref={playRef}
+              material="tinted"
+              pull={false}
               onClick={() => togglePlay()}
               aria-label={isPlaying ? "توقف" : "پخش"}
-              whileTap={{ scale: 0.9 }}
-              transition={snappy}
               className="press relative grid size-11 shrink-0 place-items-center rounded-lg bg-ios-tint text-white"
             >
               <AnimatePresence mode="wait" initial={false}>
@@ -187,7 +192,7 @@ export function MiniPlayer() {
                   )}
                 </motion.span>
               </AnimatePresence>
-            </motion.button>
+            </GlassButton>
 
             {/* How far along the track is — iOS draws this as a hairline along
                 the bottom edge of the bar, filling from the reading edge.
