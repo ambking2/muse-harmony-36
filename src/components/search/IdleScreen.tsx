@@ -8,15 +8,8 @@ import { featuredIranianArtists } from "@/lib/aliases";
 
 /**
  * What search shows before anything is typed.
- *
- * Three ways in, in the order a listener reaches for them: a voice they already
- * follow, something they searched for recently, and a term to try. Everything
- * here is a shortcut — one tap starts a search.
- *
- * Recent searches are capped at five. The list is a doorway, not an archive:
- * the sixth search down is a coincidence, and a page that grows without bound
- * pushes the suggestions that still matter off the screen. Whatever is behind
- * the cap is one tap away on its own page.
+ * The three discovery groups are independent cards so they read as destinations,
+ * not one long settings-style list.
  */
 const RECENT_LIMIT = 5;
 
@@ -49,71 +42,112 @@ export function IdleScreen({
         </Section>
       )}
 
-      <Section
-        title="جستجوهای اخیر"
-        action={
-          searchHistory.length > 0 ? (
+      <div className="grid gap-3 px-4 sm:grid-cols-2">
+        <section className="panel min-w-0 rounded-2xl p-4">
+          <div className="mb-3 flex items-center justify-between gap-3">
+            <div className="flex min-w-0 items-center gap-2.5">
+              <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-tile-slate text-white">
+                <Clock className="size-[1.1rem]" aria-hidden />
+              </span>
+              <h2 className="type-headline truncate text-ios-label">جستجوهای اخیر</h2>
+            </div>
+            {searchHistory.length > 0 && (
+              <Link
+                to="/search-history"
+                className="press type-footnote shrink-0 rounded-lg px-2 py-2 text-ios-tint"
+              >
+                همه
+              </Link>
+            )}
+          </div>
+
+          {recent.length === 0 ? (
+            <p className="rounded-xl bg-ios-fill/70 px-3 py-4 text-center type-subheadline text-ios-label-secondary">
+              هنوز جستجویی نکرده‌اید
+            </p>
+          ) : (
+            <div className="flex flex-wrap gap-2">
+              {recent.map((query) => (
+                <button
+                  key={query}
+                  type="button"
+                  onClick={() => onPick(query)}
+                  className="press max-w-full rounded-xl bg-ios-fill/75 px-3 py-2 text-right type-subheadline text-ios-label"
+                >
+                  <span className="block truncate">{query}</span>
+                </button>
+              ))}
+            </div>
+          )}
+
+          {older > 0 && (
             <Link
               to="/search-history"
-              className="press type-footnote rounded-lg px-2 py-2 text-ios-tint"
+              className="press mt-3 flex items-center justify-between rounded-xl bg-ios-fill/50 px-3 py-2.5 type-footnote text-ios-label-secondary"
             >
-              همه
+              <span>مشاهده همه جستجوها</span>
+              <span className="flex items-center gap-1">
+                {searchHistory.length.toLocaleString("fa-IR")}
+                <ArrowUpLeft className="size-3.5" aria-hidden />
+              </span>
             </Link>
-          ) : undefined
-        }
-      >
-        {searchHistory.length === 0 ? (
-          <Row icon={Clock} tone="slate" label="هنوز جستجویی نکرده‌اید" />
-        ) : (
-          <>
-            {recent.map((query) => (
-              <Row
+          )}
+        </section>
+
+        <section className="panel min-w-0 rounded-2xl p-4">
+          <div className="mb-3 flex items-center gap-2.5">
+            <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-tile-orange text-white">
+              <Sparkles className="size-[1.1rem]" aria-hidden />
+            </span>
+            <h2 className="type-headline text-ios-label">جستجوهای محبوب</h2>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            {POPULAR.map((query, index) => (
+              <button
                 key={query}
-                icon={Clock}
-                tone="slate"
-                label={query}
+                type="button"
                 onClick={() => onPick(query)}
-              />
+                className="press flex max-w-full items-center gap-2 rounded-xl bg-ios-fill/75 px-3 py-2 text-right type-subheadline text-ios-label"
+              >
+                <span className="type-caption tabular-nums text-ios-label-tertiary">
+                  {(index + 1).toLocaleString("fa-IR")}
+                </span>
+                <span className="truncate">{query}</span>
+              </button>
             ))}
-            {older > 0 && (
-              <Row
-                icon={ArrowUpLeft}
-                tone="blue"
-                label="همه‌ی جستجوها"
-                detail={`${searchHistory.length.toLocaleString("fa-IR")} جستجوی ثبت‌شده`}
-                to="/search-history"
-              />
-            )}
-          </>
-        )}
-      </Section>
+          </div>
+        </section>
 
-      <Section title="جستجوهای محبوب">
-        {POPULAR.map((query) => (
-          <Row
-            key={query}
-            icon={Sparkles}
-            tone="orange"
-            label={query}
-            onClick={() => onPick(query)}
-          />
-        ))}
-      </Section>
+        <section className="panel min-w-0 rounded-2xl p-4 sm:col-span-2">
+          <div className="mb-3 flex items-center gap-2.5">
+            <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-tile-sky text-white">
+              <Mic2 className="size-[1.1rem]" aria-hidden />
+            </span>
+            <h2 className="type-headline text-ios-label">خواننده‌های ایرانی</h2>
+          </div>
+          <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-4">
+            {artists.map((artist) => (
+              <Link
+                key={artist.latin}
+                to={`/artist/${encodeURIComponent(artist.fa)}`}
+                className="press flex min-w-0 items-center gap-2.5 rounded-xl bg-ios-fill/65 p-2.5 text-right"
+              >
+                <span className="grid size-10 shrink-0 place-items-center rounded-full bg-tile-sky/90 text-white">
+                  <Mic2 className="size-4" aria-hidden />
+                </span>
+                <span className="min-w-0">
+                  <span className="type-subheadline block truncate text-ios-label">{artist.fa}</span>
+                  <span className="type-caption block truncate text-ios-label-tertiary" dir="ltr">
+                    {artist.latin}
+                  </span>
+                </span>
+              </Link>
+            ))}
+          </div>
+        </section>
+      </div>
 
-      <Section title="خواننده‌های ایرانی">
-        {artists.map((artist) => (
-          <Row
-            key={artist.latin}
-            icon={Mic2}
-            tone="sky"
-            label={artist.fa}
-            detail={artist.latin}
-            to={`/artist/${encodeURIComponent(artist.fa)}`}
-          />
-        ))}
-      </Section>
-
-      <div className="pb-4 text-center">
+      <div className="pb-4 pt-5 text-center">
         <Link to="/studio" className="type-footnote text-ios-label-tertiary">
           استودیوی ساخت پلی‌لیست
         </Link>
