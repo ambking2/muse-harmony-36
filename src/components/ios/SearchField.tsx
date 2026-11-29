@@ -41,8 +41,9 @@ export function SearchField({
       empty={empty}
       limit={12}
       material="clear"
-      tint={0.72}
-      blur={3.5}
+      tint={0.46}
+      blur={7}
+      optics={{ refraction: 1.12, frostMix: 0.85, rim: 0.9, reflection: 0.4 }}
       className={className ?? "w-full"}
     />
   );
