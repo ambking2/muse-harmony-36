@@ -70,7 +70,7 @@ function Crystal({ className, topY, bottomY }: { className: string; topY: Motion
   const half = (cls: string) => (
     <motion.div className={`wm-half ${cls}`} style={cls === "wm-half-t" ? { y: topY } : { y: bottomY }}>
       {faces.map((i) => (
-        <i key={i} className="wm-face" style={vars({ "--a": `${i * 60}deg`, "--ga": `${(i * 57 + 20) % 360}deg` })} />
+        <i key={i} className={`wm-face${i % 2 ? " wm-face-bright" : ""}${i % 3 === 0 ? " wm-face-muted" : ""}`} style={vars({ "--a": `${i * 60}deg`, "--ga": `${(i * 57 + 20) % 360}deg` })} />
       ))}
     </motion.div>
   );
@@ -83,7 +83,7 @@ function Crystal({ className, topY, bottomY }: { className: string; topY: Motion
   );
 }
 
-const SEGMENTS = 36;
+const SEGMENTS = 24;
 const BANDS = [
   { y: -22, h: 16, r: 224 },
   { y: 0, h: 34, r: 230 },
