@@ -145,13 +145,13 @@ export function NowPlayingOverlay() {
           description="یک آهنگ از جستجو یا کتابخانه انتخاب کنید تا اینجا پخش شود."
           className="py-24"
           action={
-            <button
+            <GlassButton material="tinted" pull={false}
               type="button"
               onClick={() => router.navigate({ to: "/explore" })}
               className="btn btn-filled"
             >
               رفتن به جستجو
-            </button>
+            </GlassButton>
           }
         />
       </div>
@@ -239,14 +239,14 @@ export function NowPlayingOverlay() {
                   })) },
                 ]}
               />
-              <button
+              <GlassButton material="tinted" pull={false}
                 type="button"
                 onClick={minimize}
                 className="glass-btn press !rounded-none !border-0 !bg-transparent !shadow-none text-ios-label-secondary"
                 aria-label="بستن صفحه پخش"
               >
                 <ChevronDown className="size-5" strokeWidth={2.2} />
-              </button>
+              </GlassButton>
             </div>
 
             <GlassButton
@@ -419,7 +419,7 @@ export function NowPlayingOverlay() {
             {playlists.map((playlist) => {
               const exists = playlist.trackKeys.includes(key);
               return (
-                <button key={playlist.id} type="button"
+                <GlassButton material="tinted" pull={false} key={playlist.id} type="button"
                   onClick={() => {
                     if (exists) {
                       removeFromPlaylist(playlist.id, key);
@@ -440,7 +440,7 @@ export function NowPlayingOverlay() {
                   <span className={cn("text-xs", exists ? "text-destructive" : "text-ios-tint")}>
                     {exists ? "حذف آهنگ" : "افزودن"}
                   </span>
-                </button>
+                </GlassButton>
               );
             })}
             {playlists.length === 0 && <p className="py-3 text-center text-sm text-muted-foreground">هنوز پلی‌لیستی نساخته‌اید.</p>}
@@ -448,9 +448,9 @@ export function NowPlayingOverlay() {
           <div className="flex gap-2">
             <input value={newPlaylistName} onChange={(event) => setNewPlaylistName(event.target.value)}
               placeholder="نام پلی‌لیست جدید" className="min-w-0 flex-1 rounded-xl border border-ios-separator bg-ios-fill/50 px-3 py-2 text-sm outline-none focus:border-ios-tint" />
-            <button type="button" disabled={!newPlaylistName.trim()}
+            <GlassButton material="tinted" pull={false} type="button" disabled={!newPlaylistName.trim()}
               onClick={() => { const created = createPlaylist(newPlaylistName.trim()); addToPlaylist(created.id, track); setNewPlaylistName(""); setPlaylistOpen(false); toast.success(`به «${created.name}» اضافه شد`); }}
-              className="rounded-xl bg-primary px-3 py-2 text-sm font-semibold text-primary-foreground disabled:opacity-40">ساخت</button>
+              className="rounded-xl bg-primary px-3 py-2 text-sm font-semibold text-primary-foreground disabled:opacity-40">ساخت</GlassButton>
           </div>
         </DialogContent>
       </Dialog>
@@ -460,12 +460,12 @@ export function NowPlayingOverlay() {
           <DialogHeader><DialogTitle className="type-title-3">کیفیت صدا</DialogTitle></DialogHeader>
           <div className="grid grid-cols-2 gap-2">
             {QUALITIES.map((q) => (
-              <button key={q.br} type="button" aria-pressed={quality === q.br}
+              <GlassButton material="tinted" pull={false} key={q.br} type="button" aria-pressed={quality === q.br}
                 onClick={() => { setQuality(q.br as Quality); setQualityOpen(false); }}
                 className={cn("rounded-xl border px-3 py-3 text-sm font-semibold transition", quality === q.br ? "border-primary bg-primary text-primary-foreground" : "border-ios-separator bg-ios-fill/40")}>
                 {q.br === 999 ? "FLAC" : `${q.br} kbps`}
                 {quality === q.br && <Check className="mr-2 inline size-4" /> }
-              </button>
+              </GlassButton>
             ))}
           </div>
         </DialogContent>
@@ -486,7 +486,7 @@ export function NowPlayingOverlay() {
           </DialogHeader>
           {hasTranslation && (
             <div className="flex justify-center">
-              <button
+              <GlassButton material="tinted" pull={false}
                 onClick={() => setShowTranslation((v) => !v)}
                 aria-pressed={showTranslation}
                 className={cn(
@@ -495,7 +495,7 @@ export function NowPlayingOverlay() {
                 )}
               >
                 {showTranslation ? "ترجمه روشن" : "ترجمه خاموش"}
-              </button>
+              </GlassButton>
             </div>
           )}
           <Lyrics
@@ -674,27 +674,27 @@ function SleepSection() {
           </span>
         </div>
         <div className="mt-3 flex items-center gap-2">
-          <button
+          <GlassButton material="tinted" pull={false}
             onClick={() => applyTimer(300)}
             className="glass flex-1 rounded-xl py-2 text-xs font-medium"
           >
             ۵ دقیقه
-          </button>
-          <button
+          </GlassButton>
+          <GlassButton material="tinted" pull={false}
             onClick={() => applyTimer(1800)}
             className="glass flex-1 rounded-xl py-2 text-xs font-medium"
           >
             ۳۰ دقیقه
-          </button>
-          <button
+          </GlassButton>
+          <GlassButton material="tinted" pull={false}
             onClick={() => applyTimer(3600)}
             className="glass flex-1 rounded-xl py-2 text-xs font-medium"
           >
             ۱ ساعت
-          </button>
+          </GlassButton>
         </div>
         {sleepAt && (
-          <button
+          <GlassButton material="tinted" pull={false}
             onClick={() => {
               setSleep(null);
               setSeconds(300);
@@ -702,7 +702,7 @@ function SleepSection() {
             className="mt-2 w-full rounded-xl py-2 text-sm text-destructive"
           >
             لغو تایمر
-          </button>
+          </GlassButton>
         )}
       </div>
     </div>
