@@ -1726,8 +1726,8 @@ button:disabled,
 /* ─── Glisse: the actual Liquid Glass engine ───────────────────────────────
    The library owns the refraction, chromatic split, lens rim and spring
    interaction. Keep the old controls mounted only as the glass-off fallback. */
-/* The Glisse dock is the single navigation dock in every app appearance mode.
-   Its own optical material remains enabled even when page-wide glass is off. */
+/* The dock follows the same global glass mode and optical recipe as the
+   standalone search control and other Liquid Glass buttons. */
 
 .muis-glisse-mini-player {
   /* Use the same Glisse optical recipe as the navigation dock. */
@@ -1756,6 +1756,11 @@ button:disabled,
 }
 .muis-glisse-tabbar {
   direction: ltr;
+  /* Keep the tab surface optically consistent with the separate search button. */
+  --lg-glass-bend: 0.58;
+  --lg-glass-dispersion: 0.5;
+  --lg-rim-shine: 0.38;
+  --lg-blur: 2px;
   --lg-tab-height: 52px;
   --lg-blur: 2px;
   --lg-tab-width: 72px;
@@ -1881,7 +1886,8 @@ button:disabled,
    interaction, but remove its frosted lens, refraction and translucent
    materials when the app-wide glass setting is disabled. */
 :root[data-glass="off"] .muis-glisse-mini-player,
-:root[data-glass="off"] .muis-glisse-dock-inner {
+:root[data-glass="off"] .muis-glisse-dock-inner,
+:root[data-glass="off"] .muis-glisse-tabbar {
   --lg-glass: var(--ios-surface);
   --lg-glass-active: var(--ios-surface-raised);
   --lg-lens: transparent;
@@ -1922,6 +1928,7 @@ button:disabled,
 :root[data-glass="off"] .muis-glisse-back,
 :root[data-glass="off"] .muis-glisse-create {
   background: var(--ios-surface) !important;
+  border-color: var(--ios-separator) !important;
   box-shadow: 0 5px 16px oklch(0.3 0.02 268 / 0.09) !important;
 }
 
