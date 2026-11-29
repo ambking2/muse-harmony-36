@@ -65,8 +65,8 @@ function sample(y: number, keys: number[], poses: Pose[]): Pose {
   };
 }
 
-function Crystal({ className, topY, bottomY }: { className: string; topY: MotionValue<number>; bottomY: MotionValue<number> }) {
-  const faces = [0, 1, 2, 3, 4, 5];
+function Crystal({ className, topY, bottomY, quality }: { className: string; topY: MotionValue<number>; bottomY: MotionValue<number>; quality: "high" | "low" }) {
+  const faces = quality === "low" ? [0, 2, 4] : [0, 1, 2, 3, 4, 5];
   const half = (cls: string) => (
     <motion.div className={`wm-half ${cls}`} style={cls === "wm-half-t" ? { y: topY, rotateX: 0 } : { y: bottomY, rotateX: 180 }}>
       {faces.map((i) => (
@@ -271,8 +271,8 @@ export function CrystalScene({ anchorIds, reduce, quality }: { anchorIds: string
                   </motion.div>
                 </motion.div>
               </div>
-              <Crystal className="wm-crystal-a" topY={crystalTopY} bottomY={crystalBottomY} />
-              <Crystal className="wm-crystal-b" topY={crystalTopY} bottomY={crystalBottomY} />
+              <Crystal className="wm-crystal-a" topY={crystalTopY} bottomY={crystalBottomY} quality={quality} />
+              <Crystal className="wm-crystal-b" topY={crystalTopY} bottomY={crystalBottomY} quality={quality} />
             </motion.div>
           )}
         </motion.div>
