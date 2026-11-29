@@ -126,16 +126,44 @@ export function AudioEngine() {
     if (Math.abs(a.currentTime - seekTarget) > 0.5) a.currentTime = seekTarget;
   }, [seekReq]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  // Sleep timer — re-armed every 30s so a throttled tab still stops in time.
+  // Sleep timer: fires at the exact millisecond (setTimeout to the remaining
+  // time instead of polling), pauses the <audio> element directly instead of
+  // waiting for a React render, and re-checks when the tab wakes up, because
+  // a suspended tab or a sleeping phone can delay timers.
   useEffect(() => {
     if (!sleepAt) return;
-    const stop = () => usePlayer.setState({ isPlaying: false, sleepAt: null });
-    const check = () => {
-      if (Date.now() >= sleepAt) stop();
+    let timeout = 0;
+
+    const stop = () => {
+      audioRef.current?.pause();
+      usePlayer.setState({ isPlaying: false, sleepAt: null });
     };
-    check();
-    const id = setInterval(check, 30_000);
-    return () => clearInterval(id);
+
+    const arm = () => {
+      window.clearTimeout(timeout);
+      const left = sleepAt - Date.now();
+      if (left <= 0) {
+        stop();
+        return;
+      }
+      // setTimeout overflows past ~24.8 days; clamp and re-arm when it fires.
+      timeout = window.setTimeout(arm, Math.min(left, 2_147_000_000));
+    };
+
+    const onVisible = () => {
+      if (document.visibilityState === "visible") arm();
+    };
+
+    arm();
+    document.addEventListener("visibilitychange", onVisible);
+    window.addEventListener("pageshow", arm);
+    window.addEventListener("focus", arm);
+    return () => {
+      window.clearTimeout(timeout);
+      document.removeEventListener("visibilitychange", onVisible);
+      window.removeEventListener("pageshow", arm);
+      window.removeEventListener("focus", arm);
+    };
   }, [sleepAt]);
 
   // Media Session
