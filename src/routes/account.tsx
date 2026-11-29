@@ -1,3 +1,4 @@
+import { GlassButton } from "@/components/liquid-glass";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState, type FormEvent } from "react";
@@ -167,9 +168,9 @@ function SignedOut() {
           onChange={(e) => setPassword(e.target.value)}
           autoComplete={mode === "signin" ? "current-password" : "new-password"}
         />
-        <button type="submit" disabled={busy} className="btn btn-filled w-full">
+        <GlassButton material="tinted" pull={false} type="submit" disabled={busy} className="btn btn-filled w-full">
           {busy ? "لطفاً صبر کنید…" : tabs.find((t) => t.value === mode)?.label}
-        </button>
+        </GlassButton>
       </form>
 
       {mode === "signup" && (
@@ -249,10 +250,10 @@ function SignedIn({ username }: { username: string }) {
 
           <AlertDialog onOpenChange={setLeaving}>
             <AlertDialogTrigger asChild>
-              <button type="button" className="btn btn-gray">
+              <GlassButton material="tinted" pull={false} type="button" className="btn btn-gray">
                 <LogOut className="size-4" strokeWidth={2} />
                 خروج
-              </button>
+              </GlassButton>
             </AlertDialogTrigger>
             <AlertDialogContent className="material-thick max-w-sm gap-4 rounded-sheet border-ios-separator p-5">
               <AlertDialogHeader className="space-y-1 text-right">
@@ -353,7 +354,7 @@ function SharedRow({
         باز کردن
       </Link>
 
-      <button
+      <GlassButton material="tinted" pull={false}
         type="button"
         onClick={async () => {
           await navigator.clipboard.writeText(url);
@@ -364,9 +365,9 @@ function SharedRow({
         className="press grid size-9 place-items-center rounded-lg bg-ios-fill text-ios-label-secondary"
       >
         {copied ? <Check className="size-4 text-ios-tint" /> : <Link2 className="size-4" />}
-      </button>
+      </GlassButton>
 
-      <button
+      <GlassButton material="tinted" pull={false}
         type="button"
         onClick={onToggle}
         disabled={busy}
@@ -374,9 +375,9 @@ function SharedRow({
         className="press grid size-9 place-items-center rounded-lg bg-ios-fill text-ios-label-secondary disabled:opacity-50"
       >
         {isPublic ? <Lock className="size-4" /> : <Globe className="size-4" />}
-      </button>
+      </GlassButton>
 
-      <button
+      <GlassButton material="tinted" pull={false}
         type="button"
         onClick={onUnshare}
         disabled={busy}
@@ -384,7 +385,7 @@ function SharedRow({
         className="press grid size-9 place-items-center rounded-lg bg-ios-fill text-ios-red disabled:opacity-50"
       >
         <Trash2 className="size-4" />
-      </button>
+      </GlassButton>
     </div>
   );
 }
@@ -416,7 +417,7 @@ function RecoveryCodes({ codes, onDone }: { codes: string[]; onDone: () => void 
           ))}
         </ul>
 
-        <button
+        <GlassButton material="tinted" pull={false}
           type="button"
           onClick={async () => {
             await navigator.clipboard.writeText(codes.join("\n"));
@@ -426,7 +427,7 @@ function RecoveryCodes({ codes, onDone }: { codes: string[]; onDone: () => void 
         >
           <Copy className={cn("size-4", copied && "text-ios-tint")} strokeWidth={2} />
           {copied ? "کپی شد" : "کپی همه"}
-        </button>
+        </GlassButton>
 
         <label className="type-subheadline mt-4 flex cursor-pointer items-start gap-3 text-ios-label-secondary">
           <input
@@ -441,9 +442,9 @@ function RecoveryCodes({ codes, onDone }: { codes: string[]; onDone: () => void 
 
       {/* Not merely a "continue" link: leaving before confirming the codes is
           the one way to lose the account for good. */}
-      <button type="button" onClick={onDone} disabled={!saved} className="btn btn-filled w-full">
+      <GlassButton material="tinted" pull={false} type="button" onClick={onDone} disabled={!saved} className="btn btn-filled w-full">
         ادامه به کتابخانه
-      </button>
+      </GlassButton>
     </div>
   );
 }

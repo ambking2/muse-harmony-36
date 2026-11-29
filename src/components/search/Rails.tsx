@@ -1,3 +1,4 @@
+import { GlassButton } from "@/components/liquid-glass";
 import { useQuery } from "@tanstack/react-query";
 import { useEffect, useRef } from "react";
 import { ListMusic, Mic2, type LucideIcon } from "lucide-react";
@@ -156,7 +157,7 @@ function LaneCard({
   });
 
   return (
-    <button
+    <GlassButton material="tinted" pull={false}
       type="button"
       onClick={() => onPick(lane.query)}
       className="panel press w-44 shrink-0 overflow-hidden text-right"
@@ -177,7 +178,7 @@ function LaneCard({
           {data?.length ? `${data.length.toLocaleString("fa-IR")} آهنگ` : "در حال بارگذاری…"}
         </div>
       </div>
-    </button>
+    </GlassButton>
   );
 }
 

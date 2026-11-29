@@ -1,3 +1,4 @@
+import { GlassButton } from "@/components/liquid-glass";
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { ListMusic } from "lucide-react";
@@ -33,7 +34,7 @@ export function PlaylistDiscovery() {
 
       <div className="no-scrollbar mb-3 flex gap-2 overflow-x-auto px-4 pb-1" role="group" aria-label="فیلتر پلی‌لیست‌ها">
         {GROUPS.map((group) => (
-          <button
+          <GlassButton material="tinted" pull={false}
             key={group}
             type="button"
             onClick={() => setActiveGroup(group)}
@@ -41,7 +42,7 @@ export function PlaylistDiscovery() {
             className={`press shrink-0 rounded-full px-4 py-2 text-sm transition-colors ${activeGroup === group ? "bg-ios-tint text-white" : "panel text-ios-label-secondary"}`}
           >
             {group}
-          </button>
+          </GlassButton>
         ))}
       </div>
 
