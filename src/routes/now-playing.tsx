@@ -2,7 +2,7 @@ import { createFileRoute, Link, useRouter } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { motion } from "framer-motion";
-import { GlassButton } from "@/components/liquid-glass";
+import { GlassButton, GlassSelect } from "@/components/liquid-glass";
 import {
   GlassButtonGroup,
   GlassButtonGroupItem,
@@ -37,9 +37,9 @@ import {
 import { trackKey } from "@/lib/types";
 import type { LyricLine, Quality } from "@/lib/types";
 import {
-  Check, ChevronDown, Disc3, Download, Ellipsis, Heart, Library, ListMusic, Loader2,
+  ChevronDown, Disc3, Download, Ellipsis, Heart, Library, ListMusic, Loader2,
   ListPlus, Mic2, Pause, Play, Plus, Repeat, Repeat1, Share2, Shuffle, Trash2,
-  SkipBack, SkipForward, SlidersHorizontal, Timer, Music, Type,
+  SkipBack, SkipForward, Timer, Music, Type,
 } from "lucide-react";
 import { Slider } from "@/components/ui/slider";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -98,7 +98,6 @@ export function NowPlayingOverlay() {
 
   const [lyricsOpen, setLyricsOpen] = useState(false);
   const [playlistOpen, setPlaylistOpen] = useState(false);
-  const [qualityOpen, setQualityOpen] = useState(false);
   const [sleepPopoverOpen, setSleepPopoverOpen] = useState(false);
   const [newPlaylistName, setNewPlaylistName] = useState("");
   const minimize = () => setExpanded(false);
@@ -253,9 +252,20 @@ export function NowPlayingOverlay() {
                   <GlassMenuItem disabled={downloaded} onSelect={() => void downloadTrack(track, quality)}>
                     <Download /> {downloaded ? "دانلود شده" : "دانلود برای پخش آفلاین"}
                   </GlassMenuItem>
-                  <GlassMenuItem onSelect={() => setQualityOpen(true)}>
-                    <SlidersHorizontal /> کیفیت صدا · {quality === 999 ? "FLAC" : quality}
-                  </GlassMenuItem>
+                  <div className="px-2 py-2">
+                    <GlassSelect
+                      label="کیفیت صدا"
+                      value={String(quality)}
+                      onValueChange={(value) => {
+                        if (value) setQuality(Number(value) as Quality);
+                      }}
+                      options={QUALITIES.map((option) => ({
+                        value: String(option.br),
+                        label: option.label,
+                      }))}
+                      className="w-full"
+                    />
+                  </div>
                   <GlassMenuSeparator />
                   <GlassMenuItem onSelect={() => void share().catch(() => toast.error("اشتراک‌گذاری انجام نشد", {
                     description: "دوباره تلاش کن یا دسترسی کپی لینک را بررسی کن.",
@@ -486,22 +496,6 @@ export function NowPlayingOverlay() {
             <button type="button" disabled={!newPlaylistName.trim()}
               onClick={() => { const created = createPlaylist(newPlaylistName.trim()); addToPlaylist(created.id, track); setNewPlaylistName(""); setPlaylistOpen(false); toast.success(`به «${created.name}» اضافه شد`); }}
               className="rounded-xl bg-primary px-3 py-2 text-sm font-semibold text-primary-foreground disabled:opacity-40">ساخت</button>
-          </div>
-        </DialogContent>
-      </Dialog>
-
-      <Dialog open={qualityOpen} onOpenChange={setQualityOpen}>
-        <DialogContent className="material-thick gap-3 rounded-sheet p-5">
-          <DialogHeader><DialogTitle className="type-title-3">کیفیت صدا</DialogTitle></DialogHeader>
-          <div className="grid grid-cols-2 gap-2">
-            {QUALITIES.map((q) => (
-              <button key={q.br} type="button" aria-pressed={quality === q.br}
-                onClick={() => { setQuality(q.br as Quality); setQualityOpen(false); }}
-                className={cn("rounded-xl border px-3 py-3 text-sm font-semibold transition", quality === q.br ? "border-primary bg-primary text-primary-foreground" : "border-ios-separator bg-ios-fill/40")}>
-                {q.br === 999 ? "FLAC" : `${q.br} kbps`}
-                {quality === q.br && <Check className="mr-2 inline size-4" /> }
-              </button>
-            ))}
           </div>
         </DialogContent>
       </Dialog>
