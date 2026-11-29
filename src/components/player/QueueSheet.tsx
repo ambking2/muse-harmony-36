@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { GripVertical, ListMusic, Shuffle, Trash2, X } from "lucide-react";
 import { Drawer, DrawerContent, DrawerTitle } from "@/components/ui/drawer";
+import { GlassButton } from "@/components/liquid-glass";
 import { usePlayer } from "@/stores/player";
 import { useLibrary } from "@/stores/library";
 import { trackKey } from "@/lib/types";
@@ -138,17 +139,21 @@ function IconBtn({
   active?: boolean;
 }) {
   return (
-    <button
+    <GlassButton
+      type="button"
+      material="tinted"
+      pull={false}
       onClick={onClick}
       aria-label={label}
       title={label}
+      aria-pressed={active}
       className={cn(
-        "grid size-9 place-items-center rounded-full text-muted-foreground transition hover:bg-white/10 hover:text-foreground",
-        active && "bg-primary/20 text-primary",
+        "!h-9 !w-9 !shrink-0 !rounded-full !p-0 text-muted-foreground hover:text-foreground",
+        active ? "bg-primary/20 text-primary" : "bg-ios-surface/40",
       )}
     >
       {children}
-    </button>
+    </GlassButton>
   );
 }
 
@@ -197,20 +202,34 @@ function QueueItem({
       {draggable && (
         <GripVertical className="size-4 shrink-0 cursor-grab text-muted-foreground/60" />
       )}
-      <button onClick={onPlay} className="relative shrink-0" aria-label="پخش">
-        <Artwork track={track} size={100} className="size-11" rounded="rounded-lg" />
-        {active && (
-          <div className="absolute inset-0 grid place-items-center rounded-lg bg-black/50">
-            <Equalizer playing={!!playing} />
+      <GlassButton
+        asChild
+        material="clear"
+        pull={false}
+        className="!h-11 !w-11 !shrink-0 !rounded-lg !p-0"
+      >
+        <button onClick={onPlay} className="relative shrink-0" aria-label="پخش">
+          <Artwork track={track} size={100} className="size-11" rounded="rounded-lg" />
+          {active && (
+            <div className="absolute inset-0 grid place-items-center rounded-lg bg-black/50">
+              <Equalizer playing={!!playing} />
+            </div>
+          )}
+        </button>
+      </GlassButton>
+      <GlassButton
+        asChild
+        material="clear"
+        pull={false}
+        className="!h-auto !min-h-10 !min-w-0 !flex-1 !justify-start !rounded-lg !px-2 !py-1 text-right"
+      >
+        <button onClick={onPlay} className="min-w-0 flex-1 text-right">
+          <div className={cn("truncate text-sm font-medium", active && "text-primary")}>
+            {track.name}
           </div>
-        )}
-      </button>
-      <button onClick={onPlay} className="min-w-0 flex-1 text-right">
-        <div className={cn("truncate text-sm font-medium", active && "text-primary")}>
-          {track.name}
-        </div>
-        <div className="truncate text-xs text-muted-foreground">{track.artist.join("، ")}</div>
-      </button>
+          <div className="truncate text-xs text-muted-foreground">{track.artist.join("، ")}</div>
+        </button>
+      </GlassButton>
       <IconBtn onClick={onFavorite} label="علاقه‌مندی" active={isFavorite}>
         <HeartIcon filled={isFavorite} />
       </IconBtn>
