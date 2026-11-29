@@ -1,3 +1,4 @@
+import { GlassButton } from "@/components/liquid-glass";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowLeft, ArrowUp, ChevronDown, Play } from "lucide-react";
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
@@ -116,7 +117,7 @@ function HomeExperience() {
         <ol className="wm-ov">
           {chapters.map((chapter, index) => (
             <li key={chapter.id}>
-              <button
+              <GlassButton material="tinted" pull={false}
                 type="button"
                 className="wm-ov-row"
                 onClick={() => scrollToId(`wm-${chapter.id}`, reduce)}
@@ -125,7 +126,7 @@ function HomeExperience() {
                 <span className="wm-ov-title">{C.chapters[chapter.id].title}</span>
                 <span className="wm-ov-meta">{chapter.meta}</span>
                 <ArrowLeft className="size-4" aria-hidden />
-              </button>
+              </GlassButton>
             </li>
           ))}
         </ol>
@@ -171,9 +172,9 @@ function HomeExperience() {
 
       <section id="wm-end" className="wm-end" aria-label={C.ending.title}>
         <p className="wm-end-title">{C.ending.title}</p>
-        <button type="button" className="wm-cta" onClick={() => scrollToId("wm-hero", reduce)}>
+        <GlassButton material="tinted" pull={false} type="button" className="wm-cta" onClick={() => scrollToId("wm-hero", reduce)}>
           {C.nav.top} <ArrowUp className="size-4" aria-hidden />
-        </button>
+        </GlassButton>
       </section>
     </div>
   );
@@ -204,9 +205,9 @@ function Hero({ reduce, onOverview }: { reduce: boolean; onOverview: () => void 
           <i className="wm-dot" /> {C.brand}
         </span>
         <span className="wm-topbar-actions">
-          <button type="button" className="wm-pill" onClick={onOverview}>
+          <GlassButton material="tinted" pull={false} type="button" className="wm-pill" onClick={onOverview}>
             {C.nav.overview}
-          </button>
+          </GlassButton>
           <Link to="/account" className="wm-pill">
             {C.nav.account}
           </Link>
@@ -243,9 +244,9 @@ function Hero({ reduce, onOverview }: { reduce: boolean; onOverview: () => void 
         <span className="wm-index">
           <b>00</b> LISTEN / REPEAT
         </span>
-        <button type="button" className="wm-cue" onClick={onOverview}>
+        <GlassButton material="tinted" pull={false} type="button" className="wm-cue" onClick={onOverview}>
           {C.nav.scroll} <ChevronDown className="size-4" aria-hidden />
-        </button>
+        </GlassButton>
       </div>
     </section>
   );
@@ -295,7 +296,7 @@ function EdgeRail({
               const title = C.chapters[chapter.id].title;
               return (
                 <li key={chapter.id}>
-                  <button
+                  <GlassButton material="tinted" pull={false}
                     type="button"
                     className="wm-edge-item"
                     data-active={active === id}
@@ -305,7 +306,7 @@ function EdgeRail({
                   >
                     <span className="wm-edge-no">{String(index + 1).padStart(2, "0")}</span>
                     <span className="wm-edge-label">{title}</span>
-                  </button>
+                  </GlassButton>
                 </li>
               );
             })}
@@ -442,7 +443,7 @@ function TrackShelf({ tracks }: { tracks: Track[] }) {
     <Shelf>
       {tracks.map((track) => (
         <div key={trackKey(track)} className="wm-tile">
-          <button
+          <GlassButton material="tinted" pull={false}
             type="button"
             onClick={() => playTrack(track, tracks)}
             aria-label={`پخش ${track.name}`}
@@ -452,7 +453,7 @@ function TrackShelf({ tracks }: { tracks: Track[] }) {
             <span className="wm-play">
               <Play className="size-4 fill-current" strokeWidth={0} />
             </span>
-          </button>
+          </GlassButton>
           <div className="wm-tile-name">{track.name}</div>
           <div className="wm-tile-artist">{track.artist.join("، ")}</div>
         </div>
