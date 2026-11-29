@@ -247,7 +247,7 @@
   user-select: none;
 }
 .wm-shelf > * { scroll-snap-align: start; }
-.wm-tile { flex: 0 0 clamp(8.5rem, 22vw, 12.5rem); }
+.wm-tile { flex: 0 0 clamp(8.5rem, 22vw, 12.5rem); content-visibility: auto; contain-intrinsic-size: 12.5rem 17rem; }
 .wm-tile-art {
   position: relative;
   display: block;
