@@ -1,4 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { useMemo, useState } from "react";
 import { Clock, Trash2 } from "lucide-react";
 
 import { AppShell } from "@/components/layout/AppShell";
@@ -8,6 +9,7 @@ import { Reveal } from "@/components/ios/Reveal";
 import { Row } from "@/components/ios/Row";
 import { Screen } from "@/components/ios/Screen";
 import { useLibrary } from "@/stores/library";
+import { SearchField } from "@/components/ios/SearchField";
 
 export const Route = createFileRoute("/search-history")({ component: SearchHistoryPage });
 
@@ -21,6 +23,12 @@ export const Route = createFileRoute("/search-history")({ component: SearchHisto
 function SearchHistoryPage() {
   const searchHistory = useLibrary((state) => state.searchHistory);
   const clearSearchHistory = useLibrary((state) => state.clearSearchHistory);
+  const [filter, setFilter] = useState("");
+  const filteredHistory = useMemo(() => {
+    const query = filter.trim().toLocaleLowerCase();
+    if (!query) return searchHistory;
+    return searchHistory.filter((item) => item.toLocaleLowerCase().includes(query));
+  }, [filter, searchHistory]);
 
   return (
     <AppShell>
@@ -39,6 +47,18 @@ function SearchHistoryPage() {
           ) : undefined
         }
       >
+        {searchHistory.length > 0 && (
+          <div className="mb-5">
+            <SearchField
+              value={filter}
+              onChange={setFilter}
+              inputOnly
+              placeholder="فیلتر تاریخچه جستجو"
+              className="w-full"
+            />
+          </div>
+        )}
+
         {searchHistory.length === 0 ? (
           <EmptyState
             icon={Clock}
@@ -53,11 +73,11 @@ function SearchHistoryPage() {
         ) : (
           <Reveal index={0}>
             <section className="card">
-              <GroupTitle value={`${searchHistory.length.toLocaleString("fa-IR")} مورد`}>
-                همه‌ی جستجوها
+              <GroupTitle value={`${filteredHistory.length.toLocaleString("fa-IR")} مورد`}>
+                {filter.trim() ? "نتایج فیلتر" : "همه‌ی جستجوها"}
               </GroupTitle>
               <div className="inset-divided">
-                {searchHistory.map((query) => (
+                {filteredHistory.length > 0 ? filteredHistory.map((query) => (
                   <Row
                     key={query}
                     plain
@@ -66,7 +86,11 @@ function SearchHistoryPage() {
                     label={query}
                     to={`/explore?q=${encodeURIComponent(query)}`}
                   />
-                ))}
+                )) : (
+                  <p className="px-4 py-8 text-center text-sm text-ios-label-secondary">
+                    موردی با این عبارت در تاریخچه پیدا نشد.
+                  </p>
+                )}
               </div>
             </section>
           </Reveal>

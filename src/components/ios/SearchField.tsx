@@ -15,6 +15,7 @@ export function SearchField({
   onKeyDown,
   className,
   layers = [],
+  inputOnly = false,
   onAction,
   empty = "نتیجه‌ای پیدا نشد",
 }: {
@@ -25,6 +26,7 @@ export function SearchField({
   onKeyDown?: (event: KeyboardEvent<HTMLInputElement>) => void;
   className?: string;
   layers?: GlassSearchLayer[];
+  inputOnly?: boolean;
   onAction?: (item: GlassSearchItem, layer: GlassSearchLayer) => unknown;
   empty?: React.ReactNode;
 }) {
@@ -37,6 +39,7 @@ export function SearchField({
       label="جستجو در موسیقی"
       placeholder={placeholder}
       layers={layers}
+      inputOnly={inputOnly}
       onAction={onAction}
       empty={empty}
       limit={12}

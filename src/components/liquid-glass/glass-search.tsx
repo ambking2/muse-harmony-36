@@ -74,6 +74,8 @@ export type GlassSearchLayer = {
 
 export type GlassSearchProps = {
   layers: GlassSearchLayer[]
+  /** Keep this as a plain input; the host renders its own results. */
+  inputOnly?: boolean
   /** Controlled query, used by the host search page. */
   value?: string
   /** Focus target used by the host page's keyboard shortcut. */
@@ -228,6 +230,7 @@ type Row = { key: string; item: GlassSearchItem; layer: GlassSearchLayer; score:
 
 export function GlassSearch({
   layers,
+  inputOnly = false,
   value,
   inputRef,
   onKeyDown: onHostKeyDown,
@@ -256,7 +259,7 @@ export function GlassSearch({
   const [layer, setLayer] = useState<string | null>(defaultLayer)
   const chosen = layers.find((l) => l.value === layer) ?? null
   // Looking: something is typed, or one layer is chosen (it lists what it has).
-  const active = query !== '' || chosen !== null
+  const active = !inputOnly && (query !== '' || chosen !== null)
 
   const pick = (next: string | null) => {
     setLayer(next)
