@@ -69,13 +69,7 @@ export function MiniPlayer() {
           className="fixed inset-x-0 bottom-[calc(var(--tabbar-inset)+0.5rem)] z-40 px-3"
         >
           <Glass className="muis-glisse-mini-player material lens specular dock-hero relative mx-auto flex w-[min(100%,30rem)] items-center gap-1 overflow-hidden rounded-[2.25rem] border border-ios-separator p-1.5 shadow-[var(--floating-shadow)]">
-            <GlassButton
-              asChild
-              material="clear"
-              pull={false}
-              className="!h-auto !min-h-11 !min-w-0 !flex-1 !justify-start !gap-2.5 !rounded-tile !px-1 !py-0 text-start"
-            >
-              <motion.button
+            <motion.button
                 type="button"
                 onClick={() => setExpanded(true)}
                 className="press relative flex min-h-11 min-w-0 flex-1 items-center gap-2.5 rounded-tile ps-1 pe-2 text-start"
@@ -138,7 +132,6 @@ export function MiniPlayer() {
                 </AnimatePresence>
               </span>
               </motion.button>
-            </GlassButton>
 
             <GlassButton
               type="button"
