@@ -1,3 +1,4 @@
+import { GlassButton } from "@/components/liquid-glass";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useMemo } from "react";
@@ -80,7 +81,7 @@ function AlbumPage() {
                   {tracks.length.toLocaleString("fa-IR")} آهنگ
                 </p>
                 <div className="flex flex-wrap gap-2 pt-2">
-                  <button
+                  <GlassButton material="tinted" pull={false}
                     type="button"
                     onClick={() => tracks.length && playQueue(tracks, 0)}
                     disabled={!tracks.length}
@@ -88,8 +89,8 @@ function AlbumPage() {
                   >
                     <Play className="size-4 fill-current" strokeWidth={0} />
                     پخش
-                  </button>
-                  <button
+                  </GlassButton>
+                  <GlassButton material="tinted" pull={false}
                     type="button"
                     onClick={() => {
                       playQueue(tracks, 0);
@@ -100,7 +101,7 @@ function AlbumPage() {
                   >
                     <Shuffle className="size-4" strokeWidth={2} />
                     تصادفی
-                  </button>
+                  </GlassButton>
                 </div>
               </div>
             </header>

@@ -1,3 +1,4 @@
+import { GlassButton } from "@/components/liquid-glass";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useMemo } from "react";
@@ -77,7 +78,7 @@ function ArtistPage() {
           )}
 
           <div className="flex flex-wrap items-center gap-2">
-            <button
+            <GlassButton material="tinted" pull={false}
               type="button"
               onClick={() => list.length && playQueue(list, 0)}
               disabled={!list.length}
@@ -85,8 +86,8 @@ function ArtistPage() {
             >
               <Play className="size-4 fill-current" strokeWidth={0} />
               پخش
-            </button>
-            <button
+            </GlassButton>
+            <GlassButton material="tinted" pull={false}
               type="button"
               onClick={() => {
                 playQueue(list, 0);
@@ -97,8 +98,8 @@ function ArtistPage() {
             >
               <Shuffle className="size-4" strokeWidth={2} />
               تصادفی
-            </button>
-            <button
+            </GlassButton>
+            <GlassButton material="tinted" pull={false}
               type="button"
               onClick={() => toggleFavArtist(decoded)}
               aria-pressed={isFav}
@@ -109,7 +110,7 @@ function ArtistPage() {
               )}
             >
               <Heart className={cn("size-5", isFav && "fill-current")} strokeWidth={1.8} />
-            </button>
+            </GlassButton>
             {list.length > 0 && (
               <p className="type-footnote ms-auto text-ios-label-secondary ltr-nums">
                 {list.length.toLocaleString("fa-IR")} آهنگ
