@@ -253,9 +253,9 @@ export function NowPlayingOverlay() {
                     <GlassActionButton
                       type="button"
                       material="tinted"
-                      size="sm"
+                      size="md"
                       icon={<Download className="size-4" />}
-                      className="w-full bg-ios-surface/60 text-foreground"
+                      className="!h-11 w-full bg-ios-surface/60 text-foreground [&>span.relative]:-translate-x-1"
                       disabled={downloaded}
                       pendingLabel="در حال دانلود…"
                       successLabel="دانلود شد"
