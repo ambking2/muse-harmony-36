@@ -30,7 +30,7 @@ const sizes: Record<GlassButtonSize, string> = {
 
 const fallback: Record<GlassMaterial, string> = {
   clear: 'border border-black/10 bg-white/60 text-neutral-900 shadow-sm backdrop-blur-md dark:border-white/15 dark:bg-white/10 dark:text-white data-[glass-tone=dark]:text-white data-[glass-tone=light]:text-neutral-900',
-  tinted: '',
+  tinted: 'border border-black/10 bg-white/45 text-neutral-900 shadow-sm dark:border-white/10 dark:bg-white/10 dark:text-white',
 }
 
 /** Site-wide Liquid Glass button. Keep this component aligned with the upstream MIT implementation. */
