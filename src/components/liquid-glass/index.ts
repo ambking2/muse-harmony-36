@@ -1,4 +1,6 @@
 export { GlassButton } from './glass-button'
+export { GlassActionButton } from './glass-action-button'
+export type { GlassActionButtonProps, GlassActionState } from './glass-action-button'
 export { GlassSelect } from './glass-select'
 export type { GlassSelectProps, GlassSelectOption } from './glass-select'
 export type { GlassButtonProps, GlassButtonSize } from './glass-button'
