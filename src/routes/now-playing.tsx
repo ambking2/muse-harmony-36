@@ -269,7 +269,7 @@ export function NowPlayingOverlay() {
                 <GlassPopoverTrigger aria-label="تایمر خاموش شدن موسیقی" className="!h-11 !w-11 !px-0">
                   <Timer className="size-5" strokeWidth={2} />
                 </GlassPopoverTrigger>
-                <GlassPopoverContent align="start" className="w-[min(21rem,calc(100vw-2rem))] p-4">
+                <GlassPopoverContent align="center" className="w-[min(21rem,calc(100vw-2rem))] max-w-[calc(100vw-1rem)] p-4">
                   <GlassPopoverTitle>تایمر خاموش شدن موسیقی</GlassPopoverTitle>
                   <SleepSection onDone={() => setSleepPopoverOpen(false)} />
                 </GlassPopoverContent>
