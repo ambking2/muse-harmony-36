@@ -21,6 +21,7 @@ import appCss from "../styles.css?url";
 import vazirmatnArabic from "@fontsource-variable/vazirmatn/files/vazirmatn-arabic-wght-normal.woff2?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { GlassDefs } from "@/components/ios/GlassDefs";
+import { GlassStyles } from "@/components/liquid-glass";
 import { DynamicNotifications, NowPlayingIsland } from "@/components/ios/dynamic-island";
 import { useSession } from "@/lib/account";
 import { initGlassMode } from "@/lib/glass";
@@ -340,6 +341,7 @@ function RootComponent() {
       <MotionConfig reducedMotion="user">
         <SmoothScroll />
         {/* The refraction filter every glass surface points at. Mounted once. */}
+        <GlassStyles />
         <GlassDefs />
         <WebAppInstallPrompt />
         {/* Global audio engine — must live above the route outlet so playback persists across navigation. */}
