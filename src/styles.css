@@ -599,7 +599,7 @@
   position: fixed;
   inset: -15%;
   z-index: -1;
-  background-image: var(--track-art, none);
+  background-image: none !important;
   background-size: cover;
   background-position: center 20%;
   opacity: 0.5;
