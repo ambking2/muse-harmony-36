@@ -393,6 +393,7 @@ export function NowPlayingOverlay() {
 
             {/* Keep playback-clock subscriptions inside this small leaf. */}
             <PlaybackProgress />
+          </div>
 
           {/* Transport — Liquid Glass controls, with the primary play action visually dominant. */}
           <div className="now-playing-transport mx-auto mt-3 flex w-full max-w-md shrink-0 flex-nowrap items-center justify-between gap-1">
@@ -593,7 +594,6 @@ function Waveform({ current, duration }: { current: number; duration: number }) 
 
 function Lyrics({
   lines,
-  current,
   loading,
   showSecondLine = false,
 }: {
