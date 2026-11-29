@@ -255,7 +255,7 @@ export function NowPlayingOverlay() {
                       material="tinted"
                       size="md"
                       icon={<Download className="size-4" />}
-                      className="!h-11 w-full bg-ios-surface/60 text-foreground [&>span.relative]:-translate-x-5"
+                      className="!h-11 w-full bg-ios-surface/60 text-foreground [&>span.relative]:-translate-x-7"
                       disabled={downloaded}
                       pendingLabel="در حال دانلود…"
                       successLabel="دانلود شد"
