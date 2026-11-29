@@ -180,12 +180,21 @@ export function CrystalScene({ anchorIds, reduce, quality }: { anchorIds: string
   const py = useSpring(pyRaw, { stiffness: 60, damping: 18 });
   useEffect(() => {
     if (reduce || quality === "low" || !window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
+    const hero = document.getElementById("wm-hero");
+    if (!hero) return;
+    let heroVisible = false;
     const on = (e: PointerEvent) => {
+      if (!heroVisible) return;
       pxRaw.set(e.clientX / window.innerWidth - 0.5);
       pyRaw.set(e.clientY / window.innerHeight - 0.5);
     };
+    const observer = new IntersectionObserver(([entry]) => {
+      heroVisible = entry.isIntersecting;
+      if (!heroVisible) { pxRaw.set(0); pyRaw.set(0); }
+    });
+    observer.observe(hero);
     window.addEventListener("pointermove", on, { passive: true });
-    return () => window.removeEventListener("pointermove", on);
+    return () => { observer.disconnect(); window.removeEventListener("pointermove", on); };
   }, [reduce, quality, pxRaw, pyRaw]);
 
   const pose = useTransform([scrollY, tick], ([y]) =>
