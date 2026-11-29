@@ -212,7 +212,7 @@
 .wm-no { direction: ltr; font: 700 14px ui-monospace, monospace; color: var(--wm-ink); }
 .wm-en { direction: ltr; font: 600 10px ui-monospace, monospace; letter-spacing: 0.14em; color: var(--wm-mute); }
 .wm-rule-track { flex: 1; height: 1px; background: color-mix(in oklch, var(--wm-rule) 45%, transparent); }
-.wm-rule { display: block; height: 1px; background: var(--wm-ink); transform-origin: right center; }
+.wm-rule { display: block; width: 100%; height: 1px; background: var(--wm-ink); }
 .wm-chapter-titlerow { display: flex; align-items: flex-end; justify-content: space-between; gap: 1rem; margin-top: 1.1rem; }
 .wm-chapter-title { margin: 0; font-size: clamp(2.1rem, 6vw, 4.25rem); line-height: 1.2; font-weight: 750; letter-spacing: 0; }
 .wm-chapter-body { margin-top: clamp(1.4rem, 3vw, 2.2rem); }

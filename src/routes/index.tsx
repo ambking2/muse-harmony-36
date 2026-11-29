@@ -324,7 +324,6 @@ function ChapterSection({
   en,
   title,
   action,
-  reduce,
   children,
 }: {
   id: string;
@@ -335,40 +334,22 @@ function ChapterSection({
   reduce: boolean;
   children: ReactNode;
 }) {
-  const ref = useRef<HTMLElement>(null);
-  const { scrollYProgress } = useScroll({ target: ref, offset: ["start 0.95", "start 0.45"] });
-  const rule = useTransform(scrollYProgress, [0, 1], [0, 1]);
-  const headY = useTransform(scrollYProgress, [0, 1], [34, 0]);
-  const headOpacity = useTransform(scrollYProgress, [0, 0.7], [0, 1]);
-  const bodyY = useTransform(scrollYProgress, [0.1, 1], [60, 0]);
-  const bodyOpacity = useTransform(scrollYProgress, [0.1, 0.9], [0, 1]);
-
   return (
-    <section id={id} ref={ref} className="wm-chapter" aria-labelledby={`${id}-title`}>
+    <section id={id} className="wm-chapter" aria-labelledby={id + "-title"}>
       <header>
         <div className="wm-chapter-meta">
           <span className="wm-no">{no}</span>
           <span className="wm-rule-track" aria-hidden>
-            <motion.span className="wm-rule" style={reduce ? undefined : { scaleX: rule }} />
+            <span className="wm-rule" />
           </span>
           <span className="wm-en">{en}</span>
         </div>
-        <motion.div
-          className="wm-chapter-titlerow"
-          style={reduce ? undefined : { y: headY, opacity: headOpacity }}
-        >
-          <h2 id={`${id}-title`} className="wm-chapter-title">
-            {title}
-          </h2>
+        <div className="wm-chapter-titlerow">
+          <h2 id={id + "-title"} className="wm-chapter-title">{title}</h2>
           {action}
-        </motion.div>
+        </div>
       </header>
-      <motion.div
-        className="wm-chapter-body"
-        style={reduce ? undefined : { y: bodyY, opacity: bodyOpacity }}
-      >
-        {children}
-      </motion.div>
+      <div className="wm-chapter-body">{children}</div>
     </section>
   );
 }
