@@ -2176,8 +2176,8 @@ html {
   --lg-glass-dispersion: 0.32;
   --lg-rim-shine: 0.3;
   --lg-blur: 2px;
-  border-radius: 9999px;
-  min-height: 2.5rem;
+  border-radius: inherit;
+  min-height: 0;
 }
 .dark .muis-glisse-button { --lg-rim-shine: 0.18; }
 button.press {

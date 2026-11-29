@@ -34,7 +34,7 @@ export interface ButtonProps
 
 const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
   ({ className, variant, size, asChild = false, children, ...props }, ref) => {
-    const classes = cn("muis-glisse-button", buttonVariants({ variant, size, className }));
+    const classes = cn("muis-glisse-button", buttonVariants({ variant, size, className }), size === "icon" && "px-0");
     const material = variant === "default" || variant === "destructive" || variant === "secondary"
       ? "tinted"
       : "clear";
