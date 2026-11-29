@@ -1,3 +1,4 @@
+import { GlassButton } from "@/components/liquid-glass";
 import { motion } from "framer-motion";
 import { Pause, Play, Shuffle } from "lucide-react";
 import { Link } from "@tanstack/react-router";
@@ -81,7 +82,7 @@ export function ResumeCard() {
         </div>
 
         <div className="mt-4 flex gap-2">
-          <button
+          <GlassButton material="tinted" pull={false}
             type="button"
             onClick={() => {
               if (isCurrent) togglePlay();
@@ -98,8 +99,8 @@ export function ResumeCard() {
               <Play className="size-4 fill-current" strokeWidth={0} />
             )}
             {playing ? "توقف" : "پخش"}
-          </button>
-          <button
+          </GlassButton>
+          <GlassButton material="tinted" pull={false}
             type="button"
             onClick={() => {
               const playable = resolveTrackForPlayback(resume!);
@@ -109,7 +110,7 @@ export function ResumeCard() {
             className="btn btn-gray"
           >
             <Shuffle className="size-4" strokeWidth={2} />
-          </button>
+          </GlassButton>
         </div>
       </div>
     </motion.section>
