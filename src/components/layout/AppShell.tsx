@@ -141,13 +141,13 @@ function DeferredOverlay({
   useEffect(() => registry.register({ open: () => setReady(true) }), [registry]);
 
   useEffect(() => {
-    const idle =
-      "requestIdleCallback" in window
-        ? requestIdleCallback(() => void load())
-        : setTimeout(() => void load(), 2000);
-    return () => {
-      if (typeof idle === "number") window.clearTimeout(idle);
-    };
+    if ("requestIdleCallback" in window) {
+      const idleId = window.requestIdleCallback(() => void load());
+      return () => window.cancelIdleCallback(idleId);
+    }
+
+    const timeoutId = window.setTimeout(() => void load(), 2000);
+    return () => window.clearTimeout(timeoutId);
   }, [load]);
 
   if (!ready) return null;
