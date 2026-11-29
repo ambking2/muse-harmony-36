@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import "../../glass-perf.css";
 
 /**
  * The refraction filters — the part that makes the glass *liquid*.
@@ -26,21 +26,10 @@ import { useEffect, useState } from "react";
  * re-evaluated on every frame of a scroll anyway.
  *
  * `muis-refract` bends a copy of the **scene** painted inside the panel, for
- * engines whose `backdrop-filter` cannot take a `url()`. It drifts slowly, and
- * only exists where the live version is unavailable, so the one piece of
- * continuous GPU work in the app is also the one least likely to be running.
+ * engines whose `backdrop-filter` cannot take a `url()`. The displacement
+ * field is static so it does not add continuous animation work while scrolling.
  */
 export function GlassDefs() {
-  const [motion, setMotion] = useState(false);
-
-  useEffect(() => {
-    const query = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const update = () => setMotion(!query.matches);
-    update();
-    query.addEventListener("change", update);
-    return () => query.removeEventListener("change", update);
-  }, []);
-
   return (
     <svg aria-hidden className="pointer-events-none absolute size-0" focusable="false">
       <defs>
@@ -105,16 +94,7 @@ export function GlassDefs() {
             numOctaves={2}
             seed={7}
             result="noise"
-          >
-            {motion && (
-              <animate
-                attributeName="baseFrequency"
-                dur="9s"
-                values="0.008 0.014;0.013 0.008;0.008 0.014"
-                repeatCount="indefinite"
-              />
-            )}
-          </feTurbulence>
+          />
           <feGaussianBlur in="noise" stdDeviation="1.1" result="soft" />
           <feDisplacementMap
             in="SourceGraphic"

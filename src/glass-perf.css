@@ -1,0 +1,52 @@
+/* Glass-mode performance overrides.
+   :root:root raises specificity so load order does not matter. */
+
+/* Small buttons do not need their own backdrop layer. */
+:root:root button.press {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+
+/* Top frost: cheaper blur, and no animated backdrop-filter. */
+:root:root .screen-top-frost {
+  -webkit-backdrop-filter: blur(12px) !important;
+  backdrop-filter: blur(12px) !important;
+  transition: opacity 220ms ease !important;
+}
+:root:root .screen-top-frost.screen-top-frost-idle {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+@media (max-width: 1024px), (hover: none) and (pointer: coarse) {
+  :root:root .screen-top-frost {
+    -webkit-backdrop-filter: blur(5px) !important;
+    backdrop-filter: blur(5px) !important;
+  }
+  :root:root .screen-top-frost.screen-top-frost-idle {
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
+}
+
+/* In-content Glisse controls scroll with the page. Keep live glass on fixed chrome. */
+:root:root:not([data-glass="off"]) :is(
+  .muis-glisse-button,
+  .muis-glisse-input.lg-input,
+  .muis-glisse-segmented
+) {
+  --lg-glass: color-mix(in oklch, var(--ios-surface) 88%, transparent);
+  --lg-lens-shine: 0;
+}
+:root:root:not([data-glass="off"]) :is(
+  .muis-glisse-button,
+  .muis-glisse-input.lg-input,
+  .muis-glisse-segmented
+),
+:root:root:not([data-glass="off"]) :is(
+  .muis-glisse-button,
+  .muis-glisse-input.lg-input,
+  .muis-glisse-segmented
+) :is(*, *::before, *::after) {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
