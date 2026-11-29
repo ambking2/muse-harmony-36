@@ -1,4 +1,5 @@
 import { Download, MoreHorizontal } from "lucide-react";
+import { GlassButton } from "@/components/liquid-glass";
 
 import type { Track } from "@/lib/types";
 import { trackKey } from "@/lib/types";
@@ -74,12 +75,18 @@ export function TrackRow({
         active && "bg-ios-tint/8",
       )}
     >
-      <button
-        type="button"
-        onClick={toggle}
-        aria-label={label}
-        className="press flex min-h-14 min-w-0 flex-1 items-center gap-3 rounded-card ps-1 text-right hover:bg-ios-fill-soft active:bg-ios-fill"
+      <GlassButton
+        asChild
+        material="clear"
+        pull={false}
+        className="!h-auto !min-h-14 !min-w-0 !flex-1 !justify-start !gap-3 !rounded-card !px-1 !py-0 text-right"
       >
+        <button
+          type="button"
+          onClick={toggle}
+          aria-label={label}
+          className="press flex min-h-14 min-w-0 flex-1 items-center gap-3 rounded-card ps-1 text-right hover:bg-ios-fill-soft active:bg-ios-fill"
+        >
         {showIndex && !active ? (
           <span
             className={cn(
@@ -133,16 +140,24 @@ export function TrackRow({
             <Equalizer playing={isPlaying} />
           </span>
         )}
-      </button>
+        </button>
+      </GlassButton>
 
       <TrackMenuLazy track={track} playlistId={playlistId}>
-        <button
-          type="button"
-          className="press grid size-11 shrink-0 place-items-center rounded-card text-ios-label-secondary hover:bg-ios-fill-soft"
-          aria-label={`گزینه‌های بیشتر برای ${track.name}`}
+        <GlassButton
+          asChild
+          material="clear"
+          pull={false}
+          className="!h-11 !w-11 !shrink-0 !rounded-card !p-0 text-ios-label-secondary"
         >
-          <MoreHorizontal className="size-5" strokeWidth={2} />
-        </button>
+          <button
+            type="button"
+            className="press grid size-11 shrink-0 place-items-center rounded-card text-ios-label-secondary hover:bg-ios-fill-soft"
+            aria-label={`گزینه‌های بیشتر برای ${track.name}`}
+          >
+            <MoreHorizontal className="size-5" strokeWidth={2} />
+          </button>
+        </GlassButton>
       </TrackMenuLazy>
     </div>
   );
