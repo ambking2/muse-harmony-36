@@ -38,12 +38,13 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
     const material = variant === "default" || variant === "destructive" || variant === "secondary"
       ? "tinted"
       : "clear";
+    const glassSize = size === "sm" ? "sm" : size === "lg" ? "lg" : "md";
     return (
       <GlassButton
         ref={ref}
         asChild={asChild}
         material={material}
-        size="md"
+        size={glassSize}
         className={classes}
         {...props}
       >
