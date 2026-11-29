@@ -68,9 +68,6 @@ export function NowPlayingOverlay() {
   const togglePlay = usePlayer((s) => s.togglePlay);
   const next = usePlayer((s) => s.next);
   const prev = usePlayer((s) => s.prev);
-  const currentTime = usePlayer((s) => s.currentTime);
-  const duration = usePlayer((s) => s.duration);
-  const seek = usePlayer((s) => s.seek);
   const shuffle = usePlayer((s) => s.shuffle);
   const toggleShuffle = usePlayer((s) => s.toggleShuffle);
   const repeat = usePlayer((s) => s.repeat);
@@ -174,7 +171,6 @@ export function NowPlayingOverlay() {
   }
 
   const art = track.picUrl ?? pic.data;
-  const remaining = Math.max(0, (duration || 0) - currentTime);
 
   // Rejects rather than resolving false: LoadingButton shows "کپی شد" only
   // after the action resolves, so a refused clipboard has to take the failure
@@ -395,22 +391,8 @@ export function NowPlayingOverlay() {
               </div>
             </div>
 
-            {/* Progress */}
-            <div className="mt-5">
-              <Waveform current={currentTime} duration={duration} />
-              <Slider
-                value={[Math.min(currentTime, duration || 0)]}
-                max={Math.max(duration || 0, 1)}
-                step={0.5}
-                onValueChange={(v) => seek(v[0])}
-                className="mt-2"
-                aria-label="موقعیت پخش"
-              />
-              <div className="type-footnote mt-1 flex justify-between tabular-nums text-ios-label-secondary ltr-nums">
-                <span>{formatTime(currentTime)}</span>
-                <span>-{formatTime(remaining)}</span>
-            </div>
-          </div>
+            {/* Keep playback-clock subscriptions inside this small leaf. */}
+            <PlaybackProgress />
 
           {/* Transport — Liquid Glass controls, with the primary play action visually dominant. */}
           <div className="now-playing-transport mx-auto mt-3 flex w-full max-w-md shrink-0 flex-nowrap items-center justify-between gap-1">
@@ -541,13 +523,44 @@ export function NowPlayingOverlay() {
           )}
           <Lyrics
             lines={shown?.lines ?? []}
-            current={currentTime}
             loading={lyrics.isLoading || (needsFallback && fallback.isFetching)}
             showSecondLine={showTranslation && hasTranslation}
           />
         </DialogContent>
       </Dialog>
     </motion.div>
+  );
+}
+
+/** Playback clock and seeking are isolated from the full-screen player tree. */
+function PlaybackProgress() {
+  const currentTime = usePlayer((s) => s.currentTime);
+  const duration = usePlayer((s) => s.duration);
+  const seek = usePlayer((s) => s.seek);
+  const [previewTime, setPreviewTime] = useState<number | null>(null);
+  const displayedTime = previewTime ?? currentTime;
+  const remaining = Math.max(0, (duration || 0) - displayedTime);
+
+  return (
+    <div className="mt-5">
+      <Waveform current={displayedTime} duration={duration} />
+      <Slider
+        value={[Math.min(displayedTime, duration || 0)]}
+        max={Math.max(duration || 0, 1)}
+        step={0.5}
+        onValueChange={(value) => setPreviewTime(value[0])}
+        onValueCommit={(value) => {
+          seek(value[0]);
+          setPreviewTime(null);
+        }}
+        className="mt-2"
+        aria-label="موقعیت پخش"
+      />
+      <div className="type-footnote mt-1 flex justify-between tabular-nums text-ios-label-secondary ltr-nums">
+        <span>{formatTime(displayedTime)}</span>
+        <span>-{formatTime(remaining)}</span>
+      </div>
+    </div>
   );
 }
 
@@ -585,10 +598,10 @@ function Lyrics({
   showSecondLine = false,
 }: {
   lines: LyricLine[];
-  current: number;
   loading: boolean;
   showSecondLine?: boolean;
 }) {
+  const current = usePlayer((s) => s.currentTime);
   const containerRef = useRef<HTMLDivElement | null>(null);
   const activeIdx = useMemo(() => {
     if (!lines.length) return -1;
