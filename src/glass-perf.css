@@ -50,3 +50,21 @@
   -webkit-backdrop-filter: none !important;
   backdrop-filter: none !important;
 }
+
+
+/* Dock + search circle: one shared glass recipe, by construction. */
+:root:root:not([data-glass="off"]) .muis-glisse-dock-inner :is(.muis-glisse-tabbar, .muis-glisse-search) {
+  --lg-glass-bend: 0.28;
+  --lg-glass-dispersion: 0.12;
+  --lg-blur: 1px;
+  --lg-rim-shine: 0.38;
+}
+:root:root.dark:not([data-glass="off"]) .muis-glisse-dock-inner :is(.muis-glisse-tabbar, .muis-glisse-search) {
+  --lg-rim-shine: 0.2;
+}
+
+/* Glass off: both flat, neither keeps a rim. */
+:root:root[data-glass="off"] .muis-glisse-dock-inner :is(.muis-glisse-tabbar, .muis-glisse-search) {
+  --lg-rim-shine: 0;
+  --lg-lens-shine: 0;
+}
