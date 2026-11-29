@@ -1,14 +1,17 @@
-import { AnimatePresence, motion } from "framer-motion";
 import { Input } from "glisse";
 import { Search, X } from "lucide-react";
 import { useState, type RefObject } from "react";
 
-import { snappy } from "@/lib/design/motion";
 import { cn } from "@/lib/utils";
+import "@/styles/liquid-search.css";
 
 /**
- * Search and filter field using Glisse's real refracting Input surface.
- * Keeps the app's controlled value API, Persian placeholder and clear action.
+ * Liquid-glass search field.
+ *
+ * Keeps the existing controlled-input contract so Explore's debounce,
+ * keyboard handling, history and search requests remain unchanged. Glisse
+ * supplies the refracting input surface; the surrounding treatment is CSS
+ * only and does not run a permanent animation/render loop.
  */
 export function SearchField({
   value,
@@ -28,54 +31,54 @@ export function SearchField({
   const [focused, setFocused] = useState(false);
 
   return (
-    <motion.div
-      animate={{ scale: focused ? 1.01 : 1 }}
-      transition={snappy}
-      className={cn("relative w-full", className)}
+    <div
+      className={cn(
+        "muis-liquid-search",
+        focused && "is-focused",
+        value && "has-value",
+        className,
+      )}
+      data-focused={focused ? "true" : "false"}
     >
-      <Input
-        ref={inputRef}
-        value={value}
-        onValueChange={onChange}
-        onKeyDown={onKeyDown}
-        onFocus={() => setFocused(true)}
-        onBlur={() => setFocused(false)}
-        placeholder={placeholder}
-        type="text"
-        dir="auto"
-        enterKeyHint="search"
-        autoComplete="off"
-        autoCorrect="off"
-        spellCheck={false}
-        icon={
-          <Search
-            className={cn(
-              "size-5 transition-colors duration-200",
-              focused ? "text-ios-tint" : "text-ios-label-secondary",
-            )}
-            strokeWidth={2.2}
-          />
-        }
-        className="muis-glisse-input pl-10"
-      />
-      <AnimatePresence>
-        {value && (
-          <motion.button
+      <div className="muis-liquid-search__surface">
+        <span className="muis-liquid-search__glow" aria-hidden="true" />
+        <Input
+          ref={inputRef}
+          value={value}
+          onValueChange={onChange}
+          onKeyDown={onKeyDown}
+          onFocus={() => setFocused(true)}
+          onBlur={() => setFocused(false)}
+          placeholder={placeholder}
+          type="text"
+          dir="auto"
+          enterKeyHint="search"
+          autoComplete="off"
+          autoCorrect="off"
+          spellCheck={false}
+          icon={
+            <Search
+              className={cn(
+                "muis-liquid-search__icon",
+                focused && "is-active",
+              )}
+              strokeWidth={2.1}
+            />
+          }
+          className="muis-glisse-input muis-liquid-search__input pl-10"
+        />
+        {value.length > 0 && (
+          <button
             type="button"
-            key="clear"
-            initial={{ opacity: 0, scale: 0.6 }}
-            animate={{ opacity: 1, scale: 1 }}
-            exit={{ opacity: 0, scale: 0.6 }}
-            whileTap={{ scale: 0.85 }}
-            transition={snappy}
             onClick={() => onChange("")}
-            aria-label="پاک کردن"
-            className="press absolute left-2 top-1/2 grid size-8 -translate-y-1/2 place-items-center rounded-full bg-ios-fill-strong text-ios-label-secondary"
+            aria-label="پاک کردن جستجو"
+            className="muis-liquid-search__clear"
           >
-            <X className="size-3.5" strokeWidth={2.5} />
-          </motion.button>
+            <X size={15} strokeWidth={2.4} />
+          </button>
         )}
-      </AnimatePresence>
-    </motion.div>
+      </div>
+      <span className="muis-liquid-search__rim" aria-hidden="true" />
+    </div>
   );
 }

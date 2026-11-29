@@ -1,0 +1,221 @@
+/*
+ * Liquid-glass search treatment.
+ * No continuous JS animation, canvas, WebGL context or pointer tracking.
+ * The existing Glisse input remains responsible for its refractive surface.
+ */
+.muis-liquid-search {
+  --muis-search-radius: 1.15rem;
+  --muis-search-highlight: color-mix(in oklch, white 82%, transparent);
+  position: relative;
+  isolation: isolate;
+  width: 100%;
+  border-radius: var(--muis-search-radius);
+  transition: filter 180ms ease, transform 180ms ease;
+}
+
+.muis-liquid-search__surface {
+  position: relative;
+  z-index: 1;
+  overflow: hidden;
+  min-height: 3.35rem;
+  border: 1px solid color-mix(in oklch, var(--ios-label) 8%, transparent);
+  border-radius: inherit;
+  background:
+    linear-gradient(145deg,
+      color-mix(in oklch, white 70%, transparent),
+      color-mix(in oklch, var(--ios-surface) 42%, transparent) 48%,
+      color-mix(in oklch, white 30%, transparent)),
+    color-mix(in oklch, var(--ios-material) 76%, transparent);
+  box-shadow:
+    inset 0 1px 0 var(--muis-search-highlight),
+    inset 0 -1px 0 color-mix(in oklch, var(--ios-label) 5%, transparent),
+    0 8px 24px color-mix(in oklch, var(--ios-label) 8%, transparent),
+    0 2px 5px color-mix(in oklch, var(--ios-label) 4%, transparent);
+  -webkit-backdrop-filter: blur(14px) saturate(155%);
+  backdrop-filter: blur(14px) saturate(155%);
+  transition:
+    border-color 180ms ease,
+    box-shadow 180ms ease,
+    background-color 180ms ease;
+}
+
+.muis-liquid-search__surface::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 48%;
+  border-radius: inherit;
+  pointer-events: none;
+  background: linear-gradient(
+    180deg,
+    color-mix(in oklch, white 34%, transparent),
+    transparent
+  );
+  opacity: .8;
+}
+
+.muis-liquid-search__glow {
+  position: absolute;
+  z-index: 0;
+  top: -2.4rem;
+  left: 18%;
+  width: 58%;
+  height: 4.2rem;
+  border-radius: 50%;
+  pointer-events: none;
+  background: color-mix(in oklch, white 42%, transparent);
+  filter: blur(22px);
+  opacity: .34;
+  transition: opacity 180ms ease;
+}
+
+.muis-liquid-search__input,
+.muis-liquid-search__input.lg-input {
+  position: relative;
+  z-index: 1;
+  min-height: 3.35rem;
+  width: 100%;
+  border: 0 !important;
+  border-radius: inherit !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  color: var(--ios-label);
+  font-family: var(--font-sans);
+}
+
+.muis-liquid-search__input input {
+  min-height: 3.35rem;
+  color: var(--ios-label);
+  font-family: var(--font-sans);
+  font-size: .96rem;
+  font-weight: 500;
+  caret-color: var(--ios-tint);
+}
+
+.muis-liquid-search__input input::placeholder {
+  color: var(--ios-label-tertiary);
+  opacity: 1;
+}
+
+.muis-liquid-search__icon {
+  width: 1.2rem;
+  height: 1.2rem;
+  color: var(--ios-label-secondary);
+  transition: color 180ms ease, transform 180ms ease;
+}
+
+.muis-liquid-search__icon.is-active {
+  color: var(--ios-tint);
+  transform: scale(1.04);
+}
+
+.muis-liquid-search__clear {
+  position: absolute;
+  z-index: 3;
+  top: 50%;
+  left: .55rem;
+  display: grid;
+  width: 1.85rem;
+  height: 1.85rem;
+  place-items: center;
+  border: 1px solid color-mix(in oklch, var(--ios-label) 5%, transparent);
+  border-radius: 999px;
+  background: color-mix(in oklch, var(--ios-surface) 58%, transparent);
+  color: var(--ios-label-secondary);
+  box-shadow: inset 0 1px 0 color-mix(in oklch, white 65%, transparent);
+  transform: translateY(-50%);
+  transition: background-color 150ms ease, color 150ms ease, scale 150ms ease;
+}
+
+.muis-liquid-search__clear:active {
+  scale: .92;
+  background: color-mix(in oklch, var(--ios-surface) 82%, transparent);
+  color: var(--ios-label);
+}
+
+.muis-liquid-search__rim {
+  position: absolute;
+  z-index: 2;
+  inset: 0;
+  border: 1px solid transparent;
+  border-radius: inherit;
+  pointer-events: none;
+  background: linear-gradient(
+    135deg,
+    color-mix(in oklch, white 68%, transparent),
+    transparent 34%,
+    color-mix(in oklch, var(--ios-tint) 14%, transparent) 76%,
+    color-mix(in oklch, white 32%, transparent)
+  ) border-box;
+  -webkit-mask: linear-gradient(#000 0 0) padding-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  opacity: .52;
+  transition: opacity 180ms ease;
+}
+
+.muis-liquid-search.is-focused {
+  filter: drop-shadow(0 5px 13px color-mix(in oklch, var(--ios-tint) 13%, transparent));
+}
+
+.muis-liquid-search.is-focused .muis-liquid-search__surface {
+  border-color: color-mix(in oklch, var(--ios-tint) 34%, transparent);
+  box-shadow:
+    inset 0 1px 0 color-mix(in oklch, white 92%, transparent),
+    inset 0 0 0 1px color-mix(in oklch, var(--ios-tint) 8%, transparent),
+    0 10px 28px color-mix(in oklch, var(--ios-tint) 10%, transparent),
+    0 2px 6px color-mix(in oklch, var(--ios-label) 5%, transparent);
+}
+
+.muis-liquid-search.is-focused .muis-liquid-search__glow,
+.muis-liquid-search.is-focused .muis-liquid-search__rim {
+  opacity: .9;
+}
+
+.dark .muis-liquid-search {
+  --muis-search-highlight: color-mix(in oklch, white 24%, transparent);
+}
+
+.dark .muis-liquid-search__surface {
+  border-color: color-mix(in oklch, white 12%, transparent);
+  background:
+    linear-gradient(145deg,
+      color-mix(in oklch, white 13%, transparent),
+      color-mix(in oklch, var(--ios-surface) 22%, transparent) 52%,
+      color-mix(in oklch, white 5%, transparent)),
+    color-mix(in oklch, var(--ios-material) 72%, transparent);
+  box-shadow:
+    inset 0 1px 0 var(--muis-search-highlight),
+    inset 0 -1px 0 color-mix(in oklch, black 14%, transparent),
+    0 9px 26px color-mix(in oklch, black 22%, transparent);
+}
+
+.dark .muis-liquid-search__glow {
+  background: color-mix(in oklch, white 24%, transparent);
+}
+
+.dark .muis-liquid-search__clear {
+  border-color: color-mix(in oklch, white 9%, transparent);
+  background: color-mix(in oklch, var(--ios-surface) 42%, transparent);
+  color: var(--ios-label-secondary);
+}
+
+@media (hover: none) and (pointer: coarse), (max-width: 640px) {
+  .muis-liquid-search__surface {
+    -webkit-backdrop-filter: blur(8px) saturate(125%);
+    backdrop-filter: blur(8px) saturate(125%);
+  }
+
+  .muis-liquid-search__glow {
+    filter: blur(16px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .muis-liquid-search,
+  .muis-liquid-search *,
+  .muis-liquid-search *::before,
+  .muis-liquid-search *::after {
+    transition-duration: 0.01ms !important;
+  }
+}
