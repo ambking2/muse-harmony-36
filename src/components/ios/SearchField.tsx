@@ -14,7 +14,7 @@ export function SearchField({
   inputRef,
   onKeyDown,
   className,
-  layers,
+  layers = [],
   onAction,
   empty = "نتیجه‌ای پیدا نشد",
 }: {
@@ -24,7 +24,7 @@ export function SearchField({
   inputRef?: RefObject<HTMLInputElement | null>;
   onKeyDown?: (event: KeyboardEvent<HTMLInputElement>) => void;
   className?: string;
-  layers: GlassSearchLayer[];
+  layers?: GlassSearchLayer[];
   onAction?: (item: GlassSearchItem, layer: GlassSearchLayer) => unknown;
   empty?: React.ReactNode;
 }) {
