@@ -195,7 +195,15 @@ export const usePlayer = create<PlayerState>((set, get) => ({
       return;
     }
     if (index + 1 >= queue.length) {
-      if (repeat === "all") set({ index: 0, currentTime: 0, duration: 0, isPlaying: true });
+      if (repeat === "all")
+        set({
+          index: 0,
+          currentTime: 0,
+          duration: 0,
+          isPlaying: true,
+          // Rewind even when the wrapped track resolves to the same audio URL.
+          _seekRequest: get()._seekRequest + 1,
+        });
       else set({ isPlaying: false, isBuffering: false });
       return;
     }
