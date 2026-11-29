@@ -6,6 +6,7 @@ import {
   useSpring,
   useTransform,
   type MotionStyle,
+  type MotionValue,
 } from "framer-motion";
 
 import { HOME_ASSETS } from "@/lib/home-config";
@@ -64,14 +65,14 @@ function sample(y: number, keys: number[], poses: Pose[]): Pose {
   };
 }
 
-function Crystal({ className }: { className: string }) {
+function Crystal({ className, topY, bottomY }: { className: string; topY: MotionValue<number>; bottomY: MotionValue<number> }) {
   const faces = [0, 1, 2, 3, 4, 5];
   const half = (cls: string) => (
-    <div className={`wm-half ${cls}`}>
+    <motion.div className={`wm-half ${cls}`} style={cls === "wm-half-t" ? { y: topY } : { y: bottomY }}>
       {faces.map((i) => (
         <i key={i} className="wm-face" style={vars({ "--a": `${i * 60}deg`, "--ga": `${(i * 57 + 20) % 360}deg` })} />
       ))}
-    </div>
+    </motion.div>
   );
   return (
     <div className={`wm-crystal ${className}`}>
@@ -89,9 +90,9 @@ const BANDS = [
   { y: 22, h: 16, r: 224 },
 ];
 
-function Ring() {
+function Ring({ spread }: { spread: MotionValue<number> }) {
   return (
-    <div className="wm-ring3d">
+    <motion.div className="wm-ring3d" style={{ scale: spread }}>
       {BANDS.map((band, b) =>
         Array.from({ length: SEGMENTS }, (_, i) => (
           <i
@@ -109,7 +110,7 @@ function Ring() {
       {[40, 170, 290].map((deg, i) => (
         <span key={deg} className={`wm-node wm-node-${i + 1}`} style={vars({ "--a": `${deg}deg` })} />
       ))}
-    </div>
+    </motion.div>
   );
 }
 
@@ -180,7 +181,9 @@ export function CrystalScene({ anchorIds, reduce }: { anchorIds: string[]; reduc
   const yv = useTransform(pose, (p) => `${p.y}vh`);
   const scale = useTransform(pose, (p) => p.s * unitRef.current);
   const opacity = useTransform(pose, (p) => p.o);
-  const ex = useTransform(pose, (p) => p.ex);
+  const ringSpread = useTransform(pose, (p) => 1 + (p.ex / 230) * 1.2);
+  const crystalTopY = useTransform(pose, (p) => -p.ex * 0.6);
+  const crystalBottomY = useTransform(pose, (p) => p.ex * 0.6);
   const tilt = useTransform(pose, (p) => p.tilt);
   const rotY = useTransform([scrollY, px], ([s, p]) => (s as number) * 0.16 + (p as number) * 14);
   const rotX = useTransform(
@@ -206,7 +209,7 @@ export function CrystalScene({ anchorIds, reduce }: { anchorIds: string[]; reduc
 
   const sceneStyle = reduce
     ? undefined
-    : ({ x, y: yv, scale, opacity, "--ex": ex } as unknown as MotionStyle);
+    : ({ x, y: yv, scale, opacity } as unknown as MotionStyle);
 
   return (
     <div className="wm-scene-layer" role="img" aria-label={media.alt}>
@@ -241,12 +244,12 @@ export function CrystalScene({ anchorIds, reduce }: { anchorIds: string[]; reduc
               <div className="wm-ringtilt">
                 <motion.div className="wm-ringaxis" style={reduce ? undefined : { rotateX: tilt }}>
                   <motion.div style={reduce ? undefined : { rotateY: ringSpin }} className="wm-ringspin">
-                    <Ring />
+                    <Ring spread={ringSpread} />
                   </motion.div>
                 </motion.div>
               </div>
-              <Crystal className="wm-crystal-a" />
-              <Crystal className="wm-crystal-b" />
+              <Crystal className="wm-crystal-a" topY={crystalTopY} bottomY={crystalBottomY} />
+              <Crystal className="wm-crystal-b" topY={crystalTopY} bottomY={crystalBottomY} />
             </motion.div>
           )}
         </motion.div>
