@@ -2,7 +2,7 @@ import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useInfiniteQuery } from "@tanstack/react-query";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { z } from "zod";
-import { Loader2, Play, Search, Shuffle, WifiOff } from "lucide-react";
+import { Disc3, Loader2, Mic2, Music2, Play, Search, Shuffle, WifiOff } from "lucide-react";
 
 import { AppShell } from "@/components/layout/AppShell";
 import { EmptyState } from "@/components/ios/EmptyState";
@@ -19,6 +19,7 @@ import { isIranianTrack } from "@/lib/search";
 import { hasPersianScript } from "@/lib/text";
 import { suggestAliases } from "@/lib/aliases";
 import type { Track } from "@/lib/types";
+import type { GlassSearchLayer } from "@/components/liquid-glass/glass-search";
 import { useLibrary } from "@/stores/library";
 import { usePlayer } from "@/stores/player";
 
@@ -135,6 +136,43 @@ function Explore() {
     };
   }, [items]);
 
+  // Search suggestions reuse the current debounced result set; no duplicate API calls.
+  const searchLayers = useMemo<GlassSearchLayer[]>(() => [
+    {
+      value: "tracks",
+      label: "آهنگ‌ها",
+      icon: <Music2 aria-hidden="true" />,
+      items: items.slice(0, 24).map((track) => ({
+        value: track.source + ":" + track.id,
+        label: track.name,
+        description: track.artist.join("، "),
+        keywords: [track.album, ...track.artist].filter(Boolean),
+      })),
+    },
+    {
+      value: "artists",
+      label: "خواننده‌ها",
+      icon: <Mic2 aria-hidden="true" />,
+      items: groups.artists.map(([name, track]) => ({
+        value: name,
+        label: name,
+        description: track.artist.join("، "),
+        keywords: track.artist,
+      })),
+    },
+    {
+      value: "albums",
+      label: "آلبوم‌ها",
+      icon: <Disc3 aria-hidden="true" />,
+      items: groups.albums.map(([name, track]) => ({
+        value: name,
+        label: name,
+        description: track.artist.join("، "),
+        keywords: track.artist,
+      })),
+    },
+  ], [items, groups]);
+
   return (
     <AppShell>
       <Screen title="جستجو" subtitle="نام فارسی، لاتین یا بخشی از ترانه">
@@ -146,6 +184,17 @@ function Explore() {
             inputRef={inputRef}
             placeholder="نام آهنگ، خواننده یا آلبوم"
             className="w-full"
+            layers={searchLayers}
+            empty={results.isFetching ? "در حال جستجو…" : "نتیجه‌ای پیدا نشد"}
+            onAction={(item, layer) => {
+              if (layer.value === "tracks") {
+                const index = items.findIndex((track) => track.source + ":" + track.id === item.value);
+                if (index >= 0) playQueue(items, index);
+                return;
+              }
+              const base = layer.value === "artists" ? "/artist" : "/album";
+              navigate({ to: (base + "/" + encodeURIComponent(item.value)) as string });
+            }}
           />
         </div>
 
