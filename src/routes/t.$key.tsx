@@ -6,6 +6,7 @@ import { Link2 as LinkIcon, Loader2, Play, Pause, Search, Copy, Music2 } from "l
 import { AppShell } from "@/components/layout/AppShell";
 import { EmptyState } from "@/components/ios/EmptyState";
 import { Artwork } from "@/components/music/Artwork";
+import { GlassCard } from "@/components/liquid-glass";
 import { decodeTrackShareKey, shareTrack } from "@/lib/share-link";
 import { trackKey } from "@/lib/types";
 import { useLibrary } from "@/stores/library";
@@ -93,8 +94,13 @@ function SharedTrackPage() {
             initial={{ opacity: 0, y: 16, scale: 0.985 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             transition={{ duration: 0.32, ease: "easeOut" }}
-            className="w-full overflow-hidden rounded-[2rem] border border-white/10 bg-card/75 shadow-2xl shadow-black/20 backdrop-blur-2xl"
+            className="w-full"
           >
+            <GlassCard
+              tint={0.62}
+              blur={5}
+              className="w-full overflow-hidden rounded-[2rem] p-0"
+            >
             <div className="flex items-center justify-between border-b border-white/10 px-5 py-4 sm:px-7">
               <div className="flex items-center gap-2.5">
                 <span className="grid size-9 place-items-center rounded-2xl bg-primary/15 text-primary">
@@ -199,6 +205,7 @@ function SharedTrackPage() {
                 کشف و جستجوی آهنگ‌های دیگر
               </Link>
             </div>
+            </GlassCard>
           </motion.article>
         </div>
       </div>
