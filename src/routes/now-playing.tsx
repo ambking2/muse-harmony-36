@@ -2,8 +2,24 @@ import { createFileRoute, Link, useRouter } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { motion } from "framer-motion";
-import { Menu as GlisseMenu } from "glisse";
 import { GlassButton } from "@/components/liquid-glass";
+import {
+  GlassButtonGroup,
+  GlassButtonGroupItem,
+} from "@/components/liquid-glass/glass-button-group";
+import {
+  GlassMenu,
+  GlassMenuContent,
+  GlassMenuItem,
+  GlassMenuSeparator,
+  GlassMenuTrigger,
+} from "@/components/liquid-glass/glass-menu";
+import {
+  GlassPopover,
+  GlassPopoverContent,
+  GlassPopoverTitle,
+  GlassPopoverTrigger,
+} from "@/components/liquid-glass/glass-popover";
 import { EmptyState } from "@/components/ios/EmptyState";
 import { usePlayer } from "@/stores/player";
 import { useLibrary } from "@/stores/library";
@@ -83,7 +99,7 @@ export function NowPlayingOverlay() {
   const [lyricsOpen, setLyricsOpen] = useState(false);
   const [playlistOpen, setPlaylistOpen] = useState(false);
   const [qualityOpen, setQualityOpen] = useState(false);
-  const [sleepOpen, setSleepOpen] = useState(false);
+  const [sleepPopoverOpen, setSleepPopoverOpen] = useState(false);
   const [newPlaylistName, setNewPlaylistName] = useState("");
   const minimize = () => setExpanded(false);
 
@@ -196,39 +212,68 @@ export function NowPlayingOverlay() {
               collapse chevron at the other end. */}
           <header className="flex items-center justify-between">
             <div className="relative flex items-center gap-1">
-              <GlisseMenu
-                aria-label="امکانات آهنگ"
-                align="end"
-                className="muis-player-glisse-menu"
-                icon={<Ellipsis className="size-5" strokeWidth={2} />}
-                items={[
-                  { label: "متن ترانه", icon: <Type />, onSelect: () => setLyricsOpen(true) },
-                  { label: "صف پخش", icon: <ListMusic />, onSelect: () => queueRegistry.openAll() },
-                  ...(track.album ? [{ label: "رفتن به آلبوم", icon: <Disc3 />, onSelect: () => void router.navigate({ to: "/album/$name", params: { name: track.album! } }) }] : []),
-                  ...(track.artist[0] ? [{ label: "صفحه خواننده", icon: <Mic2 />, onSelect: () => void router.navigate({ to: "/artist/$name", params: { name: track.artist[0] } }) }] : []),
-                  "separator",
-                  { label: "پخش بعدی", icon: <ListPlus />, onSelect: () => playNext(track) },
-                  { label: "افزودن به صف", icon: <ListMusic />, onSelect: () => addToQueue(track) },
-                  { label: "افزودن به پلی‌لیست", icon: <Plus />, onSelect: () => setPlaylistOpen(true) },
-                  {
-                    label: inLibrary ? "حذف از کتابخانه" : "افزودن به کتابخانه",
-                    icon: <Library /> ,
-                    onSelect: () => {
-                      if (inLibrary) removeFromLibrary(key);
-                      else { addToLibrary(track); toast.success("به کتابخانه اضافه شد"); }
-                    },
-                  },
-                  "separator",
-                  { label: downloaded ? "دانلود شده" : "دانلود برای پخش آفلاین", icon: <Download />, disabled: downloaded, onSelect: () => void downloadTrack(track, quality) },
-                  { label: "کیفیت صدا · " + (quality === 999 ? "FLAC" : quality), icon: <SlidersHorizontal />, onSelect: () => setQualityOpen(true) },
-                  { label: "تایمر خواب", icon: <Timer />, onSelect: () => setSleepOpen(true) },
-                  "separator",
-                  { label: "اشتراک‌گذاری آهنگ", icon: <Share2 />, onSelect: () => void share().catch(() => toast.error("اشتراک‌گذاری انجام نشد", {
+              <GlassMenu>
+                <GlassMenuTrigger aria-label="امکانات آهنگ" className="!h-11 !w-11 !px-0">
+                  <Ellipsis className="size-5" strokeWidth={2} />
+                </GlassMenuTrigger>
+                <GlassMenuContent align="start" side="bottom">
+                  <GlassMenuItem onSelect={() => setLyricsOpen(true)}>
+                    <Type /> متن ترانه
+                  </GlassMenuItem>
+                  <GlassMenuItem onSelect={() => queueRegistry.openAll()}>
+                    <ListMusic /> صف پخش
+                  </GlassMenuItem>
+                  {track.album && (
+                    <GlassMenuItem onSelect={() => void router.navigate({ to: "/album/$name", params: { name: track.album! } })}>
+                      <Disc3 /> رفتن به آلبوم
+                    </GlassMenuItem>
+                  )}
+                  {track.artist[0] && (
+                    <GlassMenuItem onSelect={() => void router.navigate({ to: "/artist/$name", params: { name: track.artist[0] } })}>
+                      <Mic2 /> صفحه خواننده
+                    </GlassMenuItem>
+                  )}
+                  <GlassMenuSeparator />
+                  <GlassMenuItem onSelect={() => playNext(track)}>
+                    <ListPlus /> پخش بعدی
+                  </GlassMenuItem>
+                  <GlassMenuItem onSelect={() => addToQueue(track)}>
+                    <ListMusic /> افزودن به صف
+                  </GlassMenuItem>
+                  <GlassMenuItem onSelect={() => setPlaylistOpen(true)}>
+                    <Plus /> افزودن به پلی‌لیست
+                  </GlassMenuItem>
+                  <GlassMenuItem onSelect={() => {
+                    if (inLibrary) removeFromLibrary(key);
+                    else { addToLibrary(track); toast.success("به کتابخانه اضافه شد"); }
+                  }}>
+                    <Library /> {inLibrary ? "حذف از کتابخانه" : "افزودن به کتابخانه"}
+                  </GlassMenuItem>
+                  <GlassMenuSeparator />
+                  <GlassMenuItem disabled={downloaded} onSelect={() => void downloadTrack(track, quality)}>
+                    <Download /> {downloaded ? "دانلود شده" : "دانلود برای پخش آفلاین"}
+                  </GlassMenuItem>
+                  <GlassMenuItem onSelect={() => setQualityOpen(true)}>
+                    <SlidersHorizontal /> کیفیت صدا · {quality === 999 ? "FLAC" : quality}
+                  </GlassMenuItem>
+                  <GlassMenuSeparator />
+                  <GlassMenuItem onSelect={() => void share().catch(() => toast.error("اشتراک‌گذاری انجام نشد", {
                     description: "دوباره تلاش کن یا دسترسی کپی لینک را بررسی کن.",
                     duration: 3200,
-                  })) },
-                ]}
-              />
+                  }))}>
+                    <Share2 /> اشتراک‌گذاری آهنگ
+                  </GlassMenuItem>
+                </GlassMenuContent>
+              </GlassMenu>
+              <GlassPopover open={sleepPopoverOpen} onOpenChange={setSleepPopoverOpen}>
+                <GlassPopoverTrigger aria-label="تایمر خاموش شدن موسیقی" className="!h-11 !w-11 !px-0">
+                  <Timer className="size-5" strokeWidth={2} />
+                </GlassPopoverTrigger>
+                <GlassPopoverContent align="start" className="w-[min(21rem,calc(100vw-2rem))] p-4">
+                  <GlassPopoverTitle>تایمر خاموش شدن موسیقی</GlassPopoverTitle>
+                  <SleepSection onDone={() => setSleepPopoverOpen(false)} />
+                </GlassPopoverContent>
+              </GlassPopover>
               <button
                 type="button"
                 onClick={minimize}
@@ -461,13 +506,6 @@ export function NowPlayingOverlay() {
         </DialogContent>
       </Dialog>
 
-      <Dialog open={sleepOpen} onOpenChange={setSleepOpen}>
-        <DialogContent className="material-thick gap-3 rounded-sheet p-5">
-          <DialogHeader><DialogTitle className="type-title-3">تایمر خواب</DialogTitle></DialogHeader>
-          <SleepSection />
-        </DialogContent>
-      </Dialog>
-
             {/* Lyrics, in their own dialog so the main screen stays clear. */}
       <Dialog open={lyricsOpen} onOpenChange={setLyricsOpen}>
         <DialogContent className="material-thick max-h-[85svh] gap-3 overflow-y-auto rounded-sheet p-5">
@@ -595,7 +633,7 @@ function Lyrics({
 }
 
 /** Sleep timer, inline in the song sheet — no drawer inside a drawer. */
-function SleepSection() {
+function SleepSection({ onDone }: { onDone: () => void }) {
   const sleepAt = usePlayer((s) => s.sleepAt);
   const setSleep = usePlayer((s) => s.setSleepMinutes);
   const [now, setNow] = useState(() => Date.now());
@@ -635,7 +673,7 @@ function SleepSection() {
   };
 
   return (
-    <div className="px-3 py-3">
+    <div className="px-1 py-2">
       {sleepAt && (
         <p className="type-footnote mb-3 flex items-center gap-1.5 text-ios-label-secondary">
           <Timer className="size-3.5" /> {durationText(remainingSeconds)} مانده
@@ -663,31 +701,20 @@ function SleepSection() {
             ۱ ساعت
           </span>
         </div>
-        <div className="mt-3 flex items-center gap-2">
-          <button
-            onClick={() => applyTimer(300)}
-            className="glass flex-1 rounded-xl py-2 text-xs font-medium"
-          >
-            ۵ دقیقه
-          </button>
-          <button
-            onClick={() => applyTimer(1800)}
-            className="glass flex-1 rounded-xl py-2 text-xs font-medium"
-          >
-            ۳۰ دقیقه
-          </button>
-          <button
-            onClick={() => applyTimer(3600)}
-            className="glass flex-1 rounded-xl py-2 text-xs font-medium"
-          >
-            ۱ ساعت
-          </button>
+        <div className="mt-3 flex justify-center">
+          <GlassButtonGroup size="md" className="max-w-full">
+            <GlassButtonGroupItem onClick={() => { applyTimer(300); onDone(); }}>۵ دقیقه</GlassButtonGroupItem>
+            <GlassButtonGroupItem onClick={() => { applyTimer(900); onDone(); }}>۱۵ دقیقه</GlassButtonGroupItem>
+            <GlassButtonGroupItem onClick={() => { applyTimer(1800); onDone(); }}>۳۰ دقیقه</GlassButtonGroupItem>
+            <GlassButtonGroupItem onClick={() => { applyTimer(3600); onDone(); }}>۱ ساعت</GlassButtonGroupItem>
+          </GlassButtonGroup>
         </div>
         {sleepAt && (
           <button
             onClick={() => {
               setSleep(null);
               setSeconds(300);
+              onDone();
             }}
             className="mt-2 w-full rounded-xl py-2 text-sm text-destructive"
           >
