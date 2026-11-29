@@ -215,7 +215,7 @@ export function NowPlayingOverlay() {
                 <GlassMenuTrigger aria-label="امکانات آهنگ" className="!h-11 !w-11 !px-0">
                   <Ellipsis className="size-5" strokeWidth={2} />
                 </GlassMenuTrigger>
-                <GlassMenuContent align="start" side="bottom">
+                <GlassMenuContent align="start" side="bottom" className="w-64">
                   <GlassMenuItem onSelect={() => setLyricsOpen(true)}>
                     <Type /> متن ترانه
                   </GlassMenuItem>
