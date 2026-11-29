@@ -1,3 +1,4 @@
+import { GlassButton } from "@/components/liquid-glass";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { AppShell } from "@/components/layout/AppShell";
 import { Screen } from "@/components/ios/Screen";
@@ -80,7 +81,7 @@ function PlaylistPage() {
           </div>
 
           <div className="flex flex-wrap gap-2">
-            <button
+            <GlassButton material="tinted" pull={false}
               type="button"
               onClick={() => tracks.length && playQueue(tracks, 0)}
               disabled={!tracks.length}
@@ -88,8 +89,8 @@ function PlaylistPage() {
             >
               <Play className="size-4 fill-current" strokeWidth={0} />
               پخش
-            </button>
-            <button
+            </GlassButton>
+            <GlassButton material="tinted" pull={false}
               type="button"
               onClick={() => {
                 playQueue(tracks, 0);
@@ -100,8 +101,8 @@ function PlaylistPage() {
             >
               <Shuffle className="size-4" strokeWidth={2} />
               تصادفی
-            </button>
-            <button
+            </GlassButton>
+            <GlassButton material="tinted" pull={false}
               type="button"
               onClick={() => {
                 setName(playlist.name);
@@ -111,9 +112,9 @@ function PlaylistPage() {
             >
               <Pencil className="size-4" strokeWidth={2} />
               تغییر نام
-            </button>
+            </GlassButton>
             <SharePlaylist playlistId={playlist.id} name={playlist.name} tracks={tracks} />
-            <button
+            <GlassButton material="tinted" pull={false}
               type="button"
               onClick={() => {
                 if (confirm(`پلی‌لیست «${playlist.name}» حذف شود؟`)) {
@@ -125,7 +126,7 @@ function PlaylistPage() {
             >
               <Trash2 className="size-4" strokeWidth={2} />
               حذف
-            </button>
+            </GlassButton>
           </div>
 
           <div className="space-y-1">
@@ -153,24 +154,24 @@ function PlaylistPage() {
                 <TrackRow track={t} list={tracks} index={i} showIndex playlistId={playlist.id} />
                 {/* Drag works on desktop; these buttons are the touch equivalent. */}
                 <div className="absolute left-2 top-1/2 flex -translate-y-1/2 flex-col gap-0.5 opacity-0 transition group-hover:opacity-100 max-md:opacity-100">
-                  <button
+                  <GlassButton material="tinted" pull={false}
                     onClick={() => reorder(playlist.id, i, i - 1)}
                     disabled={i === 0}
                     aria-label="بالا"
                     className="rounded-full p-0.5 text-muted-foreground hover:bg-white/10 disabled:opacity-30"
                   >
                     <ArrowUp className="size-3.5" />
-                  </button>
-                  <button
+                  </GlassButton>
+                  <GlassButton material="tinted" pull={false}
                     onClick={() => reorder(playlist.id, i, i + 1)}
                     disabled={i === tracks.length - 1}
                     aria-label="پایین"
                     className="rounded-full p-0.5 text-muted-foreground hover:bg-white/10 disabled:opacity-30"
                   >
                     <ArrowDown className="size-3.5" />
-                  </button>
+                  </GlassButton>
                 </div>
-                <button
+                <GlassButton material="tinted" pull={false}
                   onClick={() => {
                     remove(playlist.id, trackKey(t));
                     toast.success("آهنگ حذف شد");
@@ -179,7 +180,7 @@ function PlaylistPage() {
                   aria-label="حذف از پلی‌لیست"
                 >
                   <Trash2 className="size-4" />
-                </button>
+                </GlassButton>
               </div>
             ))}
           </div>
