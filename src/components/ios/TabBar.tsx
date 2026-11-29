@@ -1,10 +1,9 @@
-import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
+import { Link, useRouterState } from "@tanstack/react-router";
 import { TabBar as GlisseTabBar } from "glisse";
-import { GlassButton } from "@/components/liquid-glass";
 import { Component } from "react";
 import type { ComponentPropsWithoutRef, ReactNode } from "react";
 
-import { DOCK_ITEMS, SEARCH_ITEM, tabForPath } from "@/lib/design/tabs";
+import { DOCK_ITEMS, tabForPath } from "@/lib/design/tabs";
 import { useMounted } from "@/hooks/use-mounted";
 
 type RouterAnchorProps = ComponentPropsWithoutRef<"a"> & { href: string };
@@ -47,7 +46,6 @@ const frostSlab = (
 
 export function TabBar() {
   const pathname = useRouterState({ select: (state) => state.location.pathname });
-  const navigate = useNavigate();
   const current = tabForPath(pathname);
   // Glisse measures its own DOM in a mount effect; rendering it during SSR +
   // hydration hands the attach step detached refs (the "باز نشد" crash).
@@ -76,16 +74,6 @@ export function TabBar() {
                 href: item.to,
                 icon: <item.icon strokeWidth={1.8} />,
               }))}
-            />
-          </GlassBoundary>
-          <GlassBoundary fallback={frostSlab}>
-            <GlassButton
-              material="clear"
-              pull={false}
-              aria-label={SEARCH_ITEM.label}
-              className="muis-glisse-search"
-              icon={<SEARCH_ITEM.icon strokeWidth={1.8} />}
-              onClick={() => void navigate({ to: SEARCH_ITEM.to })}
             />
           </GlassBoundary>
         </div>
