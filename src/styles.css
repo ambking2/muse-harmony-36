@@ -579,16 +579,12 @@
   animation: shimmer 1.8s linear infinite;
 }
 
-/* Ambient page glow tinted by the current artwork. */
+/* Stable ambient page background. Track changes must never recolour the app. */
 @utility ambient {
   isolation: isolate;
   background:
-    radial-gradient(120% 60% at 50% -10%, color-mix(in oklch, var(--track-accent) 35%, transparent) 0%, transparent 70%),
+    radial-gradient(120% 60% at 50% -10%, oklch(0.45 0.17 245 / 0.16) 0%, transparent 70%),
     var(--color-background);
-  /* Short enough to smooth a change of track, quick enough that switching
-     appearance does not leave the page fading behind the text that already
-     switched. */
-  transition: background 450ms ease;
 }
 
 /*
@@ -651,8 +647,7 @@
   animation: mesh-drift 78s ease-in-out infinite alternate;
 }
 
-/* The artwork's own hue, layered over the mesh so the page still belongs to
-   whatever is playing. */
+/* Fixed ambient accent: independent of the currently playing track. */
 @utility mesh-accent {
   position: fixed;
   inset: -20%;
@@ -660,7 +655,7 @@
   pointer-events: none;
   background: radial-gradient(
     46rem 46rem at 50% 10%,
-    color-mix(in oklch, var(--track-accent) 55%, transparent),
+    oklch(0.45 0.17 245 / 0.24),
     transparent 65%
   );
   filter: blur(70px);

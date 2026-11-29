@@ -181,25 +181,15 @@ export function NowPlayingOverlay() {
       transition={{ type: "spring", stiffness: 280, damping: 30, mass: 0.85 }}
     >
       <div className="now-playing-screen relative h-full min-h-0 overflow-hidden text-foreground">
-        {/* Blurred background from the artwork, tinted by the extracted accent. */}
-        <div className="pointer-events-none fixed inset-0 -z-10">
-          {art && (
-            <img
-              src={art}
-              alt=""
-              aria-hidden
-              decoding="async"
-              className="size-full object-cover opacity-50 blur-2xl saturate-125 max-sm:blur-lg"
-            />
-          )}
-          <div
-            className="absolute inset-0"
-            style={{
-              background:
-                "linear-gradient(to bottom, color-mix(in oklch, var(--track-accent) 25%, transparent), var(--color-background) 70%)",
-            }}
-          />
-        </div>
+        {/* Keep the player background consistent with the rest of the app. */}
+        <div
+          aria-hidden
+          className="pointer-events-none fixed inset-0 -z-10"
+          style={{
+            background:
+              "radial-gradient(120% 60% at 50% -10%, oklch(0.45 0.17 245 / 0.16), transparent 70%), var(--color-background)",
+          }}
+        />
 
         <div className="now-playing-layout mx-auto flex h-full min-h-0 max-w-lg flex-col px-6 pb-[calc(env(safe-area-inset-bottom)+2rem)] pt-[max(env(safe-area-inset-top),0.4rem)]">
           {/* Two independent controls: the song menu on the reading edge, the
