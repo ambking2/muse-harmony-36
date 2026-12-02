@@ -1,8 +1,9 @@
 import { useEffect, useRef } from "react";
 import { Pause } from "lucide-react";
 import { useNavigate } from "@tanstack/react-router";
+import { useQueryClient } from "@tanstack/react-query";
 
-import { getPicUrl } from "@/lib/gdmusic";
+import { artworkQueryOptions } from "@/hooks/use-artwork";
 import { trackKey } from "@/lib/types";
 import { usePlayer } from "@/stores/player";
 import { useDynamicNotifications } from "./context";
@@ -22,6 +23,7 @@ import { useDynamicNotifications } from "./context";
 export function NowPlayingIsland() {
   const { trigger } = useDynamicNotifications();
   const navigate = useNavigate();
+  const queryClient = useQueryClient();
   // The last track announced, not the last track seen: a queue restored from a
   // previous session is not news, but playing its first song is.
   const announced = useRef<string | null>(null);
@@ -40,7 +42,7 @@ export function NowPlayingIsland() {
         message: track.artist.join("، "),
         // Resolved after the card is up: cover art here comes through a server
         // proxy, so it is never ready at the moment the track starts.
-        avatar: track.picUrl ?? getPicUrl(track.source, track.pic_id, 96).catch(() => null),
+        avatar: track.picUrl ?? queryClient.fetchQuery(artworkQueryOptions(track, 300)).catch(() => null),
         symbol: <Pause className="size-6" />,
         duration: 3200,
         onPress: () => void navigate({ to: "/now-playing" }),
@@ -48,7 +50,7 @@ export function NowPlayingIsland() {
     };
 
     return usePlayer.subscribe(announce);
-  }, [navigate, trigger]);
+  }, [navigate, queryClient, trigger]);
 
   return null;
 }
