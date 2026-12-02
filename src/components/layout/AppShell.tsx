@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { Suspense, lazy, useEffect, useState } from "react";
+import { Suspense, lazy, useEffect, useRef, useState } from "react";
 import { useRouterState } from "@tanstack/react-router";
 import { AnimatePresence, motion } from "framer-motion";
 
@@ -8,7 +8,7 @@ import { usePlayer } from "@/stores/player";
 import { TabBar } from "@/components/ios/TabBar";
 import { Toaster } from "@/components/ui/sonner";
 import { useKeyboardShortcuts } from "@/hooks/use-keyboard";
-import { useArtworkAccent } from "@/hooks/use-artwork-accent";
+import { ArtworkAccent } from "@/hooks/use-artwork-accent";
 import { usePointerLight } from "@/hooks/use-pointer-light";
 import { page } from "@/lib/design/motion";
 import { cn } from "@/lib/utils";
@@ -39,9 +39,8 @@ const STANDALONE = new Set(["/now-playing"]);
  * two can never drift apart the way a hard-coded `pb-44` did.
  */
 export function AppShell({ children }: { children: ReactNode }) {
+  const shellRef = useRef<HTMLDivElement>(null);
   useKeyboardShortcuts();
-  // Tints the whole app with the current artwork colour.
-  useArtworkAccent();
   // Publishes the pointer position so the chrome's highlights can track it.
   usePointerLight();
   // Rapport's boot contract: hover motion (lift, magnetic) waits until the
@@ -62,6 +61,7 @@ export function AppShell({ children }: { children: ReactNode }) {
     // rail) from turning into a page-wide horizontal scrollbar, while rails
     // that really do scroll keep their own `overflow-x-auto`.
     <div
+      ref={shellRef}
       className={cn(
         "ambient relative overflow-x-clip text-foreground",
         isStandalone ? "h-dvh overflow-y-hidden" : "min-h-screen",
@@ -69,6 +69,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       data-home-page={pathname === "/" ? "true" : undefined}
       data-standalone={isStandalone ? "true" : undefined}
     >
+      <ArtworkAccent target={shellRef} />
       {/* The living background, then the smeared cover on top of it. Together
           they are the scene every glass surface refracts. Decorative only — the
           artwork is already announced by the player. */}
