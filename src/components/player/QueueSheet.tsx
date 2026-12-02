@@ -2,7 +2,6 @@ import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { GripVertical, ListMusic, Shuffle, Trash2, X } from "lucide-react";
 import { Drawer, DrawerContent, DrawerTitle } from "@/components/ui/drawer";
-import { GlassButton } from "@/components/liquid-glass";
 import { usePlayer } from "@/stores/player";
 import { useLibrary } from "@/stores/library";
 import { trackKey } from "@/lib/types";
@@ -27,7 +26,6 @@ export function QueueSheet() {
   const removeFromQueue = usePlayer((s) => s.removeFromQueue);
   const moveInQueue = usePlayer((s) => s.moveInQueue);
   const clearQueue = usePlayer((s) => s.clearQueue);
-  const favorites = useLibrary((s) => s.favorites);
   const toggleFav = useLibrary((s) => s.toggleFavorite);
 
   // The top bar opens this without prop drilling.
@@ -77,7 +75,6 @@ export function QueueSheet() {
                 playing={isPlaying}
                 onPlay={() => togglePlay()}
                 onRemove={() => removeFromQueue(index)}
-                isFavorite={favorites.includes(trackKey(current))}
                 onFavorite={() => toggleFav(current)}
               />
             </section>
@@ -92,7 +89,6 @@ export function QueueSheet() {
                 onMove={(from, to) => moveInQueue(from + index + 1, to + index + 1)}
                 onPlay={(i) => playQueue(queue, i)}
                 onRemove={(i) => removeFromQueue(i + index + 1)}
-                favorites={favorites}
                 onFavorite={toggleFav}
               />
             </section>
@@ -107,7 +103,6 @@ export function QueueSheet() {
                 onMove={(from, to) => moveInQueue(from, to)}
                 onPlay={(i) => playQueue(queue, i)}
                 onRemove={(i) => removeFromQueue(i)}
-                favorites={favorites}
                 onFavorite={toggleFav}
                 muted
               />
@@ -139,21 +134,19 @@ function IconBtn({
   active?: boolean;
 }) {
   return (
-    <GlassButton
+    <button
       type="button"
-      material="tinted"
-      pull={false}
       onClick={onClick}
       aria-label={label}
       title={label}
       aria-pressed={active}
       className={cn(
-        "!h-9 !w-9 !shrink-0 !rounded-full !p-0 text-muted-foreground hover:text-foreground",
-        active ? "bg-primary/20 text-primary" : "bg-ios-surface/40",
+        "btn-tinted grid size-9 shrink-0 place-items-center rounded-full text-muted-foreground transition-transform active:scale-95 hover:text-foreground",
+        active && "bg-primary/20 text-primary",
       )}
     >
       {children}
-    </GlassButton>
+    </button>
   );
 }
 
@@ -162,7 +155,6 @@ function QueueItem({
   active,
   playing,
   muted,
-  isFavorite,
   onPlay,
   onRemove,
   onFavorite,
@@ -176,7 +168,6 @@ function QueueItem({
   active?: boolean;
   playing?: boolean;
   muted?: boolean;
-  isFavorite: boolean;
   onPlay: () => void;
   onRemove: () => void;
   onFavorite: () => void;
@@ -186,6 +177,8 @@ function QueueItem({
   onDragEndProp?: () => void;
   draggable?: boolean;
 }) {
+  const isFavorite = useLibrary((state) => state.isFavorite(trackKey(track)));
+
   return (
     <div
       draggable={draggable}
@@ -202,34 +195,20 @@ function QueueItem({
       {draggable && (
         <GripVertical className="size-4 shrink-0 cursor-grab text-muted-foreground/60" />
       )}
-      <GlassButton
-        asChild
-        material="clear"
-        pull={false}
-        className="!h-11 !w-11 !shrink-0 !rounded-lg !p-0"
-      >
-        <button onClick={onPlay} className="relative shrink-0" aria-label="پخش">
-          <Artwork track={track} size={100} className="size-11" rounded="rounded-lg" />
-          {active && (
-            <div className="absolute inset-0 grid place-items-center rounded-lg bg-black/50">
-              <Equalizer playing={!!playing} />
-            </div>
-          )}
-        </button>
-      </GlassButton>
-      <GlassButton
-        asChild
-        material="clear"
-        pull={false}
-        className="!h-auto !min-h-10 !min-w-0 !flex-1 !justify-start !rounded-lg !px-2 !py-1 text-right"
-      >
-        <button onClick={onPlay} className="min-w-0 flex-1 text-right">
-          <div className={cn("truncate text-sm font-medium", active && "text-primary")}>
-            {track.name}
+      <button onClick={onPlay} className="btn-tinted relative size-11 shrink-0 overflow-hidden rounded-lg" aria-label="پخش">
+        <Artwork track={track} size={100} className="size-11" rounded="rounded-lg" />
+        {active && (
+          <div className="absolute inset-0 grid place-items-center rounded-lg bg-black/50">
+            <Equalizer playing={!!playing} />
           </div>
-          <div className="truncate text-xs text-muted-foreground">{track.artist.join("، ")}</div>
-        </button>
-      </GlassButton>
+        )}
+      </button>
+      <button onClick={onPlay} className="btn-gray min-w-0 flex-1 rounded-lg px-2 py-1 text-right">
+        <div className={cn("truncate text-sm font-medium", active && "text-primary")}>
+          {track.name}
+        </div>
+        <div className="truncate text-xs text-muted-foreground">{track.artist.join("، ")}</div>
+      </button>
       <IconBtn onClick={onFavorite} label="علاقه‌مندی" active={isFavorite}>
         <HeartIcon filled={isFavorite} />
       </IconBtn>
@@ -281,7 +260,6 @@ function DraggableList({
   onMove,
   onPlay,
   onRemove,
-  favorites,
   onFavorite,
   muted,
 }: {
@@ -290,7 +268,6 @@ function DraggableList({
   onMove: (from: number, to: number) => void;
   onPlay: (i: number) => void;
   onRemove: (i: number) => void;
-  favorites: string[];
   onFavorite: (t: Track) => void;
   muted?: boolean;
 }) {
@@ -310,7 +287,6 @@ function DraggableList({
             <QueueItem
               track={t}
               muted={muted}
-              isFavorite={favorites.includes(trackKey(t))}
               onPlay={() => onPlay(absolute)}
               onRemove={() => onRemove(absolute)}
               onFavorite={() => onFavorite(t)}
