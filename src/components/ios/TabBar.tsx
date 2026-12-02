@@ -1,6 +1,5 @@
 import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
 import { TabBar as GlisseTabBar } from "glisse";
-import { GlassButton } from "@/components/liquid-glass";
 import { Component } from "react";
 import type { ComponentPropsWithoutRef, ReactNode } from "react";
 
@@ -78,16 +77,14 @@ export function TabBar() {
               }))}
             />
           </GlassBoundary>
-          <GlassBoundary fallback={frostSlab}>
-            <GlassButton
-              material="clear"
-              pull={false}
-              aria-label={SEARCH_ITEM.label}
-              className="muis-glisse-search"
-              icon={<SEARCH_ITEM.icon strokeWidth={1.8} />}
-              onClick={() => void navigate({ to: SEARCH_ITEM.to })}
-            />
-          </GlassBoundary>
+          <button
+            type="button"
+            aria-label={SEARCH_ITEM.label}
+            className="muis-dock-search btn-tinted grid size-14 shrink-0 place-items-center rounded-full border border-ios-separator transition-transform active:scale-95"
+            onClick={() => void navigate({ to: SEARCH_ITEM.to })}
+          >
+            <SEARCH_ITEM.icon className="size-6" strokeWidth={1.8} />
+          </button>
         </div>
       </nav>
     </>
