@@ -22,6 +22,7 @@ import {
 } from "@/components/liquid-glass/glass-popover";
 import { EmptyState } from "@/components/ios/EmptyState";
 import { usePlayer } from "@/stores/player";
+import { usePlayerClock } from "@/stores/player-clock";
 import { useLibrary } from "@/stores/library";
 import {
   formatTime,
@@ -535,8 +536,8 @@ export function NowPlayingOverlay() {
 
 /** Playback clock and seeking are isolated from the full-screen player tree. */
 function PlaybackProgress() {
-  const currentTime = usePlayer((s) => s.currentTime);
-  const duration = usePlayer((s) => s.duration);
+  const currentTime = usePlayerClock((clock) => clock.currentTime);
+  const duration = usePlayerClock((clock) => clock.duration);
   const seek = usePlayer((s) => s.seek);
   const [previewTime, setPreviewTime] = useState<number | null>(null);
   const displayedTime = previewTime ?? currentTime;
@@ -565,31 +566,61 @@ function PlaybackProgress() {
   );
 }
 
-/** Static pseudo-random bars, scaled by playback progress. */
+/** Draw the waveform into one canvas instead of reconciling 64 DOM bars. */
+const WAVEFORM_BARS = Array.from({ length: 64 }, (_, i) => 0.3 + Math.abs(Math.sin(i * 1.7 + 3)) * 0.7);
+
 function Waveform({ current, duration }: { current: number; duration: number }) {
-  const bars = useMemo(
-    () => Array.from({ length: 64 }, (_, i) => 0.3 + Math.abs(Math.sin(i * 1.7 + 3)) * 0.7),
-    [],
-  );
-  const progress = duration > 0 ? current / duration : 0;
-  return (
-    <div className="flex h-10 items-end gap-[2px]" aria-hidden>
-      {bars.map((h, i) => {
-        // In RTL the progress fills from the right, so compare against the tail.
-        const filled = (bars.length - 1 - i) / bars.length <= progress;
-        return (
-          <div
-            key={i}
-            className={cn(
-              "flex-1 rounded-sm transition-colors",
-              filled ? "bg-ios-tint" : "bg-ios-label/20",
-            )}
-            style={{ height: `${Math.round(h * 100)}%` }}
-          />
-        );
-      })}
-    </div>
-  );
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const progressRef = useRef(0);
+  const drawRef = useRef<(() => void) | null>(null);
+  progressRef.current = duration > 0 ? Math.max(0, Math.min(1, current / duration)) : 0;
+
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+
+    const draw = () => {
+      const rect = canvas.getBoundingClientRect();
+      const ratio = window.devicePixelRatio || 1;
+      const width = Math.max(1, Math.round(rect.width * ratio));
+      const height = Math.max(1, Math.round(rect.height * ratio));
+      if (canvas.width !== width || canvas.height !== height) {
+        canvas.width = width;
+        canvas.height = height;
+      }
+
+      const context = canvas.getContext("2d");
+      if (!context) return;
+      context.clearRect(0, 0, width, height);
+      const gap = 2 * ratio;
+      const barWidth = Math.max(1, (width - gap * (WAVEFORM_BARS.length - 1)) / WAVEFORM_BARS.length);
+      const activeColor = getComputedStyle(canvas).color || "#888";
+
+      WAVEFORM_BARS.forEach((value, index) => {
+        const barHeight = Math.max(2 * ratio, height * value);
+        const x = index * (barWidth + gap);
+        const y = (height - barHeight) / 2;
+        const filled = (WAVEFORM_BARS.length - 1 - index) / WAVEFORM_BARS.length <= progressRef.current;
+        context.fillStyle = filled ? activeColor : "rgba(128, 128, 128, 0.28)";
+        context.fillRect(x, y, barWidth, barHeight);
+      });
+    };
+
+    drawRef.current = draw;
+    const observer = new ResizeObserver(draw);
+    observer.observe(canvas);
+    draw();
+    return () => {
+      observer.disconnect();
+      drawRef.current = null;
+    };
+  }, []);
+
+  useEffect(() => {
+    drawRef.current?.();
+  }, [current, duration]);
+
+  return <canvas ref={canvasRef} className="block h-10 w-full text-ios-tint" aria-hidden="true" />;
 }
 
 function Lyrics({
@@ -601,16 +632,22 @@ function Lyrics({
   loading: boolean;
   showSecondLine?: boolean;
 }) {
-  const current = usePlayer((s) => s.currentTime);
+  const current = usePlayerClock((clock) => clock.currentTime);
   const containerRef = useRef<HTMLDivElement | null>(null);
   const activeIdx = useMemo(() => {
-    if (!lines.length) return -1;
-    let idx = 0;
-    for (let i = 0; i < lines.length; i++) {
-      if (lines[i].time <= current) idx = i;
-      else break;
+    let low = 0;
+    let high = lines.length - 1;
+    let active = -1;
+    while (low <= high) {
+      const middle = (low + high) >> 1;
+      if (lines[middle].time <= current) {
+        active = middle;
+        low = middle + 1;
+      } else {
+        high = middle - 1;
+      }
     }
-    return idx;
+    return active;
   }, [lines, current]);
 
   useEffect(() => {
