@@ -18,7 +18,6 @@ interface PlayerState {
   repeat: RepeatMode;
   playbackRate: number;
   sleepAt: number | null; // ms epoch
-  accent: string | null; // css color derived from the current artwork
 
   playTrack: (t: Track, list?: Track[]) => void;
   playQueue: (list: Track[], startIndex?: number) => void;
@@ -41,7 +40,6 @@ interface PlayerState {
   cycleRepeat: () => void;
   setPlaybackRate: (r: number) => void;
   setSleepMinutes: (m: number | null) => void;
-  setAccent: (a: string | null) => void;
 }
 
 function shuffleArr<T>(arr: T[], keepIndex: number) {
@@ -77,7 +75,6 @@ export const usePlayer = create<PlayerState>((set, get) => ({
   repeat: "off",
   playbackRate: 1,
   sleepAt: null,
-  accent: null,
 
   playTrack: (t, list) => {
     const arr = list && list.length ? list : [t];
@@ -243,7 +240,6 @@ export const usePlayer = create<PlayerState>((set, get) => ({
     })),
   setPlaybackRate: (r) => set({ playbackRate: r }),
   setSleepMinutes: (m) => set({ sleepAt: m === null ? null : Date.now() + m * 60_000 }),
-  setAccent: (a) => set({ accent: a }),
 }));
 
 export function currentTrack(state: PlayerState) {
