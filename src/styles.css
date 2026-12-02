@@ -255,12 +255,12 @@
      solid — cheaper to draw, and easier to read on a dim screen. */
   --surface-alpha: 62%;
   --material-alpha: 60%;
-  --panel-blur: 16px;
-  --material-blur: 30px;
+  --panel-blur: var(--fx-panel-blur, 16px);
+  --material-blur: var(--fx-material-blur, 30px);
   /* The frost under the lens. Softer than the plain material on purpose: the
      bend lands on top of it, and a heavy blur smears the break away. */
-  --lens-blur: 14px;
-  --glass-sat: 180%;
+  --lens-blur: var(--fx-lens-blur, 14px);
+  --glass-sat: var(--fx-glass-sat, 180%);
   /* A shadow on a light surface is a soft grey, never a black one — the same
      alpha that reads as depth at night reads as dirt at noon. */
   --panel-shadow: 0 8px 24px oklch(0.3 0.02 268 / 0.1);
@@ -284,10 +284,13 @@
 :root[data-glass="off"] {
   --surface-alpha: 100%;
   --material-alpha: 100%;
-  --panel-blur: 0px;
-  --material-blur: 0px;
-  --lens-blur: 0px;
-  --glass-sat: 100%;
+  --fx-panel-blur: 0px;
+  --fx-material-blur: 0px;
+  --fx-lens-blur: 0px;
+  --fx-glass-sat: 100%;
+  --fx-top-frost-blur: 0px;
+  --fx-dock-blur: 0px;
+  --fx-shadow: none;
   --panel-shadow: none;
   --floating-shadow: none;
 
