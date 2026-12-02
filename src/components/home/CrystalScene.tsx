@@ -227,7 +227,7 @@ function FullCrystalSceneContent({ anchorIds, reduce }: SceneProps) {
   const px = useSpring(pxRaw, { stiffness: 60, damping: 18 });
   const py = useSpring(pyRaw, { stiffness: 60, damping: 18 });
   useEffect(() => {
-    if (reduce || quality === "low" || !window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
+    if (reduce || !window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
     const hero = document.getElementById("wm-hero");
     if (!hero) return;
     let heroVisible = false;
@@ -243,7 +243,7 @@ function FullCrystalSceneContent({ anchorIds, reduce }: SceneProps) {
     observer.observe(hero);
     window.addEventListener("pointermove", on, { passive: true });
     return () => { observer.disconnect(); window.removeEventListener("pointermove", on); };
-  }, [reduce, quality, pxRaw, pyRaw]);
+  }, [reduce, pxRaw, pyRaw]);
 
   // Keep scroll-derived work on one animated scene layer. Inner 3D pieces
   // are static; only the outer transform and opacity respond to scroll.
@@ -313,7 +313,6 @@ function FullCrystalSceneContent({ anchorIds, reduce }: SceneProps) {
               <Crystal className="wm-crystal-a" />
               <Crystal className="wm-crystal-b" />
             </div>
-            </motion.div>
           )}
         </motion.div>
     </div>
