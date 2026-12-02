@@ -109,11 +109,9 @@ export function ArtworkAccent({ target }: { target: RefObject<HTMLElement | null
 
     if (!url) {
       container.style.setProperty("--track-accent", FALLBACK);
-      container.style.setProperty("--track-art", "none");
       return;
     }
 
-    container.style.setProperty("--track-art", `url("${url}")`);
     let cancelled = false;
     let idleId: number | undefined;
     let timeoutId: number | undefined;
