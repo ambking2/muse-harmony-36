@@ -134,10 +134,14 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     // an effect would paint one frame of the wrong appearance on every load.
     // Only the "off" case is written: no attribute means the default, which is
     // glass on — so the server-rendered HTML already matches the common case.
-    scripts: [
+     scripts: [
       {
-        children: `try{if(localStorage.getItem("muis-theme")==="dark")document.documentElement.classList.add("dark")}catch(e){}`,
+        // Set the visual-effects budget before React hydrates or the first
+        // meaningful paint. Unknown devices stay on the conservative tier.
+        children: `try{var r=document.documentElement,n=navigator,c=n.connection||{},m=n.deviceMemory,h=n.hardwareConcurrency||0,f=matchMedia("(pointer:fine)").matches&&!c.saveData&&!matchMedia("(prefers-reduced-motion: reduce)").matches,t="lite";if(f&&h>4&&(m===undefined||m>4))t="full";else if(f&&h>2)t="mid";r.dataset.fx=t;window.dispatchEvent(new Event("muis:fx-tier-change"))}catch(e){document.documentElement.dataset.fx="lite"}`,
       },
+      {
+        children: `try{if(localStorage.getItem("muis-theme")==="dark")document.documentElement.classList.add("dark")}catch(e){},
       {
         children: `try{if(localStorage.getItem("muis-glass")==="off")document.documentElement.dataset.glass="off"}catch(e){}`,
       },
@@ -151,7 +155,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
 
 function RootShell({ children }: { children: ReactNode }) {
   return (
-    <html lang="fa" dir="rtl">
+    <html lang="fa" dir="rtl" data-fx="lite">
       <head>
         <HeadContent />
       </head>
