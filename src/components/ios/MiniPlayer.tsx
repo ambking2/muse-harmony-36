@@ -60,7 +60,7 @@ export function MiniPlayer() {
           transition={morph}
           className="fixed inset-x-0 bottom-[calc(var(--tabbar-inset)+0.5rem)] z-40 px-3"
         >
-          <Glass className="muis-glisse-mini-player material lens specular dock-hero relative mx-auto flex w-[min(100%,30rem)] items-center gap-1 overflow-hidden rounded-[2.25rem] border border-ios-separator p-1.5 shadow-[var(--floating-shadow)]">
+          <Glass className="muis-glisse-mini-player material lens specular dock-hero bevel relative mx-auto flex w-[min(100%,30rem)] items-center gap-1 overflow-hidden rounded-[2.25rem] border border-ios-separator p-1.5 shadow-[var(--floating-shadow)]">
             <motion.button
                 type="button"
                 onClick={() => setExpanded(true)}
