@@ -3,7 +3,8 @@ import { useQuery } from "@tanstack/react-query";
 import { usePlayer } from "@/stores/player";
 import { subscribePlayerSeek, updatePlayerClock } from "@/stores/player-clock";
 import { useLibrary } from "@/stores/library";
-import { getPicUrl, getStreamUrl, picKey } from "@/lib/gdmusic";
+import { getStreamUrl } from "@/lib/gdmusic";
+import { useArtwork } from "@/hooks/use-artwork";
 import { trackKey } from "@/lib/types";
 import { toast } from "sonner";
 
@@ -31,12 +32,7 @@ export function AudioEngine() {
     queryFn: () => getStreamUrl(track!.source, track!.id, quality),
   });
 
-  const picQ = useQuery({
-    queryKey: picKey(track?.source ?? "", track?.pic_id ?? "", 500),
-    enabled: !!track && !track.picUrl,
-    staleTime: 30 * 60_000,
-    queryFn: () => getPicUrl(track!.source, track!.pic_id, 500),
-  });
+  const artwork = useArtwork(track, 300);
 
   // Create audio element once
   useEffect(() => {
@@ -173,7 +169,7 @@ export function AudioEngine() {
   useEffect(() => {
     if (typeof navigator === "undefined" || !("mediaSession" in navigator)) return;
     if (!track) return;
-    const art = track.picUrl ?? picQ.data;
+    const art = artwork;
     navigator.mediaSession.metadata = new MediaMetadata({
       title: track.name,
       artist: track.artist.join(", "),
@@ -192,7 +188,7 @@ export function AudioEngine() {
     } catch {
       // Older browsers reject unknown actions; playback is unaffected.
     }
-  }, [track?.id, picQ.data]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [track?.id, artwork]); // eslint-disable-line react-hooks/exhaustive-deps
 
   return null;
 }
