@@ -290,6 +290,7 @@
   --fx-glass-sat: 100%;
   --fx-top-frost-blur: 0px;
   --fx-dock-blur: 0px;
+  --fx-mini-blur: 2px;
   --fx-shadow: none;
   --panel-shadow: none;
   --floating-shadow: none;
@@ -1552,7 +1553,6 @@ button:disabled,
   --lg-glass-bend: 0.58;
   --lg-glass-dispersion: 0.5;
   --lg-rim-shine: 0.38;
-  --lg-blur: 2px;
 }
 
 .dark .muis-glisse-mini-player {
@@ -1577,7 +1577,6 @@ button:disabled,
   --lg-glass-bend: 0.58;
   --lg-glass-dispersion: 0.5;
   --lg-rim-shine: 0.38;
-  --lg-blur: 2px;
   --lg-tab-height: 52px;
   --lg-tab-width: 72px;
   --lg-tab-selected: var(--ios-tint);
@@ -2053,6 +2052,7 @@ button.press:active {
   --fx-lens-filter: none;
   --fx-top-frost-filter: none;
   --fx-dock-blur: 2px;
+  --fx-mini-blur: 1px;
   --fx-mesh-filter: blur(28px) saturate(125%);
   --fx-mesh-accent-filter: blur(30px);
   --fx-ambient-filter: blur(32px) saturate(125%);
@@ -2075,6 +2075,7 @@ button.press:active {
   --fx-lens-filter: none;
   --fx-top-frost-filter: none;
   --fx-dock-blur: 0px;
+  --fx-mini-blur: 0px;
   --fx-mesh-filter: none;
   --fx-mesh-accent-filter: none;
   --fx-ambient-filter: none;
@@ -2087,6 +2088,12 @@ button.press:active {
 /* The fixed chrome owns the only CSS backdrop surfaces: dock, mini-player,
    and (full tier only) the top navigation frost. Popovers use the shared
    WebGL glass engine only while open; cards and buttons stay flat. */
+:root[data-fx] .muis-glisse-tabbar { --lg-blur: var(--fx-dock-blur); }
+:root[data-fx] .muis-glisse-mini-player { --lg-blur: var(--fx-mini-blur); }
+:root[data-fx="mid"] .muis-glisse-tabbar,
+:root[data-fx="mid"] .muis-glisse-mini-player { --lg-glass-bend: 0.28; --lg-glass-dispersion: 0.18; --lg-rim-shine: 0.22; }
+:root[data-fx="lite"] .muis-glisse-tabbar,
+:root[data-fx="lite"] .muis-glisse-mini-player { --lg-glass-bend: 0; --lg-glass-dispersion: 0; --lg-rim-shine: 0; }
 :root[data-fx="full"] .muis-glisse-tabbar {
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
