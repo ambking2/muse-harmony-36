@@ -154,29 +154,23 @@
      often. The dark palette is the same set of names under `.dark` further
      down — one palette swap, no component changes. */
   --radius: 1rem;
-
   /* --- The iOS layer ---------------------------------------------------
      Every value here is part of the shared design system (see
      src/lib/design for the JS half). Components in src/components/ios read
      these instead of hard-coding colours, so the whole app moves together
      when one of them changes. */
-  --ios-label: oklch(0.19 0.008 268);
-  --ios-label-secondary: oklch(0.44 0.008 268);
+
   --ios-label-tertiary: oklch(0.6 0.01 268);
   /* systemGroupedBackground — the page behind the cards. */
-  --ios-grouped: oklch(0.962 0.003 268);
   /* secondarySystemGroupedBackground — one step up, the card itself. */
-  --ios-surface: oklch(1 0 0);
-  --ios-surface-raised: oklch(0.945 0.004 268);
+
   /* On light, a separator is a line of *less* light, not more. */
-  --ios-separator: oklch(0 0 0 / 0.11);
   --ios-fill: oklch(0 0 0 / 0.055);
   --ios-fill-soft: oklch(0 0 0 / 0.03);
   --ios-fill-strong: oklch(0 0 0 / 0.11);
   --ios-material: oklch(0.985 0.002 268 / 0.72);
   /* System colours, the light set. Dark needs them a full step brighter to
      hold the same contrast against a black background. */
-  --ios-tint: oklch(0.545 0.215 256);
   --ios-green: oklch(0.6 0.17 150);
   --ios-orange: oklch(0.68 0.18 58);
   --ios-red: oklch(0.585 0.215 27);
@@ -184,14 +178,12 @@
   --ios-purple: oklch(0.56 0.21 305);
   --ios-teal: oklch(0.65 0.12 195);
   --ios-pink: oklch(0.655 0.235 350);
-
   /* --- The tiles -------------------------------------------------------
      The coloured squares a row's icon sits on, and the flat colour a song's
      artwork falls back to. These are deliberately *not* the system colours
      above: a tile is a small block of pure colour with a white glyph on it, and
      Apple's system tints are built to be read as text on a grouped background,
      not to fill a square — muted enough for a label, too soft for a chip.
-
      Every value is dark enough that white stays legible on it (3.5:1 or
      better, the non-text minimum with room to spare). That is why they read
      deeper than the hex they were picked from: the vivid samples all failed
@@ -210,7 +202,6 @@
   --tile-green: oklch(0.61 0.19 142);
   --tile-lime: oklch(0.64 0.17 125);
   --tile-slate: oklch(0.53 0.035 245);
-
   /* --- Legacy shadcn tokens, now expressed in iOS terms ----------------- */
   --background: var(--ios-grouped);
   --foreground: var(--ios-label);
@@ -218,14 +209,12 @@
   --card-foreground: var(--ios-label);
   --popover: oklch(1 0 0 / 0.94);
   --popover-foreground: var(--ios-label);
-  --primary: var(--ios-tint);
   --primary-foreground: oklch(1 0 0);
   --secondary: var(--ios-surface-raised);
   --secondary-foreground: var(--ios-label);
   --muted: var(--ios-fill);
   --muted-foreground: var(--ios-label-secondary);
   --accent: oklch(0.545 0.215 256 / 0.14);
-  --accent-foreground: var(--ios-tint);
   --accent-a: 256 90% 58%;
   --destructive: var(--ios-red);
   --destructive-foreground: oklch(1 0 0);
@@ -234,7 +223,6 @@
   --success: var(--ios-green);
   --border: var(--ios-separator);
   --input: var(--ios-fill-strong);
-  --ring: oklch(0.545 0.215 256 / 0.55);
   --glass: var(--ios-fill-soft);
   --glass-strong: oklch(1 0 0 / 0.1);
   --chart-1: var(--ios-tint);
@@ -244,12 +232,10 @@
   --chart-5: var(--ios-purple);
   --sidebar: var(--ios-grouped);
   --sidebar-foreground: var(--ios-label);
-  --sidebar-primary: var(--ios-tint);
   --sidebar-primary-foreground: oklch(1 0 0);
   --sidebar-accent: var(--ios-surface-raised);
   --sidebar-accent-foreground: var(--ios-label);
   --sidebar-border: var(--ios-separator);
-  --sidebar-ring: oklch(0.545 0.215 256 / 0.55);
 
   /* Room the fixed bottom chrome needs: the mini player, the floating tab bar
      and the home-indicator inset. Pages pad by this so content never hides
@@ -257,7 +243,6 @@
      the mini player (60px). */
   --tabbar-inset: calc(3.5rem + 1.5rem + env(safe-area-inset-bottom, 0px));
   --chrome-inset: calc(var(--tabbar-inset) + 4.75rem);
-
   /* Glass mode. Every translucent surface reads its alpha and its blur from
      here, so switching the mode is one attribute on the root element and no
      component changes. Turned off, the layout is identical and the surfaces go
@@ -299,7 +284,7 @@
   --fx-glass-sat: 100%;
   --fx-top-frost-blur: 0px;
   --fx-dock-blur: 0px;
-  --fx-mini-blur: 2px;
+  --fx-mini-blur: 0px;
   --fx-shadow: none;
   --panel-shadow: none;
   --floating-shadow: none;
@@ -313,20 +298,18 @@
  * is the whole point of putting them in custom properties. A class on the root
  * element (written by `src/lib/theme.ts`, and by a small inline script in
  * `head` before the first paint) is enough to move the entire interface.
- */
-.dark {
-  --ios-label: oklch(0.985 0 0);
-  --ios-label-secondary: oklch(0.675 0.005 266);
-  --ios-label-tertiary: oklch(0.512 0.008 266);
-  --ios-grouped: oklch(0.107 0.008 268);
-  --ios-surface: oklch(0.176 0.008 268);
-  --ios-surface-raised: oklch(0.225 0.009 268);
-  --ios-separator: oklch(1 0 0 / 0.1);
-  --ios-fill: oklch(1 0 0 / 0.09);
-  --ios-fill-soft: oklch(1 0 0 / 0.05);
-  --ios-fill-strong: oklch(1 0 0 / 0.16);
-  --ios-material: oklch(0.128 0.01 268 / 0.72);
-  --ios-tint: oklch(0.645 0.185 256);
+ */.dark {
+
+
+
+
+
+
+
+
+
+
+
   --ios-green: oklch(0.735 0.17 150);
   --ios-orange: oklch(0.79 0.16 65);
   --ios-red: oklch(0.678 0.208 24);
@@ -335,13 +318,12 @@
   --ios-teal: oklch(0.74 0.12 195);
   --ios-pink: oklch(0.72 0.18 350);
 
-  --popover: oklch(0.176 0.008 268 / 0.94);
-  --accent: oklch(0.645 0.185 256 / 0.16);
-  --ring: oklch(0.645 0.185 256 / 0.6);
-  --sidebar-ring: oklch(0.645 0.185 256 / 0.6);
 
-  --panel-shadow: 0 8px 24px oklch(0 0 0 / 0.28);
-  --floating-shadow: 0 12px 36px oklch(0 0 0 / 0.42);
+
+
+
+
+
   --ios-label: oklch(0.98 0.005 250);
   --ios-label-secondary: oklch(0.70 0.025 250);
   --ios-label-tertiary: oklch(0.52 0.025 250);
