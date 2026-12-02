@@ -2043,7 +2043,7 @@ button.press:active {
   --fx-glass-strong-filter: none;
   --fx-lens-filter: none;
   --fx-top-frost-filter: blur(12px) saturate(150%);
-  --fx-dock-blur: 8px;
+  --fx-dock-blur: 0px;
   --fx-mesh-filter: blur(58px) saturate(145%);
   --fx-mesh-accent-filter: blur(64px);
   --fx-ambient-filter: blur(68px) saturate(150%);
@@ -2105,12 +2105,18 @@ button.press:active {
 /* The fixed chrome owns the only CSS backdrop surfaces: dock, mini-player,
    and (full tier only) the top navigation frost. Popovers use the shared
    WebGL glass engine only while open; cards and buttons stay flat. */
-:root[data-fx="full"] .muis-glisse-tabbar,
+:root[data-fx="full"] .muis-glisse-tabbar {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
 :root[data-fx="full"] .muis-glisse-mini-player {
   -webkit-backdrop-filter: var(--fx-material-filter);
   backdrop-filter: var(--fx-material-filter);
 }
-:root[data-fx="mid"] .muis-glisse-tabbar,
+:root[data-fx="mid"] .muis-glisse-tabbar {
+  -webkit-backdrop-filter: blur(var(--fx-dock-blur)) saturate(var(--fx-glass-sat));
+  backdrop-filter: blur(var(--fx-dock-blur)) saturate(var(--fx-glass-sat));
+}
 :root[data-fx="mid"] .muis-glisse-mini-player {
   -webkit-backdrop-filter: var(--fx-material-filter);
   backdrop-filter: var(--fx-material-filter);
@@ -2146,8 +2152,10 @@ button.press:active {
 :root[data-fx="mid"] .mesh-accent,
 :root[data-fx="mid"] .ambient-art {
   animation: none;
-  filter: var(--fx-mesh-filter);
 }
+:root[data-fx="mid"] .mesh { filter: var(--fx-mesh-filter); }
+:root[data-fx="mid"] .mesh-accent { filter: var(--fx-mesh-accent-filter); }
+:root[data-fx="mid"] .ambient-art { filter: var(--fx-ambient-filter); }
 :root[data-fx="lite"] .mesh,
 :root[data-fx="lite"] .mesh-accent,
 :root[data-fx="lite"] .ambient-art {
