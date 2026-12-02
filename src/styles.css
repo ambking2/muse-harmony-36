@@ -1778,24 +1778,6 @@ button:disabled,
   font-size: 10px;
   line-height: 1.25;
 }
-.muis-glisse-search {
-  width: 56px;
-  height: 56px;
-  flex: 0 0 56px;
-  padding: 0;
-  border-radius: 50%;
-  color: var(--lg-foreground);
-  /* Match the dock's refraction, dispersion and rim instead of rendering
-     the search control as a merely frosted circular button. */
-  --lg-glass-bend: 0.58;
-  --lg-glass-dispersion: 0.5;
-  --lg-rim-shine: 0.38;
-  --lg-blur: 2px;
-}
-.muis-glisse-search > svg {
-  width: 24px;
-  height: 24px;
-}
 /* Hide the pre-Glisse header control if an older cached page chunk
    still mounts it beside the new Glisse back button. */
 .muis-legacy-back {
@@ -2169,8 +2151,6 @@ button:disabled,
 button.press {
   border: 1px solid color-mix(in oklch, var(--ios-separator) 78%, transparent);
   border-radius: 9999px;
-  -webkit-backdrop-filter: blur(8px) saturate(125%);
-  backdrop-filter: blur(8px) saturate(125%);
   transition: transform 180ms var(--ease-ios), background-color 180ms var(--ease-ios),
     border-color 180ms var(--ease-ios), box-shadow 180ms var(--ease-ios);
 }
@@ -2178,34 +2158,6 @@ button.press:active {
   transform: scale(0.94);
   box-shadow: inset 0 1px 2px rgb(255 255 255 / 0.18), 0 1px 4px rgb(0 0 0 / 0.08);
 }
-.muis-glisse-player-favorite {
-  width: 44px;
-  height: 44px;
-  min-width: 44px;
-  padding: 0;
-  border-radius: 50%;
-  color: var(--lg-foreground);
-  --lg-glass-bend: 0.58;
-  --lg-glass-dispersion: 0.5;
-  --lg-rim-shine: 0.38;
-  --lg-blur: 2px;
-}
-.muis-glisse-player-share {
-  width: 44px;
-  height: 44px;
-  min-width: 44px;
-  padding: 0;
-  border-radius: 50%;
-  color: var(--lg-foreground);
-  --lg-glass-bend: 0.58;
-  --lg-glass-dispersion: 0.5;
-  --lg-rim-shine: 0.38;
-  --lg-blur: 2px;
-}
-.muis-glisse-player-favorite.is-favorite { color: var(--ios-tint); }
-.dark .muis-glisse-player-favorite { --lg-rim-shine: 0.2; }
-.dark .muis-glisse-player-share { --lg-rim-shine: 0.2; }
-
 @media (prefers-reduced-motion: reduce) {
   button.press { transition: none; }
 }
@@ -2229,12 +2181,6 @@ button.press:active {
 :root[data-glass="off"] .muis-glisse-player-share::before,
 :root[data-glass="off"] .muis-glisse-player-share::after {
   opacity: 0 !important;
-}
-@media (max-width: 1024px), (hover: none) and (pointer: coarse) {
-  button.press {
-    -webkit-backdrop-filter: none;
-    backdrop-filter: none;
-  }
 }
 /* Search field tucks into the fixed back-button row while scrolling. */
 .search-field-compact .muis-glisse-input.lg-input {
