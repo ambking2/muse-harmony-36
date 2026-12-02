@@ -19,7 +19,6 @@ import appCss from "../styles.css?url";
 import peydaRegular from "../assets/fonts/PeydaWebFaNum-Regular.woff2?url";
 import peydaBold from "../assets/fonts/PeydaWebFaNum-Bold.woff2?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
-import { DynamicNotifications, NowPlayingIsland } from "@/components/ios/dynamic-island";
 import { useSession } from "@/lib/account";
 import { initGlassMode, useGlassMode } from "@/lib/glass";
 import { useFxTier } from "@/lib/fx-tier";
@@ -30,6 +29,7 @@ import { useLibrary } from "@/stores/library";
 
 const LazyWebAppInstallPrompt = lazy(() => import("@/components/pwa/WebAppInstallPrompt"));
 const LazyGlassResources = lazy(() => import("@/components/ios/GlassResources"));
+const LazyFullFxIsland = lazy(() => import("@/components/ios/FullFxIsland"));
 
 function NotFoundComponent() {
   return (
@@ -300,9 +300,9 @@ function RootComponent() {
           </AppShell>
         )}
         {enableFullFx && (
-          <DynamicNotifications duration={3600}>
-            <NowPlayingIsland />
-          </DynamicNotifications>
+          <Suspense fallback={null}>
+            <LazyFullFxIsland />
+          </Suspense>
         )}
         {enableFullFx && (
           <Suspense fallback={null}>
