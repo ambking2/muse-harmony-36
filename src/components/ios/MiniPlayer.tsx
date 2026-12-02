@@ -1,7 +1,6 @@
 import { AnimatePresence, motion } from "framer-motion";
 import { Heart, Pause, Play } from "lucide-react";
 import { Glass } from "glisse";
-import { GlassButton } from "@/components/liquid-glass";
 
 import { useArtwork } from "@/hooks/use-artwork";
 import { crossfade, morph, snappy, swapIcon, swapLine } from "@/lib/design/motion";
@@ -126,10 +125,8 @@ export function MiniPlayer() {
               </span>
               </motion.button>
 
-            <GlassButton
+            <button
               type="button"
-              material="tinted"
-              pull={false}
               onClick={(event) => {
                 if (!isFavorite) {
                   floatUp(event.currentTarget, "به علاقه‌مندی‌ها اضافه شد");
@@ -140,7 +137,7 @@ export function MiniPlayer() {
               aria-label={isFavorite ? "حذف از علاقه‌مندی‌ها" : "افزودن به علاقه‌مندی‌ها"}
               aria-pressed={isFavorite}
               className={cn(
-                "press relative grid size-11 shrink-0 place-items-center rounded-lg bg-ios-surface/45 text-ios-label-secondary",
+                "btn-tinted relative grid size-11 shrink-0 place-items-center rounded-full transition-transform active:scale-95",
                 isFavorite && "text-ios-tint",
               )}
             >
@@ -151,16 +148,14 @@ export function MiniPlayer() {
               >
                 <Heart className={cn("size-5", isFavorite && "fill-current")} strokeWidth={1.8} />
               </motion.span>
-            </GlassButton>
+            </button>
 
-            <GlassButton
+            <button
               type="button"
               ref={playRef}
-              material="tinted"
-              pull={false}
               onClick={() => togglePlay()}
               aria-label={isPlaying ? "توقف" : "پخش"}
-              className="press relative grid size-11 shrink-0 place-items-center rounded-lg bg-ios-tint text-white"
+              className="btn-filled relative grid size-11 shrink-0 place-items-center rounded-full transition-transform active:scale-95"
             >
               <AnimatePresence mode="wait" initial={false}>
                 <motion.span
@@ -178,7 +173,7 @@ export function MiniPlayer() {
                   )}
                 </motion.span>
               </AnimatePresence>
-            </GlassButton>
+            </button>
 
             {/* How far along the track is — iOS draws this as a hairline along
                 the bottom edge of the bar, filling from the reading edge.
