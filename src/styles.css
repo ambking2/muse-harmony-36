@@ -7,30 +7,39 @@
 /* Local Peyda font files: load only the four weights used by the interface. */
 @font-face {
   font-family: "PeydaWebFaNum";
-  src: url("/PeydaWebFaNum-Light.woff2") format("woff2");
+  src: url("./assets/fonts/PeydaWebFaNum-Light.woff2") format("woff2");
   font-style: normal;
   font-weight: 300;
   font-display: swap;
 }
 @font-face {
   font-family: "PeydaWebFaNum";
-  src: url("/PeydaWebFaNum-Regular.woff2") format("woff2");
+  src: url("./assets/fonts/PeydaWebFaNum-Regular.woff2") format("woff2");
   font-style: normal;
   font-weight: 400;
   font-display: swap;
 }
 @font-face {
   font-family: "PeydaWebFaNum";
-  src: url("/PeydaWebFaNum-Medium.woff2") format("woff2");
+  src: url("./assets/fonts/PeydaWebFaNum-Medium.woff2") format("woff2");
   font-style: normal;
   font-weight: 500;
   font-display: swap;
 }
 @font-face {
   font-family: "PeydaWebFaNum";
-  src: url("/PeydaWebFaNum-Bold.woff2") format("woff2");
+  src: url("./assets/fonts/PeydaWebFaNum-Bold.woff2") format("woff2");
   font-style: normal;
   font-weight: 700;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "PeydaWebFaNum Fallback";
+  src: local("Tahoma");
+  font-style: normal;
+  font-weight: 100 900;
+  size-adjust: 98%;
   font-display: swap;
 }
 
@@ -63,7 +72,7 @@
   --radius-tile: 0.625rem;
   --radius-card: 1.125rem;
   --radius-sheet: 1.75rem;
-  --font-sans: "PeydaWebFaNum", ui-sans-serif, system-ui, -apple-system, "Segoe UI",
+  --font-sans: "PeydaWebFaNum", "PeydaWebFaNum Fallback", ui-sans-serif, system-ui, -apple-system, "Segoe UI",
     sans-serif;
   --color-background: var(--background);
   --color-foreground: var(--foreground);
