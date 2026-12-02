@@ -423,16 +423,6 @@
   :root {
     --ease-ios: cubic-bezier(0.32, 0.72, 0, 1);
 
-    /* The pointer light trails the cursor by a couple of frames instead of
-       snapping to it. Reduced Motion turns the trail off rather than leaving
-       the light behind. */
-    transition: --mx 260ms var(--ease-ios), --my 260ms var(--ease-ios);
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    :root {
-      transition: none;
-    }
   }
 
   /* Keep the document as the scroll container. A fixed 100% height on
@@ -457,18 +447,9 @@
     overscroll-behavior-y: none;
   }
 
-  /* The home page's sections are anchor targets. Without this the jump is
-     instant and the scroll-driven reveals fire before the eye has moved. */
-  html {
-    scroll-behavior: smooth;
-  }
-
   /* Honour the OS setting for the CSS-driven motion too — framer-motion is
      handled in JS, but the dock floats and the hero chevron bounces here. */
   @media (prefers-reduced-motion: reduce) {
-    html {
-      scroll-behavior: auto;
-    }
     *,
     *::before,
     *::after {
@@ -2055,21 +2036,6 @@ button:disabled,
    help the actual music experience. The background remains a static gradient;
    live blur, displacement and perpetual motion are removed from scrolling
    surfaces, especially on touch devices and mid-range hardware. */
-:root {
-  transition: none;
-}
-
-html {
-  scroll-behavior: smooth;
-  -webkit-overflow-scrolling: touch;
-}
-
-/* Preserve native momentum on touch devices and make nested scroll areas
-   behave consistently across mobile browsers. */
-:where(*, *::before, *::after) {
-  -webkit-overflow-scrolling: touch;
-}
-
 .mesh,
 .mesh-accent {
   animation: none !important;
