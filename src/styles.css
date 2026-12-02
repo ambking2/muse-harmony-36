@@ -298,17 +298,8 @@
  * is the whole point of putting them in custom properties. A class on the root
  * element (written by `src/lib/theme.ts`, and by a small inline script in
  * `head` before the first paint) is enough to move the entire interface.
- */.dark {
-
-
-
-
-
-
-
-
-
-
+ */
+.dark {
 
   --ios-green: oklch(0.735 0.17 150);
   --ios-orange: oklch(0.79 0.16 65);
@@ -317,12 +308,6 @@
   --ios-purple: oklch(0.68 0.19 305);
   --ios-teal: oklch(0.74 0.12 195);
   --ios-pink: oklch(0.72 0.18 350);
-
-
-
-
-
-
 
   --ios-label: oklch(0.98 0.005 250);
   --ios-label-secondary: oklch(0.70 0.025 250);
@@ -1031,7 +1016,6 @@
   aspect-ratio: 1 / 1;
 }
 
-
 /* --- UI polish ---------------------------------------------------------
    Small visual refinements only: keep the existing layout and interaction
    model, but make the interface feel a little more deliberate on touch
@@ -1092,10 +1076,6 @@
     padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
   }
 }
-
-
-
-
 
 /* First-visit PWA install sheet — follows muis glass surfaces and shared buttons. */
 .muis-install-overlay {
@@ -1222,7 +1202,6 @@
   .muis-install-overlay, .muis-install-card { animation: none; }
 }
 
-
 /* Playlist artwork: a little depth and a consistent music-cover treatment,
    while keeping the established tile palette and real playlist content. */
 .playlist-card-art {
@@ -1253,7 +1232,6 @@
 @media (hover: hover) and (pointer: fine) {
   .panel:hover .playlist-card-glyph { transform: rotate(0deg) scale(1.04); }
 }
-
 
 /* Record-sleeve archive direction: editorial, artwork-first, and quiet. */
 .record-archive-header {
@@ -1492,7 +1470,6 @@ button:disabled,
   cursor: not-allowed;
 }
 
-
 /* Full player spacing is handled by its flex layout and safe-area padding. */
 
 /* --- Glisse-inspired optical chrome ------------------------------------
@@ -1527,7 +1504,6 @@ button:disabled,
 }
 :root[data-glass="off"] .dock-tab-lens { backdrop-filter: none; -webkit-backdrop-filter: none; background: color-mix(in oklch, var(--color-ios-tint) 10%, var(--color-ios-surface)); }
 @media (prefers-reduced-motion: reduce) { .dock-tab-lens { transition: none !important; } }
-
 
 /* ─── Glisse: the actual Liquid Glass engine ───────────────────────────────
    The library owns the refraction, chromatic split, lens rim and spring
@@ -1704,7 +1680,6 @@ button:disabled,
   box-shadow: 0 5px 16px oklch(0.3 0.02 268 / 0.09);
 }
 
-
 /* App-wide Glisse segmented controls (library, settings and other screens). */
 .muis-glisse-segmented.lg-segmented {
   direction: ltr;
@@ -1762,7 +1737,6 @@ button:disabled,
   backdrop-filter: none;
   background-image: none;
 }
-
 
 /* Glisse's real refraction input, shared by search and library filters. */
 .muis-glisse-input.lg-input {
