@@ -3,7 +3,6 @@ import { motion } from "framer-motion";
 import { Button as GlisseButton } from "glisse";
 import { toast } from "sonner";
 import { Link2 as LinkIcon, Loader2, Play, Pause, Search, Copy, Music2 } from "lucide-react";
-import { AppShell } from "@/components/layout/AppShell";
 import { EmptyState } from "@/components/ios/EmptyState";
 import { Artwork } from "@/components/music/Artwork";
 import { GlassCard } from "@/components/liquid-glass";
@@ -48,7 +47,7 @@ function SharedTrackPage() {
 
   if (!resolved) {
     return (
-      <AppShell>
+      
         <EmptyState
           icon={LinkIcon}
           title="این لینک معتبر نیست"
@@ -60,23 +59,23 @@ function SharedTrackPage() {
             </Link>
           }
         />
-      </AppShell>
+      
     );
   }
 
   if (!shown) {
     return (
-      <AppShell>
+      
         <div className="flex min-h-[60vh] items-center justify-center">
           <Loader2 className="size-6 animate-spin text-ios-label-secondary" />
         </div>
-      </AppShell>
+      
     );
   }
 
   const isCurrent = !!active && trackKey(active) === trackKey(shown);
   return (
-    <AppShell>
+    
       <div className="relative isolate min-h-[calc(100dvh-var(--chrome-inset))] overflow-hidden">
         {shown.picUrl && (
           <div className="pointer-events-none fixed inset-0 -z-10 overflow-hidden">
@@ -209,6 +208,6 @@ function SharedTrackPage() {
           </motion.article>
         </div>
       </div>
-    </AppShell>
+    
   );
 }
