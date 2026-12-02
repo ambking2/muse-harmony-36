@@ -4,9 +4,25 @@ import type { DownloadItem, Playlist, Track } from "@/lib/types";
 import { trackKey } from "@/lib/types";
 import { getAudioBlob, listAudioIds } from "@/lib/offline";
 
+function downloadedTrackKey(id: string): string {
+  const separator = id.lastIndexOf(":");
+  return separator < 0 ? id : id.slice(0, separator);
+}
+
+function buildDownloadedKeys(downloads: DownloadItem[]): Set<string> {
+  return new Set(
+    downloads
+      .filter((download) => download.status === "done")
+      .map((download) => downloadedTrackKey(download.id)),
+  );
+}
+
 interface LibraryState {
   library: Track[]; // saved tracks
+  libraryKeys: Set<string>;
   favorites: string[]; // trackKeys
+  favoriteKeys: Set<string>;
+  downloadedKeys: Set<string>;
   favoriteArtists: string[]; // artist names
   history: { key: string; at: number }[];
   searchHistory: string[];
@@ -18,6 +34,8 @@ interface LibraryState {
   removeFromLibrary: (key: string) => void;
   toggleFavorite: (t: Track) => void;
   isFavorite: (key: string) => boolean;
+  isDownloaded: (key: string) => boolean;
+  inLibrary: (key: string) => boolean;
   toggleFavoriteArtist: (name: string) => void;
   pushHistory: (t: Track) => void;
   pushSearch: (q: string) => void;
@@ -40,7 +58,10 @@ export const useLibrary = create<LibraryState>()(
   persist(
     (set, get) => ({
       library: [],
+      libraryKeys: new Set(),
       favorites: [],
+      favoriteKeys: new Set(),
+      downloadedKeys: new Set(),
       favoriteArtists: [],
       history: [],
       searchHistory: [],
@@ -51,23 +72,40 @@ export const useLibrary = create<LibraryState>()(
       addToLibrary: (t) =>
         set((s) => {
           const k = trackKey(t);
-          if (s.library.some((x) => trackKey(x) === k)) return s;
+          if (s.libraryKeys.has(k)) return s;
           const tracksById = { ...s.tracksById, [k]: t };
-          return { library: [t, ...s.library], tracksById };
+          return {
+            library: [t, ...s.library],
+            libraryKeys: new Set(s.libraryKeys).add(k),
+            tracksById,
+          };
         }),
       removeFromLibrary: (key) =>
-        set((s) => ({ library: s.library.filter((x) => trackKey(x) !== key) })),
+        set((s) => {
+          const libraryKeys = new Set(s.libraryKeys);
+          libraryKeys.delete(key);
+          return {
+            library: s.library.filter((x) => trackKey(x) !== key),
+            libraryKeys,
+          };
+        }),
 
       toggleFavorite: (t) =>
         set((s) => {
           const k = trackKey(t);
-          const has = s.favorites.includes(k);
+          const favoriteKeys = new Set(s.favoriteKeys);
+          const has = favoriteKeys.has(k);
+          if (has) favoriteKeys.delete(k);
+          else favoriteKeys.add(k);
           return {
             favorites: has ? s.favorites.filter((x) => x !== k) : [k, ...s.favorites],
+            favoriteKeys,
             tracksById: { ...s.tracksById, [k]: t },
           };
         }),
-      isFavorite: (key) => get().favorites.includes(key),
+      isFavorite: (key) => get().favoriteKeys.has(key),
+      isDownloaded: (key) => get().downloadedKeys.has(key),
+      inLibrary: (key) => get().libraryKeys.has(key),
 
       toggleFavoriteArtist: (name) =>
         set((s) => ({
@@ -145,16 +183,21 @@ export const useLibrary = create<LibraryState>()(
         })),
 
       addDownload: (d) =>
-        set((s) => ({ downloads: [d, ...s.downloads.filter((x) => x.id !== d.id)] })),
+        set((s) => {
+          const downloads = [d, ...s.downloads.filter((x) => x.id !== d.id)];
+          return { downloads, downloadedKeys: buildDownloadedKeys(downloads) };
+        }),
       updateDownload: (id, patch) =>
-        set((s) => ({
-          downloads: s.downloads.map((d) => (d.id === id ? { ...d, ...patch } : d)),
-        })),
+        set((s) => {
+          const downloads = s.downloads.map((d) => (d.id === id ? { ...d, ...patch } : d));
+          return { downloads, downloadedKeys: buildDownloadedKeys(downloads) };
+        }),
       removeDownload: (id) =>
         set((s) => {
           const old = s.downloads.find((d) => d.id === id);
           if (old?.blobUrl) URL.revokeObjectURL(old.blobUrl);
-          return { downloads: s.downloads.filter((d) => d.id !== id) };
+          const downloads = s.downloads.filter((d) => d.id !== id);
+          return { downloads, downloadedKeys: buildDownloadedKeys(downloads) };
         }),
 
       // Re-create object URLs for downloads finished in a previous session.
@@ -184,7 +227,7 @@ export const useLibrary = create<LibraryState>()(
           }
           next.push(d);
         }
-        set({ downloads: next });
+        set({ downloads: next, downloadedKeys: buildDownloadedKeys(next) });
       },
     }),
     {
@@ -192,6 +235,19 @@ export const useLibrary = create<LibraryState>()(
       storage: createJSONStorage(() =>
         typeof window !== "undefined" ? localStorage : (undefined as unknown as Storage),
       ),
+      merge: (persistedState, currentState) => {
+        const persisted = (persistedState ?? {}) as Partial<LibraryState>;
+        const library = persisted.library ?? currentState.library;
+        const favorites = persisted.favorites ?? currentState.favorites;
+        const downloads = persisted.downloads ?? currentState.downloads;
+        return {
+          ...currentState,
+          ...persisted,
+          libraryKeys: new Set(library.map(trackKey)),
+          favoriteKeys: new Set(favorites),
+          downloadedKeys: buildDownloadedKeys(downloads),
+        };
+      },
       partialize: (s) => ({
         library: s.library,
         favorites: s.favorites,

@@ -1,8 +1,10 @@
 import { useEffect, useRef } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { usePlayer } from "@/stores/player";
+import { subscribePlayerSeek, updatePlayerClock } from "@/stores/player-clock";
 import { useLibrary } from "@/stores/library";
-import { getPicUrl, getStreamUrl, picKey } from "@/lib/gdmusic";
+import { getStreamUrl } from "@/lib/gdmusic";
+import { useArtwork } from "@/hooks/use-artwork";
 import { trackKey } from "@/lib/types";
 import { toast } from "sonner";
 
@@ -15,8 +17,6 @@ export function AudioEngine() {
   const muted = usePlayer((s) => s.muted);
   const quality = usePlayer((s) => s.quality);
   const rate = usePlayer((s) => s.playbackRate);
-  const seekReq = usePlayer((s) => s._seekRequest);
-  const seekTarget = usePlayer((s) => s.currentTime);
   const sleepAt = usePlayer((s) => s.sleepAt);
 
   const pushHistory = useLibrary((s) => s.pushHistory);
@@ -32,28 +32,32 @@ export function AudioEngine() {
     queryFn: () => getStreamUrl(track!.source, track!.id, quality),
   });
 
-  const picQ = useQuery({
-    queryKey: picKey(track?.source ?? "", track?.pic_id ?? "", 500),
-    enabled: !!track && !track.picUrl,
-    staleTime: 30 * 60_000,
-    queryFn: () => getPicUrl(track!.source, track!.pic_id, 500),
-  });
+  const artwork = useArtwork(track, 300);
 
   // Create audio element once
   useEffect(() => {
     const a = new Audio();
     a.preload = "auto";
-    a.crossOrigin = "anonymous";
     audioRef.current = a;
-    const onTime = () => usePlayer.setState({ currentTime: a.currentTime });
-    const onDur = () => usePlayer.setState({ duration: a.duration || 0 });
+    const onTime = () => updatePlayerClock({ currentTime: a.currentTime });
+    const onDur = () => updatePlayerClock({ duration: a.duration || 0 });
+    const unsubscribeSeek = subscribePlayerSeek((time) => {
+      try {
+        const target = Number.isFinite(a.duration) ? Math.min(time, a.duration) : time;
+        a.currentTime = target;
+        updatePlayerClock({ currentTime: target });
+        if (usePlayer.getState().isPlaying) void a.play().catch(() => {});
+      } catch {
+        // Metadata may not be ready yet; the next seek/timeupdate will reconcile.
+      }
+    });
     const onEnd = () => usePlayer.getState().next();
     const onPlay = () => usePlayer.setState({ isPlaying: true });
     const onPause = () => usePlayer.setState({ isPlaying: false });
     const onError = () => {
       usePlayer.setState({ isPlaying: false });
       const t = usePlayer.getState().queue[usePlayer.getState().index];
-      if (t) toast.error("This track could not be played", { description: t.name });
+      if (t) toast.error("امکان پخش این آهنگ وجود ندارد", { description: t.name });
     };
     const onWaiting = () => usePlayer.setState({ isBuffering: true });
     const onPlaying = () => usePlayer.setState({ isBuffering: false });
@@ -69,6 +73,7 @@ export function AudioEngine() {
     return () => {
       a.pause();
       a.src = "";
+      unsubscribeSeek();
       a.removeEventListener("timeupdate", onTime);
       a.removeEventListener("durationchange", onDur);
       a.removeEventListener("ended", onEnd);
@@ -89,11 +94,12 @@ export function AudioEngine() {
     if (!resolvedUrl) {
       if (streamQ.isError && !isOffline) {
         usePlayer.setState({ isPlaying: false });
-        toast.error("Could not load this track", { description: "Try another quality or source." });
+        toast.error("بارگذاری آهنگ ناموفق بود", { description: "کیفیت یا منبع دیگری را امتحان کن." });
       }
       return;
     }
     if (a.src !== resolvedUrl) {
+      updatePlayerClock({ currentTime: 0, duration: 0 });
       a.src = resolvedUrl;
       a.load();
       if (isPlaying) a.play().catch(() => {});
@@ -118,13 +124,6 @@ export function AudioEngine() {
     const a = audioRef.current;
     if (a) a.playbackRate = rate;
   }, [rate]);
-
-  // External seek
-  useEffect(() => {
-    const a = audioRef.current;
-    if (!a) return;
-    if (Math.abs(a.currentTime - seekTarget) > 0.5) a.currentTime = seekTarget;
-  }, [seekReq]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Sleep timer: fires at the exact millisecond (setTimeout to the remaining
   // time instead of polling), pauses the <audio> element directly instead of
@@ -170,12 +169,12 @@ export function AudioEngine() {
   useEffect(() => {
     if (typeof navigator === "undefined" || !("mediaSession" in navigator)) return;
     if (!track) return;
-    const art = track.picUrl ?? picQ.data;
+    const art = artwork;
     navigator.mediaSession.metadata = new MediaMetadata({
       title: track.name,
       artist: track.artist.join(", "),
       album: track.album,
-      artwork: art ? [{ src: art, sizes: "500x500", type: "image/jpeg" }] : [],
+      artwork: art ? [{ src: art, sizes: "300x300", type: "image/jpeg" }] : [],
     });
     const ms = navigator.mediaSession;
     try {
@@ -189,7 +188,7 @@ export function AudioEngine() {
     } catch {
       // Older browsers reject unknown actions; playback is unaffected.
     }
-  }, [track?.id, picQ.data]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [track?.id, artwork]); // eslint-disable-line react-hooks/exhaustive-deps
 
   return null;
 }

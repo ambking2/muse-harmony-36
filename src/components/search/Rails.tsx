@@ -4,7 +4,8 @@ import { ListMusic, Mic2, type LucideIcon } from "lucide-react";
 import { Link } from "@tanstack/react-router";
 
 import { PlaylistCard } from "@/components/music/PlaylistCard";
-import { getPicUrl, picKey, searchSmart } from "@/lib/gdmusic";
+import { searchSmart } from "@/lib/gdmusic";
+import { useArtwork } from "@/hooks/use-artwork";
 import { FEATURED_PLAYLISTS } from "@/lib/featured";
 import type { Track } from "@/lib/types";
 import { cn } from "@/lib/utils";
@@ -25,12 +26,7 @@ export function TrackThumb({
   track: Track;
   className?: string;
 }) {
-  const { data } = useQuery({
-    queryKey: picKey(track.source, track.pic_id, 200),
-    enabled: !!track.pic_id,
-    staleTime: 30 * 60_000,
-    queryFn: () => getPicUrl(track.source, track.pic_id, 200),
-  });
+  const data = useArtwork(track, 300);
 
   return data ? (
     // A results page can show dozens of these at once; without lazy loading the

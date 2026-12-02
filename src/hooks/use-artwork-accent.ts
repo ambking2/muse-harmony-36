@@ -1,14 +1,12 @@
-import { useEffect, useState } from "react";
-import { getPicUrl } from "@/lib/gdmusic";
+import { useEffect, type RefObject } from "react";
+import { useArtwork } from "@/hooks/use-artwork";
 import { usePlayer } from "@/stores/player";
 
 /**
  * Derives a dominant colour from the current track's artwork and publishes it
  * as `--track-accent` so the UI can tint itself per-song (ambient glow,
- * now-playing gradient, progress bars). The artwork URL itself is published as
- * `--track-art`, which is what the blurred background layer behind the glass
- * panels is made of. Falls back to the theme indigo whenever the artwork is
- * missing, CORS-blocked, or fails to decode.
+ * now-playing gradient and progress bars. Falls back to the theme indigo when
+ * artwork is missing, CORS-blocked, or fails to decode.
  */
 
 const FALLBACK = "oklch(0.55 0.17 280)";
@@ -98,57 +96,43 @@ async function dominantColor(url: string): Promise<string | null> {
   }
 }
 
-/** Mount once inside the audio engine / app shell. */
-export function useArtworkAccent() {
+/** Paint the current track tint onto the app shell, not documentElement. */
+export function ArtworkAccent({ target }: { target: RefObject<HTMLElement | null> }) {
   const track = usePlayer((s) => s.queue[s.index]);
-  const setAccent = usePlayer((s) => s.setAccent);
-  const accent = usePlayer((s) => s.accent);
-  const [url, setUrl] = useState<string | null>(null);
+  const url = useArtwork(track, 300);
 
   useEffect(() => {
-    let cancelled = false;
-    if (!track) {
-      setUrl(null);
-      return;
-    }
-    if (track.picUrl) {
-      setUrl(track.picUrl);
-      return;
-    }
-    getPicUrl(track.source, track.pic_id, 300)
-      .then((u) => {
-        if (!cancelled) setUrl(u || null);
-      })
-      .catch(() => {
-        if (!cancelled) setUrl(null);
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, [track?.source, track?.id, track?.picUrl]); // eslint-disable-line react-hooks/exhaustive-deps
+    const container = target.current;
+    if (!container) return;
 
-  useEffect(() => {
-    let cancelled = false;
-    const root = document.documentElement;
     if (!url) {
-      root.style.setProperty("--track-accent", FALLBACK);
-      root.style.setProperty("--track-art", "none");
-      setAccent(null);
+      container.style.setProperty("--track-accent", FALLBACK);
       return;
     }
-    dominantColor(url).then((color) => {
-      if (cancelled) return;
-      const value = color ?? FALLBACK;
-      root.style.setProperty("--track-accent", value);
-      // Quoted url() so a path with spaces or parentheses in it cannot break
-      // the declaration.
-      root.style.setProperty("--track-art", `url("${url}")`);
-      setAccent(color);
-    });
+
+    let cancelled = false;
+    let idleId: number | undefined;
+    let timeoutId: number | undefined;
+
+    const derive = () => {
+      void dominantColor(url).then((color) => {
+        if (cancelled) return;
+        container.style.setProperty("--track-accent", color ?? FALLBACK);
+      });
+    };
+
+    if ("requestIdleCallback" in window) {
+      idleId = window.requestIdleCallback(derive, { timeout: 1500 });
+    } else {
+      timeoutId = window.setTimeout(derive, 200);
+    }
+
     return () => {
       cancelled = true;
+      if (idleId !== undefined) window.cancelIdleCallback(idleId);
+      if (timeoutId !== undefined) window.clearTimeout(timeoutId);
     };
-  }, [url, setAccent]);
+  }, [url, target]);
 
-  return { accent, url };
+  return null;
 }

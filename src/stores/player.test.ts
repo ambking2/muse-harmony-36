@@ -2,6 +2,7 @@
 import { describe, expect, it, beforeEach } from "bun:test";
 import { usePlayer } from "./player";
 import type { Track } from "@/lib/types";
+import { getPlayerClock, subscribePlayerSeek, updatePlayerClock } from "@/stores/player-clock";
 
 function track(n: number): Track {
   return {
@@ -140,5 +141,26 @@ describe("editing the queue while shuffled", () => {
 
     expect(usePlayer.getState().queue[3].id).toBe("1");
     expect(ids(usePlayer.getState().queue)).toEqual(ids(usePlayer.getState().originalQueue));
+  });
+});
+
+
+describe("repeat all", () => {
+  it("restarts a single-track queue by emitting a seek to zero", () => {
+    const single = track(100);
+    usePlayer.getState().playQueue([single], 0);
+    usePlayer.setState({ repeat: "all" });
+    updatePlayerClock({ currentTime: 42, duration: 180 });
+
+    const requests: number[] = [];
+    const unsubscribe = subscribePlayerSeek((time) => requests.push(time));
+    usePlayer.getState().next();
+    unsubscribe();
+
+    expect(usePlayer.getState().queue).toHaveLength(1);
+    expect(usePlayer.getState().index).toBe(0);
+    expect(usePlayer.getState().isPlaying).toBe(true);
+    expect(requests).toEqual([0]);
+    expect(getPlayerClock().currentTime).toBe(42);
   });
 });

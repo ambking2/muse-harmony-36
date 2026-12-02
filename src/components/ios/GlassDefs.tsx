@@ -1,5 +1,3 @@
-import "../../glass-perf.css";
-
 /**
  * The refraction filters — the part that makes the glass *liquid*.
  *

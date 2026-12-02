@@ -11,7 +11,6 @@ import {
   UserRound,
 } from "lucide-react";
 
-import { AppShell } from "@/components/layout/AppShell";
 import { Reveal } from "@/components/ios/Reveal";
 import { Row } from "@/components/ios/Row";
 import { Screen } from "@/components/ios/Screen";
@@ -68,7 +67,7 @@ function ProfilePage() {
   const offlineSize = offline.reduce((sum, item) => sum + (item.size || 0), 0);
 
   return (
-    <AppShell>
+    
       <Screen title="حساب کاربری" subtitle="مدیریت حساب و موسیقی‌های شما">
         <div className="mx-auto w-full max-w-2xl space-y-5 pb-6">
           <Reveal index={0}>
@@ -165,6 +164,6 @@ function ProfilePage() {
           </p>
         </div>
       </Screen>
-    </AppShell>
+    
   );
 }

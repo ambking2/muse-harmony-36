@@ -46,12 +46,9 @@ export function TrackRow({
   const isPlaying = usePlayer((state) => state.isPlaying);
   const playTrack = usePlayer((state) => state.playTrack);
   const togglePlay = usePlayer((state) => state.togglePlay);
-  const downloads = useLibrary((state) => state.downloads);
+  const downloaded = useLibrary((state) => state.isDownloaded(trackKey(track)));
 
   const active = !!current && trackKey(current) === trackKey(track);
-  const downloaded = downloads.some(
-    (entry) => entry.id.startsWith(`${trackKey(track)}:`) && entry.status === "done",
-  );
 
   const toggle = () => {
     if (active) togglePlay();

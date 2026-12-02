@@ -14,7 +14,6 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 
-import { AppShell } from "@/components/layout/AppShell";
 import { Row } from "@/components/ios/Row";
 import { Screen } from "@/components/ios/Screen";
 import { Section } from "@/components/ios/Section";
@@ -62,7 +61,7 @@ function SettingsPage() {
     .reduce((sum, item) => sum + (item.size || 0), 0);
 
   return (
-    <AppShell>
+    
       <Screen title="تنظیمات">
         <div className="mt-4">
           <Section
@@ -259,7 +258,7 @@ function SettingsPage() {
           </p>
         </div>
       </Screen>
-    </AppShell>
+    
   );
 }
 

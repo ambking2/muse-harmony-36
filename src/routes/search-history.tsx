@@ -2,7 +2,6 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
 import { Clock, Trash2 } from "lucide-react";
 
-import { AppShell } from "@/components/layout/AppShell";
 import { EmptyState } from "@/components/ios/EmptyState";
 import { GroupTitle } from "@/components/ios/GroupTitle";
 import { Reveal } from "@/components/ios/Reveal";
@@ -31,7 +30,7 @@ function SearchHistoryPage() {
   }, [filter, searchHistory]);
 
   return (
-    <AppShell>
+    
       <Screen
         title="جستجوهای اخیر"
         back={{ to: "/explore", label: "جستجو" }}
@@ -109,6 +108,6 @@ function SearchHistoryPage() {
           </div>
         )}
       </Screen>
-    </AppShell>
+    
   );
 }

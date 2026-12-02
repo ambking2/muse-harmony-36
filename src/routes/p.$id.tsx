@@ -2,7 +2,6 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { EyeOff, Globe, Play, Shuffle } from "lucide-react";
 import { toast } from "sonner";
 
-import { AppShell } from "@/components/layout/AppShell";
 import { EmptyState } from "@/components/ios/EmptyState";
 import { Screen } from "@/components/ios/Screen";
 import { Section } from "@/components/ios/Section";
@@ -51,7 +50,7 @@ function SharedPlaylistPage() {
   // "deleted" from "not yours" — which is the point of hiding it.
   if (!data) {
     return (
-      <AppShell>
+      
         <EmptyState
           icon={EyeOff}
           title="این پلی‌لیست پیدا نشد"
@@ -63,7 +62,7 @@ function SharedPlaylistPage() {
             </Link>
           }
         />
-      </AppShell>
+      
     );
   }
 
@@ -71,7 +70,7 @@ function SharedPlaylistPage() {
   const tracks = playlist.tracks;
 
   return (
-    <AppShell>
+    
       <Screen title="پلی‌لیست عمومی" back={{ to: "/explore" }} largeTitle={false}>
         <div className="space-y-5 pt-2">
           <div className="flex flex-wrap items-end gap-5">
@@ -141,6 +140,6 @@ function SharedPlaylistPage() {
           </Section>
         </div>
       </Screen>
-    </AppShell>
+    
   );
 }

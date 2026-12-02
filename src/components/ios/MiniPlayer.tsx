@@ -1,15 +1,14 @@
 import { AnimatePresence, motion } from "framer-motion";
 import { Heart, Pause, Play } from "lucide-react";
-import { useQuery } from "@tanstack/react-query";
 import { Glass } from "glisse";
-import { GlassButton } from "@/components/liquid-glass";
 
-import { getPicUrl, picKey } from "@/lib/gdmusic";
+import { useArtwork } from "@/hooks/use-artwork";
 import { crossfade, morph, snappy, swapIcon, swapLine } from "@/lib/design/motion";
 import { floatUp, iconPop } from "@/lib/design/motion-gsap";
 import { useMagnetic } from "@/hooks/use-motion";
 import { useLibrary } from "@/stores/library";
 import { usePlayer } from "@/stores/player";
+import { usePlayerClock } from "@/stores/player-clock";
 import { trackKey } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
@@ -42,21 +41,12 @@ export function MiniPlayer() {
   const isBuffering = usePlayer((state) => state.isBuffering);
   const togglePlay = usePlayer((state) => state.togglePlay);
   const setExpanded = usePlayer((state) => state.setExpanded);
-  const favorites = useLibrary((state) => state.favorites);
-  const toggleFavorite = useLibrary((state) => state.toggleFavorite);
-
   const key = track ? trackKey(track) : "";
-  const isFavorite = !!key && favorites.includes(key);
+  const isFavorite = useLibrary((state) => (key ? state.isFavorite(key) : false));
+  const toggleFavorite = useLibrary((state) => state.toggleFavorite);
   const playRef = useMagnetic<HTMLButtonElement>();
 
-  const pic = useQuery({
-    queryKey: picKey(track?.source ?? "", track?.pic_id ?? "", 128),
-    enabled: !!track && !track.picUrl,
-    staleTime: 30 * 60_000,
-    queryFn: () => getPicUrl(track!.source, track!.pic_id, 128),
-  });
-
-  const art = track?.picUrl ?? pic.data;
+  const art = useArtwork(track, 300);
 
   return (
     <AnimatePresence>
@@ -68,7 +58,7 @@ export function MiniPlayer() {
           transition={morph}
           className="fixed inset-x-0 bottom-[calc(var(--tabbar-inset)+0.5rem)] z-40 px-3"
         >
-          <Glass className="muis-glisse-mini-player material lens specular dock-hero relative mx-auto flex w-[min(100%,30rem)] items-center gap-1 overflow-hidden rounded-[2.25rem] border border-ios-separator p-1.5 shadow-[var(--floating-shadow)]">
+          <Glass className="muis-glisse-mini-player material lens specular dock-hero bevel relative mx-auto flex w-[min(100%,30rem)] items-center gap-1 overflow-hidden rounded-[2.25rem] border border-ios-separator p-1.5 shadow-[var(--floating-shadow)]">
             <motion.button
                 type="button"
                 onClick={() => setExpanded(true)}
@@ -133,10 +123,8 @@ export function MiniPlayer() {
               </span>
               </motion.button>
 
-            <GlassButton
+            <button
               type="button"
-              material="tinted"
-              pull={false}
               onClick={(event) => {
                 if (!isFavorite) {
                   floatUp(event.currentTarget, "به علاقه‌مندی‌ها اضافه شد");
@@ -147,7 +135,7 @@ export function MiniPlayer() {
               aria-label={isFavorite ? "حذف از علاقه‌مندی‌ها" : "افزودن به علاقه‌مندی‌ها"}
               aria-pressed={isFavorite}
               className={cn(
-                "press relative grid size-11 shrink-0 place-items-center rounded-lg bg-ios-surface/45 text-ios-label-secondary",
+                "btn-tinted relative grid size-11 shrink-0 place-items-center rounded-full transition-transform active:scale-95",
                 isFavorite && "text-ios-tint",
               )}
             >
@@ -158,16 +146,14 @@ export function MiniPlayer() {
               >
                 <Heart className={cn("size-5", isFavorite && "fill-current")} strokeWidth={1.8} />
               </motion.span>
-            </GlassButton>
+            </button>
 
-            <GlassButton
+            <button
               type="button"
               ref={playRef}
-              material="tinted"
-              pull={false}
               onClick={() => togglePlay()}
               aria-label={isPlaying ? "توقف" : "پخش"}
-              className="press relative grid size-11 shrink-0 place-items-center rounded-lg bg-ios-tint text-white"
+              className="btn-filled relative grid size-11 shrink-0 place-items-center rounded-full transition-transform active:scale-95"
             >
               <AnimatePresence mode="wait" initial={false}>
                 <motion.span
@@ -185,7 +171,7 @@ export function MiniPlayer() {
                   )}
                 </motion.span>
               </AnimatePresence>
-            </GlassButton>
+            </button>
 
             {/* How far along the track is — iOS draws this as a hairline along
                 the bottom edge of the bar, filling from the reading edge.
@@ -205,13 +191,13 @@ export function MiniPlayer() {
    this tiny leaf so the artwork, buttons, query and animated labels do not
    re-render on every progress tick. */
 function MiniPlayerProgress() {
-  const currentTime = usePlayer((state) => state.currentTime);
-  const duration = usePlayer((state) => state.duration);
+  const currentTime = usePlayerClock((clock) => clock.currentTime);
+  const duration = usePlayerClock((clock) => clock.duration);
   const progress = duration > 0 ? Math.min(1, currentTime / duration) : 0;
 
   return (
     <motion.div
-      className="h-full origin-left bg-ios-tint"
+      className="h-full origin-right bg-ios-tint"
       style={{ scaleX: progress }}
     />
   );

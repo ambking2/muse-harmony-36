@@ -2,11 +2,7 @@ import { createFileRoute, Link, useRouter } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { motion } from "framer-motion";
-import { GlassActionButton, GlassButton, GlassSelect } from "@/components/liquid-glass";
-import {
-  GlassButtonGroup,
-  GlassButtonGroupItem,
-} from "@/components/liquid-glass/glass-button-group";
+import { GlassSelect } from "@/components/liquid-glass";
 import {
   GlassMenu,
   GlassMenuContent,
@@ -22,15 +18,15 @@ import {
 } from "@/components/liquid-glass/glass-popover";
 import { EmptyState } from "@/components/ios/EmptyState";
 import { usePlayer } from "@/stores/player";
+import { usePlayerClock } from "@/stores/player-clock";
+import { useArtwork } from "@/hooks/use-artwork";
 import { useLibrary } from "@/stores/library";
 import {
   formatTime,
   getLyric,
-  getPicUrl,
   hasRealLyrics,
   isSameSong,
   lyricLookupQueries,
-  picKey,
   searchTracks,
   QUALITIES,
 } from "@/lib/gdmusic";
@@ -68,9 +64,6 @@ export function NowPlayingOverlay() {
   const togglePlay = usePlayer((s) => s.togglePlay);
   const next = usePlayer((s) => s.next);
   const prev = usePlayer((s) => s.prev);
-  const currentTime = usePlayer((s) => s.currentTime);
-  const duration = usePlayer((s) => s.duration);
-  const seek = usePlayer((s) => s.seek);
   const shuffle = usePlayer((s) => s.shuffle);
   const toggleShuffle = usePlayer((s) => s.toggleShuffle);
   const repeat = usePlayer((s) => s.repeat);
@@ -79,13 +72,11 @@ export function NowPlayingOverlay() {
   const setQuality = usePlayer((s) => s.setQuality);
   const setExpanded = usePlayer((s) => s.setExpanded);
 
-  const favorites = useLibrary((s) => s.favorites);
-  const toggleFav = useLibrary((s) => s.toggleFavorite);
-  const downloads = useLibrary((s) => s.downloads);
   const key = track ? trackKey(track) : "";
-  const isFav = favorites.includes(key);
-  const downloaded = downloads.some((d) => d.id.startsWith(`${key}:`) && d.status === "done");
-  const library = useLibrary((s) => s.library);
+  const isFav = useLibrary((s) => s.isFavorite(key));
+  const downloaded = useLibrary((s) => s.isDownloaded(key));
+  const inLibrary = useLibrary((s) => s.inLibrary(key));
+  const toggleFav = useLibrary((s) => s.toggleFavorite);
   const playlists = useLibrary((s) => s.playlists);
   const addToLibrary = useLibrary((s) => s.addToLibrary);
   const removeFromLibrary = useLibrary((s) => s.removeFromLibrary);
@@ -94,20 +85,16 @@ export function NowPlayingOverlay() {
   const removeFromPlaylist = useLibrary((s) => s.removeFromPlaylist);
   const playNext = usePlayer((s) => s.playNext);
   const addToQueue = usePlayer((s) => s.addToQueue);
-  const inLibrary = library.some((item) => trackKey(item) === key);
 
   const [lyricsOpen, setLyricsOpen] = useState(false);
   const [playlistOpen, setPlaylistOpen] = useState(false);
   const [sleepPopoverOpen, setSleepPopoverOpen] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [downloadPending, setDownloadPending] = useState(false);
   const [newPlaylistName, setNewPlaylistName] = useState("");
   const minimize = () => setExpanded(false);
 
-  const pic = useQuery({
-    queryKey: picKey(track?.source ?? "", track?.pic_id ?? "", 800),
-    enabled: !!track && !track.picUrl,
-    staleTime: 30 * 60_000,
-    queryFn: () => getPicUrl(track!.source, track!.pic_id, 800),
-  });
+  const artwork = useArtwork(track, 800);
 
   const lyrics = useQuery({
     queryKey: ["lyric", key],
@@ -173,8 +160,7 @@ export function NowPlayingOverlay() {
     );
   }
 
-  const art = track.picUrl ?? pic.data;
-  const remaining = Math.max(0, (duration || 0) - currentTime);
+  const art = artwork;
 
   // Rejects rather than resolving false: LoadingButton shows "کپی شد" only
   // after the action resolves, so a refused clipboard has to take the failure
@@ -211,11 +197,11 @@ export function NowPlayingOverlay() {
               collapse chevron at the other end. */}
           <header className="flex items-center justify-between">
             <div className="relative flex items-center gap-1">
-              <GlassMenu>
+              <GlassMenu open={menuOpen} onOpenChange={setMenuOpen}>
                 <GlassMenuTrigger aria-label="امکانات آهنگ" className="!h-11 !w-11 !px-0">
                   <Ellipsis className="size-5" strokeWidth={2} />
                 </GlassMenuTrigger>
-                <GlassMenuContent align="start" side="bottom" className="w-64">
+                {menuOpen && <GlassMenuContent align="start" side="bottom" className="w-64">
                   <GlassMenuItem onSelect={() => setLyricsOpen(true)}>
                     <Type /> متن ترانه
                   </GlassMenuItem>
@@ -250,26 +236,32 @@ export function NowPlayingOverlay() {
                   </GlassMenuItem>
                   <GlassMenuSeparator />
                   <div className="px-2 py-2">
-                    <GlassActionButton
+                    <button
                       type="button"
-                      material="tinted"
-                      size="md"
-                      icon={<Download className="size-4" />}
-                      className="!h-11 w-full bg-ios-surface/60 text-foreground [&>span.relative]:-translate-x-7"
-                      disabled={downloaded}
-                      pendingLabel="در حال دانلود…"
-                      successLabel="دانلود شد"
-                      onAction={async () => {
-                        await downloadTrack(track, quality);
-                        const id = track.source + ":" + track.id + ":" + quality;
-                        const saved = useLibrary.getState().downloads.find((item) => item.id === id);
-                        if (saved?.status !== "done") {
-                          throw new Error("Offline download did not complete");
+                      className="btn-tinted flex h-11 w-full items-center justify-center gap-2 rounded-xl transition-transform active:scale-[0.99]"
+                      disabled={downloaded || downloadPending}
+                      aria-busy={downloadPending}
+                      onClick={async () => {
+                        setDownloadPending(true);
+                        try {
+                          await downloadTrack(track, quality);
+                          const id = track.source + ":" + track.id + ":" + quality;
+                          const saved = useLibrary.getState().downloads.find((item) => item.id === id);
+                          if (saved?.status !== "done") {
+                            throw new Error("Offline download did not complete");
+                          }
+                        } catch {
+                          toast.error("دانلود ناموفق بود", {
+                            description: "فضای ذخیره‌سازی یا اتصال را بررسی کن.",
+                          });
+                        } finally {
+                          setDownloadPending(false);
                         }
                       }}
                     >
-                      {downloaded ? "دانلود شده" : "دانلود برای پخش آفلاین"}
-                    </GlassActionButton>
+                      <Download className="size-4" />
+                      {downloaded ? "دانلود شده" : downloadPending ? "در حال دانلود…" : "دانلود برای پخش آفلاین"}
+                    </button>
                   </div>
                   <div className="px-2 py-2">
                     <GlassSelect
@@ -292,39 +284,38 @@ export function NowPlayingOverlay() {
                   }))}>
                     <Share2 /> اشتراک‌گذاری آهنگ
                   </GlassMenuItem>
-                </GlassMenuContent>
+                </GlassMenuContent>}
               </GlassMenu>
               <GlassPopover open={sleepPopoverOpen} onOpenChange={setSleepPopoverOpen}>
                 <GlassPopoverTrigger aria-label="تایمر خاموش شدن موسیقی" className="!h-11 !w-11 !px-0">
                   <Timer className="size-5" strokeWidth={2} />
                 </GlassPopoverTrigger>
-                <GlassPopoverContent over="edge" side="bottom" align="start" className="w-[min(21rem,calc(100vw-2rem))] max-w-[calc(100vw-1rem)] p-4">
+                {sleepPopoverOpen && <GlassPopoverContent over="edge" side="bottom" align="start" className="w-[min(21rem,calc(100vw-2rem))] max-w-[calc(100vw-1rem)] p-4">
                   <GlassPopoverTitle>تایمر خاموش شدن موسیقی</GlassPopoverTitle>
                   <SleepSection onDone={() => setSleepPopoverOpen(false)} />
-                </GlassPopoverContent>
+                </GlassPopoverContent>}
               </GlassPopover>
               <button
                 type="button"
                 onClick={minimize}
-                className="glass-btn press !rounded-none !border-0 !bg-transparent !shadow-none text-ios-label-secondary"
+                className="btn-gray grid size-11 place-items-center rounded-full transition-transform active:scale-95"
                 aria-label="بستن صفحه پخش"
               >
                 <ChevronDown className="size-5" strokeWidth={2.2} />
               </button>
             </div>
 
-            <GlassButton
+            <button
               type="button"
-              material="clear"
-              pull={false}
-              className="muis-glisse-player-share"
-              icon={<Share2 className="size-5" strokeWidth={2} />}
+              className="btn-tinted grid size-11 place-items-center rounded-full transition-transform active:scale-95"
               aria-label="اشتراک‌گذاری آهنگ"
               onClick={() => void share().catch(() => toast.error("اشتراک‌گذاری انجام نشد", {
                 description: "دوباره تلاش کن یا دسترسی کپی لینک را بررسی کن.",
                 duration: 3200,
               }))}
-            />
+            >
+              <Share2 className="size-5" strokeWidth={2} />
+            </button>
           </header>
 
           <div className="flex min-h-0 flex-1 flex-col justify-center gap-0 overflow-hidden pt-5 pb-8">
@@ -376,12 +367,9 @@ export function NowPlayingOverlay() {
                 </div>
               </div>
               <div className="shrink-0">
-                <GlassButton
+                <button
                   type="button"
-                  material="tinted"
-                  pull={false}
-                  className={cn("muis-glisse-player-favorite", isFav && "is-favorite")}
-                  icon={<Heart className={cn("size-5", isFav && "fill-current")} strokeWidth={1.9} />}
+                  className={cn("btn-tinted grid size-11 place-items-center rounded-full transition-transform active:scale-95", isFav && "text-ios-tint")}
                   aria-label={isFav ? "حذف از علاقه‌مندی‌ها" : "افزودن به علاقه‌مندی‌ها"}
                   aria-pressed={isFav}
                   onClick={(event) => {
@@ -391,57 +379,39 @@ export function NowPlayingOverlay() {
                     }
                     toggleFav(track);
                   }}
-                />
+                >
+                  <Heart className={cn("size-5", isFav && "fill-current")} strokeWidth={1.9} />
+                </button>
               </div>
             </div>
 
-            {/* Progress */}
-            <div className="mt-5">
-              <Waveform current={currentTime} duration={duration} />
-              <Slider
-                value={[Math.min(currentTime, duration || 0)]}
-                max={Math.max(duration || 0, 1)}
-                step={0.5}
-                onValueChange={(v) => seek(v[0])}
-                className="mt-2"
-                aria-label="موقعیت پخش"
-              />
-              <div className="type-footnote mt-1 flex justify-between tabular-nums text-ios-label-secondary ltr-nums">
-                <span>{formatTime(currentTime)}</span>
-                <span>-{formatTime(remaining)}</span>
-            </div>
+            {/* Keep playback-clock subscriptions inside this small leaf. */}
+            <PlaybackProgress />
           </div>
 
           {/* Transport — Liquid Glass controls, with the primary play action visually dominant. */}
           <div className="now-playing-transport mx-auto mt-3 flex w-full max-w-md shrink-0 flex-nowrap items-center justify-between gap-1">
-            <GlassButton
+            <button
               type="button"
-              material="tinted"
-              pull={false}
               onClick={toggleShuffle}
               aria-pressed={shuffle}
-              className={cn("!h-11 !w-11 !shrink-0 !p-0 rounded-full bg-ios-surface/55", shuffle ? "text-ios-tint" : "text-ios-label-secondary")}
+              className={cn("btn-tinted grid size-11 shrink-0 place-items-center rounded-full transition-transform active:scale-95", shuffle ? "text-ios-tint" : "text-ios-label-secondary")}
               aria-label="پخش تصادفی"
             >
               <Shuffle className="size-5" />
-            </GlassButton>
-            <GlassButton
+            </button>
+            <button
               type="button"
-              material="tinted"
-              pull={false}
               onClick={prev}
-              className="!h-12 !w-12 !shrink-0 !p-0 rounded-full bg-ios-surface/55 text-ios-label"
+              className="btn-tinted grid size-12 shrink-0 place-items-center rounded-full transition-transform active:scale-95"
               aria-label="قبلی"
             >
               <SkipBack className="size-7" strokeWidth={1.8} />
-            </GlassButton>
-            <GlassButton
+            </button>
+            <button
               type="button"
-              material="tinted"
-              pull={false}
-              size="xl"
               onClick={togglePlay}
-              className="!h-16 !w-16 !shrink-0 !p-0 rounded-full bg-ios-tint text-white shadow-xl shadow-black/30"
+              className="btn-filled grid size-16 shrink-0 place-items-center rounded-full shadow-xl shadow-black/30 transition-transform active:scale-95"
               aria-label={isPlaying ? "توقف" : "پخش"}
             >
               {isPlaying ? (
@@ -449,41 +419,37 @@ export function NowPlayingOverlay() {
               ) : (
                 <Play className="size-7 translate-x-px fill-current" strokeWidth={0} />
               )}
-            </GlassButton>
-            <GlassButton
+            </button>
+            <button
               type="button"
-              material="tinted"
-              pull={false}
               onClick={next}
-              className="!h-12 !w-12 !shrink-0 !p-0 rounded-full bg-ios-surface/55 text-ios-label"
+              className="btn-tinted grid size-12 shrink-0 place-items-center rounded-full transition-transform active:scale-95"
               aria-label="بعدی"
             >
               <SkipForward className="size-7" strokeWidth={1.8} />
-            </GlassButton>
-            <GlassButton
+            </button>
+            <button
               type="button"
-              material="tinted"
-              pull={false}
               onClick={cycleRepeat}
               aria-pressed={repeat !== "off"}
-              className={cn("!h-11 !w-11 !shrink-0 !p-0 rounded-full bg-ios-surface/55", repeat !== "off" ? "text-ios-tint" : "text-ios-label-secondary")}
+              className={cn("btn-tinted grid size-11 shrink-0 place-items-center rounded-full transition-transform active:scale-95", repeat !== "off" ? "text-ios-tint" : "text-ios-label-secondary")}
               aria-label="تکرار"
             >
               {repeat === "one" ? <Repeat1 className="size-5" /> : <Repeat className="size-5" />}
-            </GlassButton>
+            </button>
           </div>
           </div>
         </div>
       </div>
 
       <Dialog open={playlistOpen} onOpenChange={setPlaylistOpen}>
-        <DialogContent className="muis-player-playlist-dialog material-thick z-[100] max-h-[80svh] gap-3 overflow-y-auto rounded-sheet p-5">
+        <DialogContent className="muis-player-playlist-dialog material-thick max-h-[80svh] gap-3 overflow-y-auto rounded-sheet p-5">
           <DialogHeader><DialogTitle className="type-title-3">افزودن به پلی‌لیست</DialogTitle></DialogHeader>
           <div className="max-h-64 space-y-1 overflow-y-auto">
             {playlists.map((playlist) => {
               const exists = playlist.trackKeys.includes(key);
               return (
-                <GlassButton material="tinted" pull={false} key={playlist.id} type="button"
+                <button key={playlist.id} type="button"
                   onClick={() => {
                     if (exists) {
                       removeFromPlaylist(playlist.id, key);
@@ -494,7 +460,7 @@ export function NowPlayingOverlay() {
                     }
                     setPlaylistOpen(false);
                   }}
-                  className="flex w-full items-center gap-3 rounded-xl px-3 py-3 text-start transition hover:bg-ios-fill">
+                  className="btn-gray flex w-full items-center gap-3 rounded-xl px-3 py-3 text-start transition hover:bg-ios-fill">
                   {exists ? (
                     <Trash2 className="size-5 shrink-0 text-destructive" />
                   ) : (
@@ -504,7 +470,7 @@ export function NowPlayingOverlay() {
                   <span className={cn("text-xs", exists ? "text-destructive" : "text-ios-tint")}>
                     {exists ? "حذف آهنگ" : "افزودن"}
                   </span>
-                </GlassButton>
+                </button>
               );
             })}
             {playlists.length === 0 && <p className="py-3 text-center text-sm text-muted-foreground">هنوز پلی‌لیستی نساخته‌اید.</p>}
@@ -541,7 +507,6 @@ export function NowPlayingOverlay() {
           )}
           <Lyrics
             lines={shown?.lines ?? []}
-            current={currentTime}
             loading={lyrics.isLoading || (needsFallback && fallback.isFetching)}
             showSecondLine={showTranslation && hasTranslation}
           />
@@ -551,53 +516,120 @@ export function NowPlayingOverlay() {
   );
 }
 
-/** Static pseudo-random bars, scaled by playback progress. */
-function Waveform({ current, duration }: { current: number; duration: number }) {
-  const bars = useMemo(
-    () => Array.from({ length: 64 }, (_, i) => 0.3 + Math.abs(Math.sin(i * 1.7 + 3)) * 0.7),
-    [],
-  );
-  const progress = duration > 0 ? current / duration : 0;
+/** Playback clock and seeking are isolated from the full-screen player tree. */
+function PlaybackProgress() {
+  const currentTime = usePlayerClock((clock) => clock.currentTime);
+  const duration = usePlayerClock((clock) => clock.duration);
+  const seek = usePlayer((s) => s.seek);
+  const [previewTime, setPreviewTime] = useState<number | null>(null);
+  const displayedTime = previewTime ?? currentTime;
+  const remaining = Math.max(0, (duration || 0) - displayedTime);
+
   return (
-    <div className="flex h-10 items-end gap-[2px]" aria-hidden>
-      {bars.map((h, i) => {
-        // In RTL the progress fills from the right, so compare against the tail.
-        const filled = (bars.length - 1 - i) / bars.length <= progress;
-        return (
-          <div
-            key={i}
-            className={cn(
-              "flex-1 rounded-sm transition-colors",
-              filled ? "bg-ios-tint" : "bg-ios-label/20",
-            )}
-            style={{ height: `${Math.round(h * 100)}%` }}
-          />
-        );
-      })}
+    <div className="mt-5">
+      <Waveform current={displayedTime} duration={duration} />
+      <Slider
+        value={[Math.min(displayedTime, duration || 0)]}
+        max={Math.max(duration || 0, 1)}
+        step={0.5}
+        onValueChange={(value) => setPreviewTime(value[0])}
+        onValueCommit={(value) => {
+          seek(value[0]);
+          setPreviewTime(null);
+        }}
+        className="mt-2"
+        aria-label="موقعیت پخش"
+      />
+      <div className="type-footnote mt-1 flex justify-between tabular-nums text-ios-label-secondary ltr-nums">
+        <span>{formatTime(displayedTime)}</span>
+        <span>-{formatTime(remaining)}</span>
+      </div>
     </div>
   );
 }
 
+/** Draw the waveform into one canvas instead of reconciling 64 DOM bars. */
+const WAVEFORM_BARS = Array.from({ length: 64 }, (_, i) => 0.3 + Math.abs(Math.sin(i * 1.7 + 3)) * 0.7);
+
+function Waveform({ current, duration }: { current: number; duration: number }) {
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const progressRef = useRef(0);
+  const drawRef = useRef<(() => void) | null>(null);
+  progressRef.current = duration > 0 ? Math.max(0, Math.min(1, current / duration)) : 0;
+
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+
+    const draw = () => {
+      const rect = canvas.getBoundingClientRect();
+      const ratio = window.devicePixelRatio || 1;
+      const width = Math.max(1, Math.round(rect.width * ratio));
+      const height = Math.max(1, Math.round(rect.height * ratio));
+      if (canvas.width !== width || canvas.height !== height) {
+        canvas.width = width;
+        canvas.height = height;
+      }
+
+      const context = canvas.getContext("2d");
+      if (!context) return;
+      context.clearRect(0, 0, width, height);
+      const gap = 2 * ratio;
+      const barWidth = Math.max(1, (width - gap * (WAVEFORM_BARS.length - 1)) / WAVEFORM_BARS.length);
+      const activeColor = getComputedStyle(canvas).color || "#888";
+
+      WAVEFORM_BARS.forEach((value, index) => {
+        const barHeight = Math.max(2 * ratio, height * value);
+        const x = index * (barWidth + gap);
+        const y = (height - barHeight) / 2;
+        const filled = (WAVEFORM_BARS.length - 1 - index) / WAVEFORM_BARS.length <= progressRef.current;
+        context.fillStyle = filled ? activeColor : "rgba(128, 128, 128, 0.28)";
+        context.fillRect(x, y, barWidth, barHeight);
+      });
+    };
+
+    drawRef.current = draw;
+    const observer = new ResizeObserver(draw);
+    observer.observe(canvas);
+    draw();
+    return () => {
+      observer.disconnect();
+      drawRef.current = null;
+    };
+  }, []);
+
+  useEffect(() => {
+    drawRef.current?.();
+  }, [current, duration]);
+
+  return <canvas ref={canvasRef} className="block h-10 w-full text-ios-tint" aria-hidden="true" />;
+}
+
 function Lyrics({
   lines,
-  current,
   loading,
   showSecondLine = false,
 }: {
   lines: LyricLine[];
-  current: number;
   loading: boolean;
   showSecondLine?: boolean;
 }) {
+  const current = usePlayerClock((clock) => clock.currentTime);
   const containerRef = useRef<HTMLDivElement | null>(null);
   const activeIdx = useMemo(() => {
-    if (!lines.length) return -1;
-    let idx = 0;
-    for (let i = 0; i < lines.length; i++) {
-      if (lines[i].time <= current) idx = i;
-      else break;
+    let low = 0;
+    let high = lines.length - 1;
+    let active = -1;
+    while (low <= high) {
+      const middle = (low + high) >> 1;
+      if (lines[middle].time <= current) {
+        active = middle;
+        low = middle + 1;
+      } else {
+        high = middle - 1;
+      }
     }
-    return idx;
+    return active;
   }, [lines, current]);
 
   useEffect(() => {
@@ -715,12 +747,12 @@ function SleepSection({ onDone }: { onDone: () => void }) {
           </span>
         </div>
         <div className="mt-3 flex justify-center">
-          <GlassButtonGroup size="md" className="max-w-full">
-            <GlassButtonGroupItem onClick={() => { applyTimer(300); onDone(); }}>۵ دقیقه</GlassButtonGroupItem>
-            <GlassButtonGroupItem onClick={() => { applyTimer(900); onDone(); }}>۱۵ دقیقه</GlassButtonGroupItem>
-            <GlassButtonGroupItem onClick={() => { applyTimer(1800); onDone(); }}>۳۰ دقیقه</GlassButtonGroupItem>
-            <GlassButtonGroupItem onClick={() => { applyTimer(3600); onDone(); }}>۱ ساعت</GlassButtonGroupItem>
-          </GlassButtonGroup>
+          <div role="group" aria-label="مدت تایمر خواب" className="flex max-w-full items-center gap-1 rounded-xl bg-ios-fill p-1">
+            <button type="button" className="btn-gray rounded-lg px-3 py-2 text-xs" onClick={() => { applyTimer(300); onDone(); }}>۵ دقیقه</button>
+            <button type="button" className="btn-gray rounded-lg px-3 py-2 text-xs" onClick={() => { applyTimer(900); onDone(); }}>۱۵ دقیقه</button>
+            <button type="button" className="btn-gray rounded-lg px-3 py-2 text-xs" onClick={() => { applyTimer(1800); onDone(); }}>۳۰ دقیقه</button>
+            <button type="button" className="btn-gray rounded-lg px-3 py-2 text-xs" onClick={() => { applyTimer(3600); onDone(); }}>۱ ساعت</button>
+          </div>
         </div>
         {sleepAt && (
           <button

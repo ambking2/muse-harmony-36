@@ -1,7 +1,6 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { Loader2, Play, Shuffle, ListMusic } from "lucide-react";
-import { AppShell } from "@/components/layout/AppShell";
 import { EmptyState } from "@/components/ios/EmptyState";
 import { Screen } from "@/components/ios/Screen";
 import { Section } from "@/components/ios/Section";
@@ -45,7 +44,7 @@ function MixPage() {
   const unavailable = isError || (data === null && !isLoading);
 
   return (
-    <AppShell>
+    
       <Screen title="پلی‌لیست" back={{ to: "/explore" }} largeTitle={false}>
         <div className="pt-2">
           {isLoading && (
@@ -155,6 +154,6 @@ function MixPage() {
           )}
         </div>
       </Screen>
-    </AppShell>
+    
   );
 }

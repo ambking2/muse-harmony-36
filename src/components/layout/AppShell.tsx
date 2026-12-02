@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { Suspense, lazy, useEffect, useState } from "react";
+import { Suspense, lazy, useEffect, useRef, useState } from "react";
 import { useRouterState } from "@tanstack/react-router";
 import { AnimatePresence, motion } from "framer-motion";
 
@@ -8,7 +8,7 @@ import { usePlayer } from "@/stores/player";
 import { TabBar } from "@/components/ios/TabBar";
 import { Toaster } from "@/components/ui/sonner";
 import { useKeyboardShortcuts } from "@/hooks/use-keyboard";
-import { useArtworkAccent } from "@/hooks/use-artwork-accent";
+import { ArtworkAccent } from "@/hooks/use-artwork-accent";
 import { usePointerLight } from "@/hooks/use-pointer-light";
 import { page } from "@/lib/design/motion";
 import { cn } from "@/lib/utils";
@@ -39,9 +39,8 @@ const STANDALONE = new Set(["/now-playing"]);
  * two can never drift apart the way a hard-coded `pb-44` did.
  */
 export function AppShell({ children }: { children: ReactNode }) {
+  const shellRef = useRef<HTMLDivElement>(null);
   useKeyboardShortcuts();
-  // Tints the whole app with the current artwork colour.
-  useArtworkAccent();
   // Publishes the pointer position so the chrome's highlights can track it.
   usePointerLight();
   // Rapport's boot contract: hover motion (lift, magnetic) waits until the
@@ -62,11 +61,15 @@ export function AppShell({ children }: { children: ReactNode }) {
     // rail) from turning into a page-wide horizontal scrollbar, while rails
     // that really do scroll keep their own `overflow-x-auto`.
     <div
+      ref={shellRef}
       className={cn(
         "ambient relative overflow-x-clip text-foreground",
         isStandalone ? "h-dvh overflow-y-hidden" : "min-h-screen",
       )}
+      data-home-page={pathname === "/" ? "true" : undefined}
+      data-standalone={isStandalone ? "true" : undefined}
     >
+      <ArtworkAccent target={shellRef} />
       {/* The living background, then the smeared cover on top of it. Together
           they are the scene every glass surface refracts. Decorative only — the
           artwork is already announced by the player. */}
@@ -92,24 +95,31 @@ export function AppShell({ children }: { children: ReactNode }) {
             page rather than as the app thinking. Only `transform` and `opacity`
             move, so it never costs a layout pass, and it never delays the
             route: the new screen is mounted immediately and arrives. */}
-        <motion.div
-          className={isStandalone ? "h-full" : undefined}
-          key={pathname}
-          initial="hidden"
-          animate="visible"
-          variants={page}
-        >
-          {children}
-        </motion.div>
+        <AnimatePresence initial={false}>
+          <motion.div
+            className={isStandalone ? "h-full" : undefined}
+            key={pathname}
+            initial="hidden"
+            animate="visible"
+            exit="hidden"
+            variants={page}
+          >
+            {children}
+          </motion.div>
+        </AnimatePresence>
       </main>
 
       {/* The dock lives on every screen, the player included — the full player
           is a page, not a mode. The mini player keeps its distance there: the
           same track twice on one screen is noise, not navigation. */}
-      {!isStandalone && <MiniPlayer />}
-      <TabBar />
+      <div className={isStandalone ? "invisible pointer-events-none" : undefined} aria-hidden={isStandalone}>
+        <MiniPlayer />
+      </div>
+      <div className={isStandalone ? "invisible pointer-events-none" : undefined} aria-hidden={isStandalone}>
+        <TabBar />
+      </div>
       <AnimatePresence>
-        {playerExpanded && (
+        {playerExpanded && !isStandalone && (
           <Suspense fallback={null}>
             <FullPlayer />
           </Suspense>
@@ -141,13 +151,13 @@ function DeferredOverlay({
   useEffect(() => registry.register({ open: () => setReady(true) }), [registry]);
 
   useEffect(() => {
-    const idle =
-      "requestIdleCallback" in window
-        ? requestIdleCallback(() => void load())
-        : setTimeout(() => void load(), 2000);
-    return () => {
-      if (typeof idle === "number") window.clearTimeout(idle);
-    };
+    if ("requestIdleCallback" in window) {
+      const idleId = window.requestIdleCallback(() => void load());
+      return () => window.cancelIdleCallback(idleId);
+    }
+
+    const timeoutId = window.setTimeout(() => void load(), 2000);
+    return () => window.clearTimeout(timeoutId);
   }, [load]);
 
   if (!ready) return null;

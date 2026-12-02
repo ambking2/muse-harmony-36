@@ -1,5 +1,4 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { AppShell } from "@/components/layout/AppShell";
 import { EmptyState } from "@/components/ios/EmptyState";
 import { Screen } from "@/components/ios/Screen";
 import { useLibrary } from "@/stores/library";
@@ -28,7 +27,7 @@ function DownloadsPage() {
     .map((d) => ({ ...d.track, srcUrl: d.blobUrl, picUrl: d.track.picUrl }));
 
   return (
-    <AppShell>
+    
       <Screen
         title="دانلودها"
         subtitle={
@@ -152,7 +151,7 @@ function DownloadsPage() {
           )}
         </div>
       </Screen>
-    </AppShell>
+    
   );
 }
 

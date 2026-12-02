@@ -1,33 +1,45 @@
 @import "tailwindcss" source(none);
 @source "../src";
 @import "tw-animate-css";
+
+/* Track artwork tint is scoped to the app shell, not the document root. */
+.ambient { --track-accent: oklch(0.55 0.17 280); }
 /* Local Peyda font files: load only the four weights used by the interface. */
 @font-face {
   font-family: "PeydaWebFaNum";
-  src: url("/PeydaWebFaNum-Light.woff2") format("woff2");
+  src: url("./assets/fonts/PeydaWebFaNum-Light.woff2") format("woff2");
   font-style: normal;
   font-weight: 300;
   font-display: swap;
 }
 @font-face {
   font-family: "PeydaWebFaNum";
-  src: url("/PeydaWebFaNum-Regular.woff2") format("woff2");
+  src: url("./assets/fonts/PeydaWebFaNum-Regular.woff2") format("woff2");
   font-style: normal;
   font-weight: 400;
   font-display: swap;
 }
 @font-face {
   font-family: "PeydaWebFaNum";
-  src: url("/PeydaWebFaNum-Medium.woff2") format("woff2");
+  src: url("./assets/fonts/PeydaWebFaNum-Medium.woff2") format("woff2");
   font-style: normal;
   font-weight: 500;
   font-display: swap;
 }
 @font-face {
   font-family: "PeydaWebFaNum";
-  src: url("/PeydaWebFaNum-Bold.woff2") format("woff2");
+  src: url("./assets/fonts/PeydaWebFaNum-Bold.woff2") format("woff2");
   font-style: normal;
   font-weight: 700;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "PeydaWebFaNum Fallback";
+  src: local("Tahoma");
+  font-style: normal;
+  font-weight: 100 900;
+  size-adjust: 98%;
   font-display: swap;
 }
 
@@ -60,7 +72,7 @@
   --radius-tile: 0.625rem;
   --radius-card: 1.125rem;
   --radius-sheet: 1.75rem;
-  --font-sans: "PeydaWebFaNum", ui-sans-serif, system-ui, -apple-system, "Segoe UI",
+  --font-sans: "PeydaWebFaNum", "PeydaWebFaNum Fallback", ui-sans-serif, system-ui, -apple-system, "Segoe UI",
     sans-serif;
   --color-background: var(--background);
   --color-foreground: var(--foreground);
@@ -142,29 +154,23 @@
      often. The dark palette is the same set of names under `.dark` further
      down — one palette swap, no component changes. */
   --radius: 1rem;
-
   /* --- The iOS layer ---------------------------------------------------
      Every value here is part of the shared design system (see
      src/lib/design for the JS half). Components in src/components/ios read
      these instead of hard-coding colours, so the whole app moves together
      when one of them changes. */
-  --ios-label: oklch(0.19 0.008 268);
-  --ios-label-secondary: oklch(0.44 0.008 268);
+
   --ios-label-tertiary: oklch(0.6 0.01 268);
   /* systemGroupedBackground — the page behind the cards. */
-  --ios-grouped: oklch(0.962 0.003 268);
   /* secondarySystemGroupedBackground — one step up, the card itself. */
-  --ios-surface: oklch(1 0 0);
-  --ios-surface-raised: oklch(0.945 0.004 268);
+
   /* On light, a separator is a line of *less* light, not more. */
-  --ios-separator: oklch(0 0 0 / 0.11);
   --ios-fill: oklch(0 0 0 / 0.055);
   --ios-fill-soft: oklch(0 0 0 / 0.03);
   --ios-fill-strong: oklch(0 0 0 / 0.11);
   --ios-material: oklch(0.985 0.002 268 / 0.72);
   /* System colours, the light set. Dark needs them a full step brighter to
      hold the same contrast against a black background. */
-  --ios-tint: oklch(0.545 0.215 256);
   --ios-green: oklch(0.6 0.17 150);
   --ios-orange: oklch(0.68 0.18 58);
   --ios-red: oklch(0.585 0.215 27);
@@ -172,14 +178,12 @@
   --ios-purple: oklch(0.56 0.21 305);
   --ios-teal: oklch(0.65 0.12 195);
   --ios-pink: oklch(0.655 0.235 350);
-
   /* --- The tiles -------------------------------------------------------
      The coloured squares a row's icon sits on, and the flat colour a song's
      artwork falls back to. These are deliberately *not* the system colours
      above: a tile is a small block of pure colour with a white glyph on it, and
      Apple's system tints are built to be read as text on a grouped background,
      not to fill a square — muted enough for a label, too soft for a chip.
-
      Every value is dark enough that white stays legible on it (3.5:1 or
      better, the non-text minimum with room to spare). That is why they read
      deeper than the hex they were picked from: the vivid samples all failed
@@ -198,7 +202,6 @@
   --tile-green: oklch(0.61 0.19 142);
   --tile-lime: oklch(0.64 0.17 125);
   --tile-slate: oklch(0.53 0.035 245);
-
   /* --- Legacy shadcn tokens, now expressed in iOS terms ----------------- */
   --background: var(--ios-grouped);
   --foreground: var(--ios-label);
@@ -206,14 +209,12 @@
   --card-foreground: var(--ios-label);
   --popover: oklch(1 0 0 / 0.94);
   --popover-foreground: var(--ios-label);
-  --primary: var(--ios-tint);
   --primary-foreground: oklch(1 0 0);
   --secondary: var(--ios-surface-raised);
   --secondary-foreground: var(--ios-label);
   --muted: var(--ios-fill);
   --muted-foreground: var(--ios-label-secondary);
   --accent: oklch(0.545 0.215 256 / 0.14);
-  --accent-foreground: var(--ios-tint);
   --accent-a: 256 90% 58%;
   --destructive: var(--ios-red);
   --destructive-foreground: oklch(1 0 0);
@@ -222,7 +223,6 @@
   --success: var(--ios-green);
   --border: var(--ios-separator);
   --input: var(--ios-fill-strong);
-  --ring: oklch(0.545 0.215 256 / 0.55);
   --glass: var(--ios-fill-soft);
   --glass-strong: oklch(1 0 0 / 0.1);
   --chart-1: var(--ios-tint);
@@ -232,40 +232,41 @@
   --chart-5: var(--ios-purple);
   --sidebar: var(--ios-grouped);
   --sidebar-foreground: var(--ios-label);
-  --sidebar-primary: var(--ios-tint);
   --sidebar-primary-foreground: oklch(1 0 0);
   --sidebar-accent: var(--ios-surface-raised);
   --sidebar-accent-foreground: var(--ios-label);
   --sidebar-border: var(--ios-separator);
-  --sidebar-ring: oklch(0.545 0.215 256 / 0.55);
 
-  /* Set per-track from the artwork; drives the now-playing gradient. The
-     default is a deep indigo so the ambient glow never reads as the app's
-     own tint — the tint is for controls, this is for atmosphere. */
-  --track-accent: oklch(0.55 0.17 280);
   /* Room the fixed bottom chrome needs: the mini player, the floating tab bar
      and the home-indicator inset. Pages pad by this so content never hides
      under it. Keep in sync with the tab bar (56px) + its bottom clearance (24px) +
      the mini player (60px). */
   --tabbar-inset: calc(3.5rem + 1.5rem + env(safe-area-inset-bottom, 0px));
   --chrome-inset: calc(var(--tabbar-inset) + 4.75rem);
-
   /* Glass mode. Every translucent surface reads its alpha and its blur from
      here, so switching the mode is one attribute on the root element and no
      component changes. Turned off, the layout is identical and the surfaces go
      solid — cheaper to draw, and easier to read on a dim screen. */
   --surface-alpha: 62%;
   --material-alpha: 60%;
-  --panel-blur: 16px;
-  --material-blur: 30px;
   /* The frost under the lens. Softer than the plain material on purpose: the
      bend lands on top of it, and a heavy blur smears the break away. */
-  --lens-blur: 14px;
-  --glass-sat: 180%;
   /* A shadow on a light surface is a soft grey, never a black one — the same
      alpha that reads as depth at night reads as dirt at noon. */
   --panel-shadow: 0 8px 24px oklch(0.3 0.02 268 / 0.1);
   --floating-shadow: 0 12px 36px oklch(0.3 0.02 268 / 0.16);
+  --ios-grouped: oklch(0.962 0.006 250);
+  --ios-surface: oklch(0.995 0.002 250);
+  --ios-surface-raised: oklch(0.935 0.008 250);
+  --ios-label: oklch(0.19 0.012 255);
+  --ios-label-secondary: oklch(0.45 0.015 255);
+  --ios-separator: oklch(0.25 0.015 255 / 0.13);
+  --ios-tint: oklch(0.49 0.19 258);
+  --primary: var(--ios-tint);
+  --accent-foreground: var(--ios-tint);
+  --ring: oklch(0.49 0.19 258 / 0.55);
+  --sidebar-primary: var(--ios-tint);
+  --sidebar-ring: oklch(0.49 0.19 258 / 0.55);
 }
 
 /* Glass off: solid surfaces, no blur anywhere, no floating shadows. The tint
@@ -273,12 +274,16 @@
 :root[data-glass="off"] {
   --surface-alpha: 100%;
   --material-alpha: 100%;
-  --panel-blur: 0px;
-  --material-blur: 0px;
-  --lens-blur: 0px;
-  --glass-sat: 100%;
+  --fx-material-blur: 0px;
+  --fx-top-frost-blur: 0px;
+  --fx-glass-sat: 100%;
+  --fx-top-frost-blur: 0px;
+  --fx-dock-blur: 0px;
+  --fx-mini-blur: 0px;
+  --fx-shadow: none;
   --panel-shadow: none;
   --floating-shadow: none;
+
 }
 
 /*
@@ -290,18 +295,7 @@
  * `head` before the first paint) is enough to move the entire interface.
  */
 .dark {
-  --ios-label: oklch(0.985 0 0);
-  --ios-label-secondary: oklch(0.675 0.005 266);
-  --ios-label-tertiary: oklch(0.512 0.008 266);
-  --ios-grouped: oklch(0.107 0.008 268);
-  --ios-surface: oklch(0.176 0.008 268);
-  --ios-surface-raised: oklch(0.225 0.009 268);
-  --ios-separator: oklch(1 0 0 / 0.1);
-  --ios-fill: oklch(1 0 0 / 0.09);
-  --ios-fill-soft: oklch(1 0 0 / 0.05);
-  --ios-fill-strong: oklch(1 0 0 / 0.16);
-  --ios-material: oklch(0.128 0.01 268 / 0.72);
-  --ios-tint: oklch(0.645 0.185 256);
+
   --ios-green: oklch(0.735 0.17 150);
   --ios-orange: oklch(0.79 0.16 65);
   --ios-red: oklch(0.678 0.208 24);
@@ -310,13 +304,26 @@
   --ios-teal: oklch(0.74 0.12 195);
   --ios-pink: oklch(0.72 0.18 350);
 
-  --popover: oklch(0.176 0.008 268 / 0.94);
-  --accent: oklch(0.645 0.185 256 / 0.16);
-  --ring: oklch(0.645 0.185 256 / 0.6);
-  --sidebar-ring: oklch(0.645 0.185 256 / 0.6);
-
-  --panel-shadow: 0 8px 24px oklch(0 0 0 / 0.28);
-  --floating-shadow: 0 12px 36px oklch(0 0 0 / 0.42);
+  --ios-label: oklch(0.98 0.005 250);
+  --ios-label-secondary: oklch(0.70 0.025 250);
+  --ios-label-tertiary: oklch(0.52 0.025 250);
+  --ios-grouped: oklch(0.20 0.025 250);
+  --ios-surface: oklch(0.245 0.03 250);
+  --ios-surface-raised: oklch(0.285 0.035 250);
+  --ios-material: oklch(0.20 0.025 250 / 0.88);
+  --ios-separator: oklch(1 0 0 / 0.085);
+  --ios-fill: oklch(1 0 0 / 0.075);
+  --ios-fill-soft: oklch(1 0 0 / 0.045);
+  --ios-fill-strong: oklch(1 0 0 / 0.13);
+  --ios-tint: oklch(0.68 0.17 235);
+  --accent: oklch(0.68 0.17 235 / 0.17);
+  --ring: oklch(0.68 0.17 235 / 0.58);
+  --sidebar-ring: oklch(0.68 0.17 235 / 0.58);
+  --primary: var(--ios-tint);
+  --accent-foreground: var(--ios-tint);
+  --popover: oklch(0.245 0.03 250 / 0.96);
+  --panel-shadow: 0 8px 24px oklch(0.05 0.02 250 / 0.30);
+  --floating-shadow: 0 12px 36px oklch(0.04 0.02 250 / 0.46);
 }
 
 /*
@@ -424,16 +431,6 @@
   :root {
     --ease-ios: cubic-bezier(0.32, 0.72, 0, 1);
 
-    /* The pointer light trails the cursor by a couple of frames instead of
-       snapping to it. Reduced Motion turns the trail off rather than leaving
-       the light behind. */
-    transition: --mx 260ms var(--ease-ios), --my 260ms var(--ease-ios);
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    :root {
-      transition: none;
-    }
   }
 
   /* Keep the document as the scroll container. A fixed 100% height on
@@ -458,18 +455,9 @@
     overscroll-behavior-y: none;
   }
 
-  /* The home page's sections are anchor targets. Without this the jump is
-     instant and the scroll-driven reveals fire before the eye has moved. */
-  html {
-    scroll-behavior: smooth;
-  }
-
   /* Honour the OS setting for the CSS-driven motion too — framer-motion is
      handled in JS, but the dock floats and the hero chevron bounces here. */
   @media (prefers-reduced-motion: reduce) {
-    html {
-      scroll-behavior: auto;
-    }
     *,
     *::before,
     *::after {
@@ -504,13 +492,13 @@
 
 @utility glass {
   background: var(--color-glass);
-  backdrop-filter: blur(24px) saturate(180%);
+  backdrop-filter: var(--fx-glass-filter);
   border: 1px solid var(--color-border);
 }
 
 @utility glass-strong {
   background: var(--color-glass-strong);
-  backdrop-filter: blur(40px) saturate(200%);
+  backdrop-filter: var(--fx-glass-strong-filter);
   border: 1px solid var(--color-border);
 }
 
@@ -568,15 +556,38 @@
   text-wrap: balance;
 }
 
-@keyframes shimmer {
-  0% { background-position: -400px 0; }
-  100% { background-position: 400px 0; }
+@keyframes skeleton-sweep {
+  from { transform: translateX(-100%); opacity: 0.2; }
+  to { transform: translateX(100%); opacity: 0.55; }
 }
 
 @utility skeleton {
-  background: linear-gradient(90deg, var(--color-muted) 0%, oklch(0.28 0.02 270) 50%, var(--color-muted) 100%);
-  background-size: 800px 100%;
-  animation: shimmer 1.8s linear infinite;
+  position: relative;
+  overflow: hidden;
+  background: var(--color-muted);
+
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: linear-gradient(
+      90deg,
+      transparent,
+      color-mix(in oklch, var(--color-foreground) 8%, transparent),
+      transparent
+    );
+    transform: translateX(-100%);
+    animation: skeleton-sweep 1.8s linear infinite;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skeleton::after {
+    animation: none;
+    opacity: 0.2;
+    transform: none;
+  }
 }
 
 /* Stable ambient page background. Track changes must never recolour the app. */
@@ -599,7 +610,7 @@
   position: fixed;
   inset: -15%;
   z-index: -1;
-  background-image: none !important;
+  background-image: none;
   background-size: cover;
   background-position: center 20%;
   opacity: 0.5;
@@ -758,7 +769,7 @@
  */
 @utility lens {
   position: relative;
-  backdrop-filter: blur(var(--lens-blur)) saturate(var(--glass-sat)) brightness(1.06);
+  backdrop-filter: var(--fx-lens-filter);
 }
 
 /* Layer 1a. The bend itself: empty, so it only ever paints the backdrop. */
@@ -771,13 +782,9 @@
 }
 
 @supports (backdrop-filter: url(#muis-lens)) {
-  .lens > .lens-bend {
+  :root[data-fx="full"]:not([data-glass="off"]) .muis-glisse-dock .lens > .lens-bend {
     backdrop-filter: url(#muis-lens);
   }
-
-  /* Keep the visual fallback enabled even on browsers that claim support
-     for backdrop-filter:url(). Some Chromium/WebView builds accept the
-     syntax but do not actually paint SVG displacement on a live backdrop. */
 }
 
 /* Layer 1b. Paints the same background as the page, then bends it.
@@ -869,14 +876,14 @@
     var(--color-ios-surface) var(--material-alpha),
     transparent
   );
-  backdrop-filter: blur(var(--material-blur)) saturate(var(--glass-sat));
-  -webkit-backdrop-filter: blur(var(--material-blur)) saturate(var(--glass-sat));
+  backdrop-filter: var(--fx-material-filter);
+  -webkit-backdrop-filter: var(--fx-material-filter);
 }
 
 @utility material-thick {
   background: color-mix(in oklch, var(--color-ios-surface) 86%, transparent);
-  backdrop-filter: blur(calc(var(--material-blur) * 1.3)) saturate(var(--glass-sat));
-  -webkit-backdrop-filter: blur(calc(var(--material-blur) * 1.3)) saturate(var(--glass-sat));
+  backdrop-filter: var(--fx-material-strong-filter);
+  -webkit-backdrop-filter: var(--fx-material-strong-filter);
 }
 
 /*
@@ -889,8 +896,8 @@
  */
 @utility panel {
   background: color-mix(in oklch, var(--color-ios-surface) var(--surface-alpha), transparent);
-  backdrop-filter: blur(var(--panel-blur)) saturate(var(--glass-sat));
-  -webkit-backdrop-filter: blur(var(--panel-blur)) saturate(var(--glass-sat));
+  backdrop-filter: var(--fx-panel-filter);
+  -webkit-backdrop-filter: var(--fx-panel-filter);
   border: 1px solid var(--color-ios-separator);
   border-radius: var(--radius-card);
   box-shadow: var(--panel-shadow);
@@ -900,8 +907,8 @@
    element is the right answer rather than several small ones. */
 @utility card {
   background: color-mix(in oklch, var(--color-ios-surface) var(--surface-alpha), transparent);
-  backdrop-filter: blur(var(--panel-blur)) saturate(var(--glass-sat));
-  -webkit-backdrop-filter: blur(var(--panel-blur)) saturate(var(--glass-sat));
+  backdrop-filter: var(--fx-panel-filter);
+  -webkit-backdrop-filter: var(--fx-panel-filter);
   border-radius: var(--radius-card);
   overflow: hidden;
 }
@@ -1004,7 +1011,6 @@
   aspect-ratio: 1 / 1;
 }
 
-
 /* --- UI polish ---------------------------------------------------------
    Small visual refinements only: keep the existing layout and interaction
    model, but make the interface feel a little more deliberate on touch
@@ -1066,43 +1072,6 @@
   }
 }
 
-
-/* --- Telegram-inspired dark palette -----------------------------------
-   Keep the existing iOS geometry and components; only shift the dark
-   appearance toward Telegram's deep blue-gray surfaces and bright blue
-   accent. */
-.dark {
-  --ios-label: oklch(0.98 0.005 250);
-  --ios-label-secondary: oklch(0.70 0.025 250);
-  --ios-label-tertiary: oklch(0.52 0.025 250);
-
-  /* Telegram-style deep navy page + blue-gray grouped surfaces. */
-  --ios-grouped: oklch(0.20 0.025 250);
-  --ios-surface: oklch(0.245 0.03 250);
-  --ios-surface-raised: oklch(0.285 0.035 250);
-  --ios-material: oklch(0.20 0.025 250 / 0.88);
-
-  --ios-separator: oklch(1 0 0 / 0.085);
-  --ios-fill: oklch(1 0 0 / 0.075);
-  --ios-fill-soft: oklch(1 0 0 / 0.045);
-  --ios-fill-strong: oklch(1 0 0 / 0.13);
-
-  /* Telegram blue accent. */
-  --ios-tint: oklch(0.68 0.17 235);
-  --accent: oklch(0.68 0.17 235 / 0.17);
-  --ring: oklch(0.68 0.17 235 / 0.58);
-  --sidebar-ring: oklch(0.68 0.17 235 / 0.58);
-  --primary: var(--ios-tint);
-  --accent-foreground: var(--ios-tint);
-
-  --popover: oklch(0.245 0.03 250 / 0.96);
-
-  --panel-shadow: 0 8px 24px oklch(0.05 0.02 250 / 0.30);
-  --floating-shadow: 0 12px 36px oklch(0.04 0.02 250 / 0.46);
-}
-
-
-
 /* First-visit PWA install sheet — follows muis glass surfaces and shared buttons. */
 .muis-install-overlay {
   position: fixed;
@@ -1113,8 +1082,6 @@
   justify-content: center;
   padding: 0;
   background: oklch(0.08 0.02 250 / .34);
-  -webkit-backdrop-filter: blur(3px);
-  backdrop-filter: blur(3px);
   animation: muis-install-dim .22s ease-out both;
 }
 .muis-install-card {
@@ -1129,8 +1096,6 @@
   border-bottom: 0;
   border-radius: 28px 28px 0 0;
   box-shadow: 0 -14px 48px oklch(0 0 0 / .18), inset 0 1px 0 oklch(1 0 0 / .16);
-  -webkit-backdrop-filter: blur(32px) saturate(1.5);
-  backdrop-filter: blur(32px) saturate(1.5);
   animation: muis-install-sheet-up .46s cubic-bezier(.2,.85,.25,1) both;
 }
 .muis-install-handle {
@@ -1232,7 +1197,6 @@
   .muis-install-overlay, .muis-install-card { animation: none; }
 }
 
-
 /* Playlist artwork: a little depth and a consistent music-cover treatment,
    while keeping the established tile palette and real playlist content. */
 .playlist-card-art {
@@ -1264,73 +1228,7 @@
   .panel:hover .playlist-card-glyph { transform: rotate(0deg) scale(1.04); }
 }
 
-
-/* Record-sleeve archive direction: editorial, artwork-first, and quiet.
-   Preserve the existing light/dark toggle and the app's current font files. */
-:root:not(.dark) {
-  --ios-grouped: oklch(0.962 0.006 250);
-  --ios-surface: oklch(0.995 0.002 250);
-  --ios-surface-raised: oklch(0.935 0.008 250);
-  --ios-label: oklch(0.19 0.012 255);
-  --ios-label-secondary: oklch(0.45 0.015 255);
-  --ios-separator: oklch(0.25 0.015 255 / 0.13);
-  --ios-tint: oklch(0.49 0.19 258);
-  --primary: var(--ios-tint);
-  --accent-foreground: var(--ios-tint);
-  --ring: oklch(0.49 0.19 258 / 0.55);
-  --sidebar-primary: var(--ios-tint);
-  --sidebar-ring: oklch(0.49 0.19 258 / 0.55);
-}
-
-/* Header is a compact catalogue masthead, not a floating glass card. */
-.record-archive-header {
-  margin-bottom: 1.5rem;
-  padding: 0.25rem 0 1.25rem;
-  border-bottom: 1px solid var(--color-ios-separator);
-}
-.record-archive-brand {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 1rem;
-}
-.record-archive-search {
-  display: flex;
-  align-items: center;
-  gap: 0.7rem;
-  min-height: 3.25rem;
-  margin-top: 1rem;
-  padding-inline: 1rem;
-  color: var(--color-ios-label-secondary);
-  background: var(--color-ios-surface);
-  border: 1px solid var(--color-ios-separator);
-  border-radius: 0.85rem;
-  transition: border-color 180ms ease, box-shadow 180ms ease;
-}
-.record-archive-search:focus-visible {
-  outline: 2px solid var(--color-ios-tint);
-  outline-offset: 2px;
-}
-.record-archive-search:hover {
-  border-color: color-mix(in oklch, var(--color-ios-tint) 38%, var(--color-ios-separator));
-}
-
-
 /* Record-sleeve archive direction: editorial, artwork-first, and quiet. */
-:root:not(.dark) {
-  --ios-grouped: oklch(0.962 0.006 250);
-  --ios-surface: oklch(0.995 0.002 250);
-  --ios-surface-raised: oklch(0.935 0.008 250);
-  --ios-label: oklch(0.19 0.012 255);
-  --ios-label-secondary: oklch(0.45 0.015 255);
-  --ios-separator: oklch(0.25 0.015 255 / 0.13);
-  --ios-tint: oklch(0.49 0.19 258);
-  --primary: var(--ios-tint);
-  --accent-foreground: var(--ios-tint);
-  --ring: oklch(0.49 0.19 258 / 0.55);
-  --sidebar-primary: var(--ios-tint);
-  --sidebar-ring: oklch(0.49 0.19 258 / 0.55);
-}
 .record-archive-header {
   margin-bottom: 1.5rem;
   padding: 0.25rem 0 1.25rem;
@@ -1421,60 +1319,6 @@
   }
 }
 
-/*
- * Touch-device rendering budget.
- *
- * Keep the same animation choreography, glass surfaces and bevels on phones.
- * Mid-range mobile GPUs struggle more with large blur kernels than with the
- * transforms themselves, so only reduce blur radius/saturation on touch
- * viewports. The effects stay visible and animated; they are simply cheaper
- * to composite while scrolling.
- */
-@media (max-width: 768px) and (hover: none) and (pointer: coarse) {
-  :root {
-    --panel-blur: 9px;
-    --material-blur: 16px;
-    --lens-blur: 8px;
-    --glass-sat: 150%;
-  }
-
-  /* The dock has its own stronger desktop lens settings; tune those too. */
-  :root:not([data-glass="off"]) .dock-hero {
-    --lens-blur: 14px;
-    --glass-sat: 165%;
-    --material-alpha: 42%;
-  }
-
-  /* Smaller blur kernels keep the animated ambient layers without dropping
-     their movement, artwork colours or soft edges. */
-  .mesh {
-    filter: blur(32px) saturate(125%);
-  }
-
-  .mesh-accent {
-    filter: blur(36px);
-  }
-
-  .ambient-art {
-    filter: blur(38px) saturate(135%);
-  }
-
-  .screen-top-frost {
-    -webkit-backdrop-filter: blur(14px) saturate(145%);
-    backdrop-filter: blur(14px) saturate(145%);
-  }
-}
-
-/* The dock is the one glass object the thumb rests on, so it frosts deeper
-   than the default chrome: more blur, more saturation, and a quieter
-   surface — but only while glass mode is on. Scoped to :root:not(...) so the
-   element-level values cannot out-rank the glass-off overrides on :root. */
-:root:not([data-glass="off"]) .dock-hero {
-  --lens-blur: 26px;
-  --glass-sat: 220%;
-  --material-alpha: 42%;
-}
-
 /* Transparent top blur: fade the blur, not a white surface. */
 /* Keep the back control readable without the stray bright rim. */
 :root:not(.dark) .screen-back-button {
@@ -1487,16 +1331,16 @@
 }
 
 .screen-top-frost-idle {
-  -webkit-backdrop-filter: none !important;
-  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
 }
 
 .screen-top-frost {
   background: transparent;
   border: 0;
   box-shadow: none;
-  -webkit-backdrop-filter: blur(28px) saturate(155%);
-  backdrop-filter: blur(28px) saturate(155%);
+  -webkit-backdrop-filter: var(--fx-top-frost-filter);
+  backdrop-filter: var(--fx-top-frost-filter);
   -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 30%, rgb(0 0 0 / 0.82) 48%, rgb(0 0 0 / 0.42) 70%, transparent 100%);
   mask-image: linear-gradient(to bottom, #000 0%, #000 30%, rgb(0 0 0 / 0.82) 48%, rgb(0 0 0 / 0.42) 70%, transparent 100%);
 }
@@ -1514,8 +1358,8 @@
   border-radius: 999px;
   border: 1px solid var(--color-ios-separator);
   background: color-mix(in oklch, var(--color-ios-surface) var(--material-alpha), transparent);
-  backdrop-filter: blur(var(--material-blur)) saturate(var(--glass-sat));
-  -webkit-backdrop-filter: blur(var(--material-blur)) saturate(var(--glass-sat));
+  backdrop-filter: var(--fx-material-filter);
+  -webkit-backdrop-filter: var(--fx-material-filter);
   box-shadow: var(--floating-shadow);
 }
 
@@ -1562,13 +1406,19 @@
     0 8px 20px oklch(0.3 0.02 268 / 0.11);
 }
 
+/* Explicit bevel utility for the few surfaces that need a tactile edge. */
+.bevel {
+  border-color: color-mix(in oklch, var(--color-ios-separator) 78%, transparent);
+  box-shadow: var(--fx-bevel-shadow);
+}
+
 /* Night-mode bevel: keep the same tactile glass edge across the app.
    The upper rim catches light; the lower rim and side shade create depth.
    These are edge highlights, not backdrop blur, so they survive glass-off. */
 .dark :is(
   .dock-hero, .panel, .card, .material, .material-thick, .glass, .glass-strong,
   .btn, .btn-filled, .btn-tinted, .btn-gray, .media-tile, .glass-btn,
-  .muis-install-card, [class*="rounded-"][class*="border"]
+  .muis-install-card
 ) {
   box-shadow:
     inset 0 1.25px 0 oklch(1 0 0 / 0.24),
@@ -1580,7 +1430,7 @@
 .dark :is(
   .dock-hero, .panel, .card, .material, .material-thick, .glass, .glass-strong,
   .btn, .btn-filled, .btn-tinted, .btn-gray, .media-tile, .glass-btn,
-  .muis-install-card, [class*="rounded-"][class*="border"]
+  .muis-install-card
 ) {
   border-color: color-mix(in oklch, var(--color-ios-separator) 82%, oklch(1 0 0 / 0.16));
 }
@@ -1601,33 +1451,6 @@
   border: 1px solid oklch(1 0 0 / 0.32);
 }
 
-/* Final mobile overrides must come after component-level material rules. Some later rules
-   (notably the dock lens and the global top-frost rule) otherwise restore desktop
-   blur values after the first touch-device budget block. Keep all animations intact. */
-@media (max-width: 768px) and (hover: none) and (pointer: coarse) {
-  :root:not([data-glass="off"]) {
-    --panel-blur: 7px;
-    --material-blur: 12px;
-    --lens-blur: 6px;
-    --glass-sat: 140%;
-  }
-
-  :root:not([data-glass="off"]) .dock-hero {
-    --lens-blur: 12px;
-    --glass-sat: 155%;
-  }
-
-  .screen-top-frost {
-    -webkit-backdrop-filter: blur(12px) saturate(140%);
-    backdrop-filter: blur(12px) saturate(140%);
-  }
-
-  .glass-btn {
-    -webkit-backdrop-filter: blur(12px) saturate(140%);
-    backdrop-filter: blur(12px) saturate(140%);
-  }
-}
-
 /* Global control baseline: every button inherits the same box model and
    text metrics. Components may choose a visual variant, but should not
    independently change baseline geometry and alignment. */
@@ -1642,52 +1465,7 @@ button:disabled,
   cursor: not-allowed;
 }
 
-
 /* Full player spacing is handled by its flex layout and safe-area padding. */
-
-/* ─── Low-power profile (phones and mid-range GPUs) ────────────────────────
-   The three fixed atmosphere layers (mesh, mesh-accent, ambient-art) are the
-   app's most expensive paint: three viewport-and-a-half surfaces, each with a
-   60–72px blur, two of them animating forever. On a mid-range GPU that is the
-   whole frame budget, and every scroll pays for it again. This profile keeps
-   the look — the blobs are huge, so a smaller blur reads the same — while
-   cutting the raster and the constant compositing. Desktop keeps the full
-   recipe. */
-
-@media (max-width: 820px) {
-  :root {
-    --material-blur: 16px;
-    --panel-blur: 8px;
-    --lens-blur: 8px;
-  }
-
-  .mesh {
-    inset: -8%;
-    filter: blur(28px) saturate(135%);
-  }
-
-  .mesh-accent {
-    inset: -8%;
-    filter: blur(34px);
-    /* The accent drift is 96 seconds slow — a still frame is identical, so
-       the mid-range phone stops compositing it forever. */
-    animation: none;
-  }
-
-  .ambient-art {
-    inset: -6%;
-    filter: blur(34px) saturate(140%);
-  }
-
-  /* Cards stop re-sampling the backdrop while scrolling: same tint, solid
-     enough to read, a fraction of the cost. The dock and mini player keep
-     their real frost — they are one surface each. */
-  .card {
-    backdrop-filter: none;
-    -webkit-backdrop-filter: none;
-    background: color-mix(in oklch, var(--color-ios-surface) 88%, transparent);
-  }
-}
 
 /* --- Glisse-inspired optical chrome ------------------------------------
    Decorative layers only: dock geometry, route destinations and tap targets
@@ -1712,7 +1490,7 @@ button:disabled,
     color-mix(in oklch, var(--color-ios-tint) 12%, var(--color-ios-surface) 38%);
   border: 1px solid color-mix(in oklch, var(--color-ios-tint) 22%, var(--color-ios-separator));
   box-shadow: inset 0 1px 0 oklch(1 0 0 / 0.48), inset 0 -1px 0 oklch(0.35 0.04 255 / 0.10), 0 2px 8px oklch(0.2 0.03 255 / 0.08);
-  backdrop-filter: blur(10px) saturate(175%); -webkit-backdrop-filter: blur(10px) saturate(175%); pointer-events: none;
+  backdrop-filter: none; -webkit-backdrop-filter: none; pointer-events: none;
 }
 .dark .dock-tab-lens {
   background: radial-gradient(100% 130% at 50% 0%, oklch(1 0 0 / 0.14), transparent 72%),
@@ -1721,7 +1499,6 @@ button:disabled,
 }
 :root[data-glass="off"] .dock-tab-lens { backdrop-filter: none; -webkit-backdrop-filter: none; background: color-mix(in oklch, var(--color-ios-tint) 10%, var(--color-ios-surface)); }
 @media (prefers-reduced-motion: reduce) { .dock-tab-lens { transition: none !important; } }
-
 
 /* ─── Glisse: the actual Liquid Glass engine ───────────────────────────────
    The library owns the refraction, chromatic split, lens rim and spring
@@ -1734,7 +1511,6 @@ button:disabled,
   --lg-glass-bend: 0.58;
   --lg-glass-dispersion: 0.5;
   --lg-rim-shine: 0.38;
-  --lg-blur: 2px;
 }
 
 .dark .muis-glisse-mini-player {
@@ -1750,8 +1526,7 @@ button:disabled,
   --lg-rim-shine: 0.38;
 }
 
-.dark .muis-glisse-dock-inner,
-.dark .muis-glisse-search {
+.dark .muis-glisse-dock-inner {
   --lg-rim-shine: 0.2;
 }
 .muis-glisse-tabbar {
@@ -1760,9 +1535,7 @@ button:disabled,
   --lg-glass-bend: 0.58;
   --lg-glass-dispersion: 0.5;
   --lg-rim-shine: 0.38;
-  --lg-blur: 2px;
   --lg-tab-height: 52px;
-  --lg-blur: 2px;
   --lg-tab-width: 72px;
   --lg-tab-selected: var(--ios-tint);
   flex: 0 0 auto;
@@ -1779,31 +1552,12 @@ button:disabled,
   font-size: 10px;
   line-height: 1.25;
 }
-.muis-glisse-search {
-  width: 56px;
-  height: 56px;
-  flex: 0 0 56px;
-  padding: 0;
-  border-radius: 50%;
-  color: var(--lg-foreground);
-  /* Match the dock's refraction, dispersion and rim instead of rendering
-     the search control as a merely frosted circular button. */
-  --lg-glass-bend: 0.58;
-  --lg-glass-dispersion: 0.5;
-  --lg-rim-shine: 0.38;
-  --lg-blur: 2px;
-}
-.muis-glisse-search > svg {
-  width: 24px;
-  height: 24px;
-}
 /* Hide the pre-Glisse header control if an older cached page chunk
    still mounts it beside the new Glisse back button. */
 .muis-legacy-back {
   display: none !important;
 }
 
-.muis-glisse-back,
 .muis-glisse-create {
   width: 44px;
   height: 44px;
@@ -1812,7 +1566,6 @@ button:disabled,
   border-radius: 50%;
   color: var(--lg-foreground);
 }
-.muis-glisse-back > svg,
 .muis-glisse-create > svg {
   width: 21px;
   height: 21px;
@@ -1903,35 +1656,24 @@ button:disabled,
 
 :root[data-glass="off"] .muis-glisse-mini-player,
 :root[data-glass="off"] .muis-glisse-tabbar,
-:root[data-glass="off"] .muis-glisse-search,
-:root[data-glass="off"] .muis-glisse-back,
 :root[data-glass="off"] .muis-glisse-create,
 :root[data-glass="off"] .muis-glisse-tabbar *,
-:root[data-glass="off"] .muis-glisse-search *,
-:root[data-glass="off"] .muis-glisse-back *,
 :root[data-glass="off"] .muis-glisse-create *,
 :root[data-glass="off"] .muis-glisse-tabbar *::before,
 :root[data-glass="off"] .muis-glisse-tabbar *::after,
-:root[data-glass="off"] .muis-glisse-search::before,
-:root[data-glass="off"] .muis-glisse-search::after,
-:root[data-glass="off"] .muis-glisse-back::before,
-:root[data-glass="off"] .muis-glisse-back::after,
 :root[data-glass="off"] .muis-glisse-create::before,
 :root[data-glass="off"] .muis-glisse-create::after {
-  -webkit-backdrop-filter: none !important;
-  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
 }
 
 :root[data-glass="off"] .muis-glisse-mini-player,
 :root[data-glass="off"] .muis-glisse-tabbar,
-:root[data-glass="off"] .muis-glisse-search,
-:root[data-glass="off"] .muis-glisse-back,
 :root[data-glass="off"] .muis-glisse-create {
-  background: var(--ios-surface) !important;
-  border-color: var(--ios-separator) !important;
-  box-shadow: 0 5px 16px oklch(0.3 0.02 268 / 0.09) !important;
+  background: var(--ios-surface);
+  border-color: var(--ios-separator);
+  box-shadow: 0 5px 16px oklch(0.3 0.02 268 / 0.09);
 }
-
 
 /* App-wide Glisse segmented controls (library, settings and other screens). */
 .muis-glisse-segmented.lg-segmented {
@@ -1986,11 +1728,10 @@ button:disabled,
 
 :root[data-glass="off"] .muis-glisse-segmented .lg-tab-bar-glass,
 :root[data-glass="off"] .muis-glisse-segmented .lg-tab-lens {
-  -webkit-backdrop-filter: none !important;
-  backdrop-filter: none !important;
-  background-image: none !important;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  background-image: none;
 }
-
 
 /* Glisse's real refraction input, shared by search and library filters. */
 .muis-glisse-input.lg-input {
@@ -2043,133 +1784,18 @@ button:disabled,
   --lg-glass-active: var(--ios-surface-raised);
   --lg-lens-shine: 0;
   --lg-rim-shine: 0;
-  background: var(--ios-surface) !important;
+  background: var(--ios-surface);
   box-shadow: none;
-  -webkit-backdrop-filter: none !important;
-  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
 }
 
 :root[data-glass="off"] .muis-glisse-input.lg-input::before,
 :root[data-glass="off"] .muis-glisse-input.lg-input::after {
-  opacity: 0 !important;
-  background-image: none !important;
+  opacity: 0;
+  background-image: none;
 }
 
-/* ─── Performance-first rendering profile ──────────────────────────────────
-   Keep the visual language, but stop spending GPU time on effects that do not
-   help the actual music experience. The background remains a static gradient;
-   live blur, displacement and perpetual motion are removed from scrolling
-   surfaces, especially on touch devices and mid-range hardware. */
-:root {
-  transition: none;
-}
-
-html {
-  scroll-behavior: smooth;
-  -webkit-overflow-scrolling: touch;
-}
-
-/* Preserve native momentum on touch devices and make nested scroll areas
-   behave consistently across mobile browsers. */
-:where(*, *::before, *::after) {
-  -webkit-overflow-scrolling: touch;
-}
-
-.mesh,
-.mesh-accent {
-  animation: none !important;
-}
-
-/* Large fixed blurred layers repaint/composite across the whole viewport.
-   They are decorative only, so use a cheap static treatment instead. */
-.mesh {
-  filter: blur(28px) saturate(125%);
-}
-
-.mesh-accent {
-  filter: blur(30px);
-}
-
-.ambient-art {
-  filter: blur(30px) saturate(125%);
-  transition: none;
-}
-
-/* A single small frost on the persistent player/navigation is enough.
-   Content cards should never re-sample the moving page while scrolling. */
-.card,
-.panel {
-  -webkit-backdrop-filter: none;
-  backdrop-filter: none;
-  box-shadow: none;
-}
-
-@media (max-width: 1024px), (hover: none) and (pointer: coarse) {
-  :root {
-    --material-blur: 7px;
-    --panel-blur: 0px;
-    --lens-blur: 0px;
-    --glass-sat: 115%;
-  }
-
-  .mesh,
-  .mesh-accent,
-  .ambient-art {
-    display: none !important;
-    animation: none !important;
-  }
-
-  .card,
-  .panel {
-    -webkit-backdrop-filter: none !important;
-    backdrop-filter: none !important;
-    background: color-mix(in oklch, var(--color-ios-surface) 94%, transparent);
-    box-shadow: none;
-  }
-
-  /* SVG displacement is one of the most expensive operations during scroll.
-     Keep Glisse's shape, rim, highlight and interaction; remove only the
-     live scene-warp on constrained devices. */
-  .lens > .lens-bend,
-  .dock-hero > .lens-bend,
-  .screen-back-button > .lens-bend {
-    -webkit-backdrop-filter: none !important;
-    backdrop-filter: none !important;
-  }
-
-  .refract,
-  .dock-hero > .refract,
-  .screen-back-button > .refract {
-    filter: none !important;
-  }
-
-  .dock-hero {
-    --lens-blur: 7px !important;
-    --material-blur: 7px !important;
-    --glass-sat: 115% !important;
-  }
-
-  .screen-top-frost {
-    -webkit-backdrop-filter: blur(5px) !important;
-    backdrop-filter: blur(5px) !important;
-  }
-
-  /* Avoid layout/paint work from decorative transitions during rapid taps. */
-  .muis-install-card,
-  .muis-install-overlay {
-    -webkit-backdrop-filter: none;
-    backdrop-filter: none;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .mesh,
-  .mesh-accent,
-  .ambient-art {
-    animation: none !important;
-    transition: none !important;
-  }
-}
 /* Shared Glisse button language: the shared Button primitive uses Glisse's
    real refraction component; direct icon/transport buttons inherit the same
    compact glass geometry and tactile press response. */
@@ -2185,8 +1811,6 @@ html {
 button.press {
   border: 1px solid color-mix(in oklch, var(--ios-separator) 78%, transparent);
   border-radius: 9999px;
-  -webkit-backdrop-filter: blur(8px) saturate(125%);
-  backdrop-filter: blur(8px) saturate(125%);
   transition: transform 180ms var(--ease-ios), background-color 180ms var(--ease-ios),
     border-color 180ms var(--ease-ios), box-shadow 180ms var(--ease-ios);
 }
@@ -2194,63 +1818,25 @@ button.press:active {
   transform: scale(0.94);
   box-shadow: inset 0 1px 2px rgb(255 255 255 / 0.18), 0 1px 4px rgb(0 0 0 / 0.08);
 }
-.muis-glisse-player-favorite {
-  width: 44px;
-  height: 44px;
-  min-width: 44px;
-  padding: 0;
-  border-radius: 50%;
-  color: var(--lg-foreground);
-  --lg-glass-bend: 0.58;
-  --lg-glass-dispersion: 0.5;
-  --lg-rim-shine: 0.38;
-  --lg-blur: 2px;
-}
-.muis-glisse-player-share {
-  width: 44px;
-  height: 44px;
-  min-width: 44px;
-  padding: 0;
-  border-radius: 50%;
-  color: var(--lg-foreground);
-  --lg-glass-bend: 0.58;
-  --lg-glass-dispersion: 0.5;
-  --lg-rim-shine: 0.38;
-  --lg-blur: 2px;
-}
-.muis-glisse-player-favorite.is-favorite { color: var(--ios-tint); }
-.dark .muis-glisse-player-favorite { --lg-rim-shine: 0.2; }
-.dark .muis-glisse-player-share { --lg-rim-shine: 0.2; }
-
 @media (prefers-reduced-motion: reduce) {
   button.press { transition: none; }
 }
 :root[data-glass="off"] .muis-glisse-button,
-:root[data-glass="off"] .muis-glisse-player-favorite,
 :root[data-glass="off"] .muis-glisse-player-share {
   --lg-glass: var(--ios-surface);
   --lg-glass-active: var(--ios-surface-raised);
   --lg-lens: transparent;
   --lg-lens-shine: 0;
   --lg-rim-shine: 0;
-  background: var(--ios-surface) !important;
-  box-shadow: none !important;
-  -webkit-backdrop-filter: none !important;
-  backdrop-filter: none !important;
+  background: var(--ios-surface);
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
 }
 :root[data-glass="off"] .muis-glisse-button::before,
 :root[data-glass="off"] .muis-glisse-button::after,
-:root[data-glass="off"] .muis-glisse-player-favorite::before,
-:root[data-glass="off"] .muis-glisse-player-favorite::after,
-:root[data-glass="off"] .muis-glisse-player-share::before,
 :root[data-glass="off"] .muis-glisse-player-share::after {
-  opacity: 0 !important;
-}
-@media (max-width: 1024px), (hover: none) and (pointer: coarse) {
-  button.press {
-    -webkit-backdrop-filter: none;
-    backdrop-filter: none;
-  }
+  opacity: 0;
 }
 /* Search field tucks into the fixed back-button row while scrolling. */
 .search-field-compact .muis-glisse-input.lg-input {
@@ -2273,12 +1859,17 @@ button.press:active {
   position: relative;
   z-index: 70;
 }
-/* The playlist dialog is portaled to body, so it must sit above the z-80 player overlay. */
-body:has(.muis-player-playlist-dialog[data-state="open"]) [data-radix-dialog-overlay] {
-  z-index: 90 !important;
+/* Dialog stacking uses shared tokens; no relational body selector is needed. */
+:root {
+  --z-dialog-overlay: 90;
+  --z-dialog-content: 100;
 }
+[data-radix-dialog-overlay] {
+  z-index: var(--z-dialog-overlay);
+}
+[data-radix-dialog-content],
 .muis-player-playlist-dialog {
-  z-index: 100 !important;
+  z-index: var(--z-dialog-content);
 }
 .muis-player-glisse-menu .lg-menu-card {
   width: min(236px, calc(100vw - 32px));
@@ -2317,8 +1908,6 @@ body:has(.muis-player-playlist-dialog[data-state="open"]) [data-radix-dialog-ove
   background: color-mix(in oklch, var(--ios-surface-raised) 88%, transparent) !important;
   color: var(--ios-label) !important;
   box-shadow: 0 12px 34px color-mix(in oklch, black 16%, transparent), inset 0 1px 0 color-mix(in oklch, white 22%, transparent) !important;
-  backdrop-filter: blur(22px) saturate(1.35);
-  -webkit-backdrop-filter: blur(22px) saturate(1.35);
   font-family: inherit;
   text-align: right;
 }
@@ -2369,211 +1958,185 @@ body:has(.muis-player-playlist-dialog[data-state="open"]) [data-radix-dialog-ove
     border-radius: 16px !important;
   }
 }
-@media (max-width: 1024px), (hover: none) and (pointer: coarse) {
-  .toaster [data-sonner-toast] {
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
-  }
+/* Adaptive FX tiers: the only source of blur, saturation, mesh and shadow budgets. */
+:root[data-fx="full"] {
+  --fx-material-blur: 14px;
+  --fx-top-frost-blur: 12px;
+  --fx-glass-sat: 150%;
+  --fx-panel-filter: none;
+  --fx-material-filter: blur(var(--fx-material-blur)) saturate(var(--fx-glass-sat));
+  --fx-material-strong-filter: none;
+  --fx-glass-filter: none;
+  --fx-glass-strong-filter: none;
+  --fx-lens-filter: none;
+  --fx-top-frost-filter: blur(var(--fx-top-frost-blur)) saturate(var(--fx-glass-sat));
+  --fx-dock-blur: 0px;
+  --fx-mesh-filter: blur(58px) saturate(145%);
+  --fx-mesh-accent-filter: blur(64px);
+  --fx-ambient-filter: blur(68px) saturate(150%);
+  --fx-shadow: var(--panel-shadow);
+  --fx-bevel-shadow:
+    inset 0 1.25px 0 oklch(1 0 0 / 0.3),
+    inset 1px 0 0 oklch(1 0 0 / 0.14),
+    inset -1px 0 0 oklch(0 0 0 / 0.1),
+    inset 0 -1.35px 0 oklch(0 0 0 / 0.24),
+    var(--panel-shadow);
+  --fx-lens-enabled: 1;
+  --fx-backdrop-limit: 3;
 }
 
-
-/* ─── Glass-mode performance tuning ────────────────────────────────────────
-   Keep the Liquid Glass look and its interactions, but lower the cost of
-   repeatedly sampling and warping the page underneath translucent surfaces. */
-:root:not([data-glass="off"]) {
-  --material-blur: 10px;
-  --panel-blur: 6px;
-  --lens-blur: 5px;
-  --glass-sat: 125%;
-  --lg-glass-bend: 0.28;
-  --lg-glass-dispersion: 0.12;
-  --lg-blur: 1px;
+:root[data-fx="mid"] {
+  --fx-material-blur: 5px;
+  --fx-top-frost-blur: 0px;
+  --fx-glass-sat: 115%;
+  --fx-panel-filter: none;
+  --fx-material-filter: blur(var(--fx-material-blur)) saturate(var(--fx-glass-sat));
+  --fx-material-strong-filter: none;
+  --fx-glass-filter: none;
+  --fx-glass-strong-filter: none;
+  --fx-lens-filter: none;
+  --fx-top-frost-filter: none;
+  --fx-dock-blur: 2px;
+  --fx-mini-blur: 1px;
+  --fx-mesh-filter: blur(28px) saturate(125%);
+  --fx-mesh-accent-filter: blur(30px);
+  --fx-ambient-filter: blur(32px) saturate(125%);
+  --fx-shadow: 0 4px 12px oklch(0 0 0 / 0.12);
+  --fx-bevel-shadow: inset 0 1px 0 oklch(1 0 0 / 0.18), var(--fx-shadow);
+  --fx-lens-enabled: 0;
+  --fx-backdrop-limit: 2;
 }
 
-:root:not([data-glass="off"]) .muis-glisse-mini-player,
-:root:not([data-glass="off"]) .muis-glisse-dock-inner,
-:root:not([data-glass="off"]) .muis-glisse-search,
-:root:not([data-glass="off"]) .muis-glisse-input.lg-input,
-:root:not([data-glass="off"]) .muis-glisse-button,
-:root:not([data-glass="off"]) .muis-glisse-player-favorite,
-:root:not([data-glass="off"]) .muis-glisse-player-share,
-:root:not([data-glass="off"]) .muis-glisse-tabbar {
-  --lg-glass-bend: 0.28;
-  --lg-glass-dispersion: 0.12;
-  --lg-blur: 1px;
+:root[data-fx="lite"] {
+  --fx-material-blur: 0px;
+  --fx-glass-sat: 100%;
+  --fx-panel-filter: none;
+  --fx-material-filter: none;
+  --fx-material-strong-filter: none;
+  --fx-glass-filter: none;
+  --fx-glass-strong-filter: none;
+  --fx-lens-filter: none;
+  --fx-top-frost-filter: none;
+  --fx-dock-blur: 0px;
+  --fx-mini-blur: 0px;
+  --fx-mesh-filter: none;
+  --fx-mesh-accent-filter: none;
+  --fx-ambient-filter: none;
+  --fx-shadow: none;
+  --fx-bevel-shadow: none;
+  --fx-lens-enabled: 0;
+  --fx-backdrop-limit: 0;
 }
 
-:root:not([data-glass="off"]) .lens > .lens-bend,
-:root:not([data-glass="off"]) .dock-hero > .lens-bend,
-:root:not([data-glass="off"]) .screen-back-button > .lens-bend {
-  -webkit-backdrop-filter: blur(5px) saturate(125%) !important;
-  backdrop-filter: blur(5px) saturate(125%) !important;
+/* The fixed chrome owns the only CSS backdrop surfaces: dock, mini-player,
+   and (full tier only) the top navigation frost. Popovers use the shared
+   WebGL glass engine only while open; cards and buttons stay flat. */
+:root[data-fx] .muis-glisse-tabbar { --lg-blur: var(--fx-dock-blur); }
+:root[data-fx] .muis-glisse-mini-player { --lg-blur: var(--fx-mini-blur); }
+:root[data-fx="mid"] .muis-glisse-tabbar,
+:root[data-fx="mid"] .muis-glisse-mini-player { --lg-glass-bend: 0.28; --lg-glass-dispersion: 0.18; --lg-rim-shine: 0.22; }
+:root[data-fx="lite"] .muis-glisse-tabbar,
+:root[data-fx="lite"] .muis-glisse-mini-player { --lg-glass-bend: 0; --lg-glass-dispersion: 0; --lg-rim-shine: 0; }
+:root[data-fx] .muis-glisse-dock .lens > .lens-bend {
+  opacity: var(--fx-lens-enabled);
+}
+:root[data-fx="full"] .muis-glisse-tabbar {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+:root[data-fx="full"] .muis-glisse-mini-player {
+  -webkit-backdrop-filter: var(--fx-material-filter);
+  backdrop-filter: var(--fx-material-filter);
+}
+:root[data-fx="mid"] .muis-glisse-tabbar {
+  -webkit-backdrop-filter: blur(var(--fx-dock-blur)) saturate(var(--fx-glass-sat));
+  backdrop-filter: blur(var(--fx-dock-blur)) saturate(var(--fx-glass-sat));
+}
+:root[data-fx="mid"] .muis-glisse-mini-player {
+  -webkit-backdrop-filter: var(--fx-material-filter);
+  backdrop-filter: var(--fx-material-filter);
+}
+:root[data-fx="lite"] .muis-glisse-tabbar,
+:root[data-fx="lite"] .muis-glisse-mini-player {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+:root[data-fx] .material:not(.muis-glisse-mini-player),
+:root[data-fx] .material-thick,
+:root[data-fx] .glass,
+:root[data-fx] .glass-strong,
+:root[data-fx] .glass-btn,
+:root[data-fx] .card,
+:root[data-fx] .panel {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+:root[data-fx="full"] .screen-top-frost {
+  -webkit-backdrop-filter: var(--fx-top-frost-filter);
+  backdrop-filter: var(--fx-top-frost-filter);
+}
+:root[data-fx="mid"] .screen-top-frost,
+:root[data-fx="lite"] .screen-top-frost {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+:root[data-fx="full"] .mesh { filter: var(--fx-mesh-filter); }
+:root[data-fx="full"] .mesh-accent { filter: var(--fx-mesh-accent-filter); }
+:root[data-fx="full"] .ambient-art { filter: var(--fx-ambient-filter); }
+:root[data-fx="mid"] .mesh,
+:root[data-fx="mid"] .mesh-accent,
+:root[data-fx="mid"] .ambient-art {
+  animation: none;
+}
+:root[data-fx="mid"] .mesh { filter: var(--fx-mesh-filter); }
+:root[data-fx="mid"] .mesh-accent { filter: var(--fx-mesh-accent-filter); }
+:root[data-fx="mid"] .ambient-art { filter: var(--fx-ambient-filter); }
+:root[data-fx="lite"] .mesh,
+:root[data-fx="lite"] .mesh-accent,
+:root[data-fx="lite"] .ambient-art {
+  display: none;
+  animation: none;
+  filter: none;
 }
 
-:root:not([data-glass="off"]) .refract,
-:root:not([data-glass="off"]) .dock-hero > .refract,
-:root:not([data-glass="off"]) .screen-back-button > .refract {
-  filter: none !important;
+/* Cards remain solid in every tier so the fixed chrome stays within its budget. */
+:root[data-fx="full"] .card,
+:root[data-fx="full"] .panel {
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  box-shadow: var(--fx-shadow);
+}
+:root[data-fx="mid"] .card,
+:root[data-fx="mid"] .panel {
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  box-shadow: var(--fx-shadow);
+}
+:root[data-fx="lite"] .card,
+:root[data-fx="lite"] .panel {
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  box-shadow: none;
 }
 
-:root:not([data-glass="off"]) .glass,
-:root:not([data-glass="off"]) .glass-strong,
-:root:not([data-glass="off"]) .toaster [data-sonner-toast] {
-  -webkit-backdrop-filter: blur(8px) saturate(125%);
-  backdrop-filter: blur(8px) saturate(125%);
+/* Glass-off is an explicit user override and wins over the device tier. */
+:root[data-glass="off"][data-fx="full"],
+:root[data-glass="off"][data-fx="mid"],
+:root[data-glass="off"][data-fx="lite"] {
+  --fx-material-blur: 0px;
+  --fx-glass-sat: 100%;
+  --fx-material-filter: none;
+  --fx-material-strong-filter: none;
+  --fx-glass-filter: none;
+  --fx-glass-strong-filter: none;
+  --fx-lens-filter: none;
+  --fx-top-frost-filter: none;
+  --fx-dock-blur: 0px;
+  --fx-mini-blur: 0px;
+  --fx-mesh-filter: none;
+  --fx-mesh-accent-filter: none;
+  --fx-ambient-filter: none;
+  --fx-shadow: none;
+  --fx-bevel-shadow: none;
+  --fx-lens-enabled: 0;
 }
-
-:root:not([data-glass="off"]) .toaster [data-sonner-toast] {
-  backdrop-filter: blur(8px) saturate(1.15);
-  -webkit-backdrop-filter: blur(8px) saturate(1.15);
-}
-
-@media (hover: none) and (pointer: coarse), (max-width: 1024px) {
-  :root:not([data-glass="off"]) {
-    --material-blur: 6px;
-    --panel-blur: 0px;
-    --lens-blur: 0px;
-    --glass-sat: 110%;
-  }
-
-  :root:not([data-glass="off"]) .glass,
-  :root:not([data-glass="off"]) .glass-strong,
-  :root:not([data-glass="off"]) .toaster [data-sonner-toast] {
-    -webkit-backdrop-filter: blur(5px) saturate(110%);
-    backdrop-filter: blur(5px) saturate(110%);
-  }
-}
-
-
-/* Slightly richer Liquid Glass on the dock only; keep the lighter global profile for performance. */
-:root:not([data-glass="off"]) .muis-glisse-dock-inner {
-  --lg-glass-bend: 0.38;
-  --lg-glass-dispersion: 0.18;
-  --lg-blur: 2px;
-  --lg-rim-shine: 0.46;
-}
-.dark :root:not([data-glass="off"]) .muis-glisse-dock-inner,
-:root.dark:not([data-glass="off"]) .muis-glisse-dock-inner {
-  --lg-rim-shine: 0.28;
-}
-
-
-/* Home-only editorial motion stage — Wembi-inspired ice glass + soft 3D rings */
-.home-motion-stage {
-  --home-ice: 205 75% 92%;
-  position: relative;
-  isolation: isolate;
-  min-height: clamp(390px, 62vw, 610px);
-  margin: 0 -0.25rem 2.15rem;
-  padding: clamp(1.2rem, 4vw, 2.6rem) clamp(1rem, 3vw, 2rem) 1.2rem;
-  overflow: hidden;
-  border: 1px solid hsl(210 30% 84% / .62);
-  border-radius: 2rem;
-  background:
-    radial-gradient(ellipse at 73% 42%, hsl(198 82% 88% / .82), transparent 38%),
-    radial-gradient(ellipse at 10% 90%, hsl(225 48% 95% / .92), transparent 48%),
-    linear-gradient(145deg, hsl(210 32% 97% / .96), hsl(205 48% 91% / .76));
-  box-shadow: inset 0 1px 0 hsl(0 0% 100% / .85), 0 24px 65px hsl(215 35% 70% / .12);
-}
-.home-motion-stage::before {
-  content: "";
-  position: absolute; inset: 0; z-index: -1; pointer-events: none;
-  opacity: .22;
-  background-image: radial-gradient(hsl(220 30% 58% / .42) .65px, transparent .65px);
-  background-size: 13px 13px;
-  mask-image: linear-gradient(90deg, black, transparent 80%);
-}
-.home-stage-copy { position: relative; z-index: 3; max-width: 54%; }
-.home-stage-kicker {
-  display: inline-flex; align-items: center; gap: .55rem;
-  color: hsl(220 15% 40%); font: 600 9px/1.4 ui-monospace, SFMono-Regular, monospace;
-  letter-spacing: .14em; direction: ltr; text-transform: uppercase;
-}
-.home-stage-dot { width: 7px; height: 7px; border-radius: 50%; background: #c7ff32; box-shadow: 0 0 12px #c7ff32; }
-.home-stage-title {
-  margin: clamp(2.1rem, 7vw, 5rem) 0 0;
-  color: hsl(225 18% 10%); font-size: clamp(3.1rem, 9.5vw, 7rem);
-  line-height: .99; letter-spacing: -.065em; font-weight: 750; text-wrap: balance;
-}
-.home-stage-title em { color: hsl(225 18% 10%); font-style: normal; }
-.home-stage-description { margin-top: 1.15rem; color: hsl(220 12% 42%); font-size: clamp(.85rem, 2vw, 1.05rem); }
-.home-stage-orbit {
-  position: absolute; width: min(64%, 510px); aspect-ratio: 1; top: 50%; right: -2%; transform: translateY(-50%);
-  transform-style: preserve-3d; display: grid; place-items: center; pointer-events: none;
-}
-.home-orbit-ring {
-  position: absolute; inset: 8%; border: 1px solid hsl(205 45% 70% / .52); border-radius: 50%;
-  box-shadow: inset 0 0 30px hsl(205 80% 98% / .7), 0 0 25px hsl(205 70% 85% / .25);
-}
-.home-orbit-ring-a { transform: rotateX(68deg) rotateZ(-18deg); border-width: 2px; border-color: hsl(205 50% 72% / .72); }
-.home-orbit-ring-b { inset: 0; transform: rotateY(63deg) rotateZ(28deg); border-color: hsl(205 35% 75% / .6); }
-.home-orbit-ring-c { inset: 15%; transform: rotateX(72deg) rotateZ(45deg); border-color: hsl(215 45% 77% / .72); }
-.home-orbit-glow { position: absolute; inset: 20%; border-radius: 50%; background: radial-gradient(circle, hsl(190 95% 86% / .7), hsl(210 70% 90% / .08) 65%, transparent 72%); filter: blur(12px); }
-.home-orbit-core {
-  position: relative; width: 44%; aspect-ratio: 1; border-radius: 50%; overflow: hidden;
-  border: 1px solid hsl(0 0% 100% / .8); padding: 7px;
-  background: linear-gradient(145deg, hsl(0 0% 100% / .85), hsl(210 35% 82% / .35));
-  box-shadow: 0 20px 55px hsl(215 55% 55% / .22), inset 0 0 0 1px hsl(215 30% 65% / .25);
-  transform: translateZ(45px);
-}
-.home-orbit-cover { width: 100% !important; height: 100% !important; border-radius: 50% !important; }\n.home-orbit-cover img { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; }
-.home-orbit-core.is-playing .home-orbit-cover { animation: home-cover-spin 28s linear infinite; }
-.home-orbit-placeholder { display: grid; width: 100%; height: 100%; place-items: center; border-radius: 50%; background: radial-gradient(circle at 35% 25%, #fff, #b9d9e8 65%, #8aa7c4); color: hsl(220 20% 35%); font-size: 5rem; }
-.home-orbit-node { position: absolute; width: 12px; height: 12px; border-radius: 50%; background: #c9ff35; border: 3px solid hsl(0 0% 100% / .9); box-shadow: 0 0 22px hsl(78 100% 55% / .7); }
-.home-orbit-node-one { top: 15%; left: 25%; }
-.home-orbit-node-two { bottom: 16%; right: 21%; width: 8px; height: 8px; }
-.home-orbit-node-three { top: 48%; right: 2%; width: 6px; height: 6px; }
-.home-stage-index { position: absolute; bottom: 1.2rem; left: 1.5rem; display: flex; align-items: center; gap: .7rem; color: hsl(220 15% 48%); font: 600 9px ui-monospace, monospace; letter-spacing: .1em; direction: ltr; }
-.home-stage-index span:first-child { color: hsl(220 18% 12%); font-size: 14px; }
-.home-stage-scroll { position: absolute; bottom: 1.15rem; right: 1.5rem; display: flex; align-items: center; gap: .55rem; color: hsl(220 12% 48%); font-size: 10px; }
-.home-stage-scroll span { display: inline-block; width: 20px; height: 1px; background: hsl(220 20% 50%); }
-@keyframes home-cover-spin { to { transform: rotate(360deg); } }
-@media (max-width: 560px) {
-  .home-motion-stage { min-height: 420px; border-radius: 1.55rem; margin-bottom: 1.6rem; }
-  .home-stage-copy { max-width: 100%; }
-  .home-stage-title { margin-top: 2rem; font-size: clamp(3.25rem, 17vw, 5rem); }
-  .home-stage-description { max-width: 55%; }
-  .home-stage-kicker { font-size: 8px; letter-spacing: .09em; }
-  .home-stage-orbit { width: 72%; top: 63%; right: -13%; opacity: .9; }
-  .home-orbit-core { width: 39%; }
-  .home-stage-index { left: 1rem; bottom: 1rem; }
-  .home-stage-scroll { right: 1rem; bottom: 1rem; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .home-orbit-core.is-playing .home-orbit-cover { animation: none; }
-}
-
-
-/* Home is a single, edge-to-edge viewport. No old home rails below it. */
-.home-motion-stage {
-  position: fixed !important;
-  inset: 0 !important;
-  width: 100vw !important;
-  height: 100vh !important;
-  height: 100dvh !important;
-  min-height: 0 !important;
-  max-width: none !important;
-  margin: 0 !important;
-  border-radius: 0 !important;
-  overflow: hidden !important;
-  z-index: 1;
-  padding: max(env(safe-area-inset-top), 1.25rem) max(env(safe-area-inset-right), 1.5rem) max(env(safe-area-inset-bottom), 1.25rem) max(env(safe-area-inset-left), 1.5rem) !important;
-}
-.home-stage-orbit { width: min(72vw, 72vh, 760px) !important; right: 4vw !important; }
-.home-stage-copy { max-width: 48% !important; }
-.home-stage-title { font-size: clamp(4rem, 10vw, 9rem) !important; }
-.home-stage-scroll { display: none !important; }
-@media (max-width: 560px) {
-  .home-stage-copy { max-width: 100% !important; }
-  .home-stage-title { font-size: clamp(3.4rem, 17vw, 6rem) !important; }
-  .home-stage-orbit { width: min(90vw, 65vh) !important; top: 62% !important; right: -8vw !important; }
-}
-
-/* Full-screen hero with scroll-driven choreography (not a fixed, unscrollable page). */
-.home-motion-scroll-track { position: relative; height: 220vh; width: 100%; }
-.home-motion-stage { position: sticky !important; top: 0 !important; inset-inline: auto !important; width: 100% !important; height: 100vh !important; height: 100dvh !important; min-height: 0 !important; max-width: none !important; margin: 0 !important; border-radius: 0 !important; overflow: hidden !important; z-index: 1; padding: max(env(safe-area-inset-top), 1.25rem) max(env(safe-area-inset-right), 1.5rem) max(env(safe-area-inset-bottom), 1.25rem) max(env(safe-area-inset-left), 1.5rem) !important; }
-.home-stage-orbit { width: min(72vw, 72vh, 760px) !important; right: 4vw !important; }
-.home-stage-copy { max-width: 48% !important; }
-.home-stage-title { font-size: clamp(4rem, 10vw, 9rem) !important; }
-.home-stage-scroll { display: flex !important; }
-@media (max-width: 560px) { .home-stage-copy { max-width: 100% !important; } .home-stage-title { font-size: clamp(3.4rem, 17vw, 6rem) !important; } .home-stage-orbit { width: min(90vw, 65vh) !important; top: 62% !important; right: -8vw !important; } }

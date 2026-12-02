@@ -1,5 +1,6 @@
 import { create } from "zustand";
 import type { Quality, Track } from "@/lib/types";
+import { emitPlayerSeek, getPlayerClock, resetPlayerClock } from "@/stores/player-clock";
 
 export type RepeatMode = "off" | "all" | "one";
 
@@ -10,8 +11,6 @@ interface PlayerState {
   isPlaying: boolean;
   isBuffering: boolean;
   isExpanded: boolean;
-  currentTime: number;
-  duration: number;
   volume: number;
   muted: boolean;
   quality: Quality;
@@ -19,7 +18,6 @@ interface PlayerState {
   repeat: RepeatMode;
   playbackRate: number;
   sleepAt: number | null; // ms epoch
-  accent: string | null; // css color derived from the current artwork
 
   playTrack: (t: Track, list?: Track[]) => void;
   playQueue: (list: Track[], startIndex?: number) => void;
@@ -34,8 +32,6 @@ interface PlayerState {
   setPlaying: (p: boolean) => void;
   setExpanded: (expanded: boolean) => void;
   togglePlay: () => void;
-  setTime: (t: number) => void;
-  setDuration: (d: number) => void;
   seek: (t: number) => void;
   setVolume: (v: number) => void;
   toggleMute: () => void;
@@ -44,8 +40,6 @@ interface PlayerState {
   cycleRepeat: () => void;
   setPlaybackRate: (r: number) => void;
   setSleepMinutes: (m: number | null) => void;
-  setAccent: (a: string | null) => void;
-  _seekRequest: number; // signal for audio hook
 }
 
 function shuffleArr<T>(arr: T[], keepIndex: number) {
@@ -74,8 +68,6 @@ export const usePlayer = create<PlayerState>((set, get) => ({
   isPlaying: false,
   isBuffering: false,
   isExpanded: false,
-  currentTime: 0,
-  duration: 0,
   volume: 1,
   muted: false,
   quality: 320,
@@ -83,8 +75,6 @@ export const usePlayer = create<PlayerState>((set, get) => ({
   repeat: "off",
   playbackRate: 1,
   sleepAt: null,
-  accent: null,
-  _seekRequest: 0,
 
   playTrack: (t, list) => {
     const arr = list && list.length ? list : [t];
@@ -93,17 +83,14 @@ export const usePlayer = create<PlayerState>((set, get) => ({
       queue: arr,
       originalQueue: arr,
       index: found === -1 ? 0 : found,
-      // A fresh queue is in its given order. Leaving `shuffle` set here is what
-      // made the playlist page's shuffle button play in order the second time
-      // it was pressed: the next toggle turned shuffling *off*.
       shuffle: false,
       isPlaying: true,
       isBuffering: true,
-      currentTime: 0,
-      duration: 0,
     });
+    resetPlayerClock();
+    emitPlayerSeek(0);
   },
-  playQueue: (list, startIndex = 0) =>
+  playQueue: (list, startIndex = 0) => {
     set({
       queue: list,
       originalQueue: list,
@@ -111,9 +98,10 @@ export const usePlayer = create<PlayerState>((set, get) => ({
       shuffle: false,
       isPlaying: true,
       isBuffering: true,
-      currentTime: 0,
-      duration: 0,
-    }),
+    });
+    resetPlayerClock();
+    emitPlayerSeek(0);
+  },
   addToQueue: (t) =>
     set((s) => ({ queue: [...s.queue, t], originalQueue: [...s.originalQueue, t] })),
   addTracks: (list) =>
@@ -175,50 +163,62 @@ export const usePlayer = create<PlayerState>((set, get) => ({
       if (stored) o.splice(clamp(to), 0, stored);
       return { queue: q, originalQueue: o, index: index === -1 ? s.index : index };
     }),
-  clearQueue: () =>
+  clearQueue: () => {
     set({
       queue: [],
       originalQueue: [],
       index: 0,
-      // Same reasoning as playQueue: with no queue there is no order to be
-      // shuffled, and leaving the flag set made the next one appear broken.
       shuffle: false,
       isPlaying: false,
       isBuffering: false,
-    }),
+    });
+    resetPlayerClock();
+  },
+
 
   next: () => {
     const { queue, index, repeat } = get();
     if (!queue.length) return;
+
     if (repeat === "one") {
-      set({ currentTime: 0, _seekRequest: get()._seekRequest + 1, isPlaying: true });
+      set({ isPlaying: true, isBuffering: false });
+      emitPlayerSeek(0);
       return;
     }
+
     if (index + 1 >= queue.length) {
-      if (repeat === "all") set({ index: 0, currentTime: 0, duration: 0, isPlaying: true });
-      else set({ isPlaying: false, isBuffering: false });
+      if (repeat === "all") {
+        if (queue.length === 1) {
+          set({ isPlaying: true, isBuffering: false });
+        } else {
+          set({ index: 0, isPlaying: true, isBuffering: true });
+          resetPlayerClock();
+        }
+        emitPlayerSeek(0);
+      } else {
+        set({ isPlaying: false, isBuffering: false });
+      }
       return;
     }
-    set({ index: index + 1, currentTime: 0, duration: 0, isPlaying: true, isBuffering: true });
+
+    set({ index: index + 1, isPlaying: true, isBuffering: true });
+    resetPlayerClock();
+    emitPlayerSeek(0);
   },
   prev: () => {
-    const { index, currentTime } = get();
-    if (currentTime > 3) {
-      set({ currentTime: 0, _seekRequest: get()._seekRequest + 1 });
+    const { index } = get();
+    if (getPlayerClock().currentTime > 3 || index === 0) {
+      emitPlayerSeek(0);
       return;
     }
-    if (index === 0) {
-      set({ currentTime: 0, _seekRequest: get()._seekRequest + 1 });
-      return;
-    }
-    set({ index: index - 1, currentTime: 0, duration: 0, isPlaying: true, isBuffering: true });
+    set({ index: index - 1, isPlaying: true, isBuffering: true });
+    resetPlayerClock();
+    emitPlayerSeek(0);
   },
   setPlaying: (p) => set({ isPlaying: p }),
   setExpanded: (expanded) => set({ isExpanded: expanded }),
   togglePlay: () => set((s) => ({ isPlaying: !s.isPlaying })),
-  setTime: (t) => set({ currentTime: t }),
-  setDuration: (d) => set({ duration: d }),
-  seek: (t) => set((s) => ({ currentTime: t, _seekRequest: s._seekRequest + 1 })),
+  seek: (t) => emitPlayerSeek(t),
   setVolume: (v) => set({ volume: Math.max(0, Math.min(1, v)), muted: v === 0 }),
   toggleMute: () => set((s) => ({ muted: !s.muted })),
   setQuality: (q) => set({ quality: q }),
@@ -240,7 +240,6 @@ export const usePlayer = create<PlayerState>((set, get) => ({
     })),
   setPlaybackRate: (r) => set({ playbackRate: r }),
   setSleepMinutes: (m) => set({ sleepAt: m === null ? null : Date.now() + m * 60_000 }),
-  setAccent: (a) => set({ accent: a }),
 }));
 
 export function currentTrack(state: PlayerState) {

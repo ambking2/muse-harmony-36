@@ -4,7 +4,6 @@ import { useState, type FormEvent } from "react";
 import { Check, Copy, Globe, Link2, Lock, LogOut, Settings, Trash2, UserRound } from "lucide-react";
 import { toast } from "sonner";
 
-import { AppShell } from "@/components/layout/AppShell";
 import { Screen } from "@/components/ios/Screen";
 import { Section } from "@/components/ios/Section";
 import { Segmented } from "@/components/ios/Segmented";
@@ -34,7 +33,7 @@ function AccountPage() {
 
   if (isPending) {
     return (
-      <AppShell>
+      
         <Screen
           title="حساب کاربری"
           back={{ to: "/profile" }}
@@ -51,18 +50,18 @@ function AccountPage() {
         >
           <p className="type-body py-16 text-center text-ios-label-secondary">در حال بررسی…</p>
         </Screen>
-      </AppShell>
+      
     );
   }
 
   return (
-    <AppShell>
+    
       <Screen title="حساب کاربری" back={{ to: "/profile" }}>
         <div className="pt-4">
           {session?.username ? <SignedIn username={session.username} /> : <SignedOut />}
         </div>
       </Screen>
-    </AppShell>
+    
   );
 }
 
