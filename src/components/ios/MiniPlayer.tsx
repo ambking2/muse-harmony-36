@@ -1,10 +1,9 @@
 import { AnimatePresence, motion } from "framer-motion";
 import { Heart, Pause, Play } from "lucide-react";
-import { useQuery } from "@tanstack/react-query";
 import { Glass } from "glisse";
 import { GlassButton } from "@/components/liquid-glass";
 
-import { getPicUrl, picKey } from "@/lib/gdmusic";
+import { useArtwork } from "@/hooks/use-artwork";
 import { crossfade, morph, snappy, swapIcon, swapLine } from "@/lib/design/motion";
 import { floatUp, iconPop } from "@/lib/design/motion-gsap";
 import { useMagnetic } from "@/hooks/use-motion";
@@ -50,14 +49,7 @@ export function MiniPlayer() {
   const isFavorite = !!key && favorites.includes(key);
   const playRef = useMagnetic<HTMLButtonElement>();
 
-  const pic = useQuery({
-    queryKey: picKey(track?.source ?? "", track?.pic_id ?? "", 128),
-    enabled: !!track && !track.picUrl,
-    staleTime: 30 * 60_000,
-    queryFn: () => getPicUrl(track!.source, track!.pic_id, 128),
-  });
-
-  const art = track?.picUrl ?? pic.data;
+  const art = useArtwork(track, 300);
 
   return (
     <AnimatePresence>
