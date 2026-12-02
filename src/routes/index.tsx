@@ -12,7 +12,6 @@ import { ResumeCard } from "@/components/home/ResumeCard";
 import { PlaylistCard } from "@/components/music/PlaylistCard";
 import { TrackThumb } from "@/components/search/Rails";
 import { useMounted } from "@/hooks/use-mounted";
-import { useFxTier } from "@/lib/fx-tier";
 import { FEATURED_PLAYLISTS } from "@/lib/featured";
 import { HOME_CONFIG as C } from "@/lib/home-config";
 import { useLibrary } from "@/stores/library";
@@ -49,7 +48,6 @@ const fa = (n: number) => n.toLocaleString("fa-IR");
 
 function HomeExperience() {
   const reduce = !!useReducedMotion();
-  const quality = useFxTier();
   const mounted = useMounted();
   const current = usePlayer((state) => state.queue[state.index]);
   const history = useLibrary((state) => state.history);
@@ -110,7 +108,7 @@ function HomeExperience() {
 
   return (
     <div className={`wm-page${reduce ? " wm-reduced" : ""}`} style={pageStyle}>
-      <CrystalScene anchorIds={anchorIds} reduce={reduce} quality={quality} />
+      <CrystalScene anchorIds={anchorIds} reduce={reduce} />
       <EdgeRail chapters={chapters} reduce={reduce} />
       <Hero reduce={reduce} onOverview={() => scrollToId("wm-overview", reduce)} />
 
