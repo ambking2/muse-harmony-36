@@ -91,6 +91,7 @@ export const usePlayer = create<PlayerState>((set, get) => ({
       isBuffering: true,
     });
     resetPlayerClock();
+    emitPlayerSeek(0);
   },
   playQueue: (list, startIndex = 0) => {
     set({
@@ -102,6 +103,7 @@ export const usePlayer = create<PlayerState>((set, get) => ({
       isBuffering: true,
     });
     resetPlayerClock();
+    emitPlayerSeek(0);
   },
   addToQueue: (t) =>
     set((s) => ({ queue: [...s.queue, t], originalQueue: [...s.originalQueue, t] })),
@@ -204,6 +206,7 @@ export const usePlayer = create<PlayerState>((set, get) => ({
 
     set({ index: index + 1, isPlaying: true, isBuffering: true });
     resetPlayerClock();
+    emitPlayerSeek(0);
   },
   prev: () => {
     const { index } = get();
@@ -213,6 +216,7 @@ export const usePlayer = create<PlayerState>((set, get) => ({
     }
     set({ index: index - 1, isPlaying: true, isBuffering: true });
     resetPlayerClock();
+    emitPlayerSeek(0);
   },
   setPlaying: (p) => set({ isPlaying: p }),
   setExpanded: (expanded) => set({ isExpanded: expanded }),
