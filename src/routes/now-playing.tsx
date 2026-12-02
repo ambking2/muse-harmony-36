@@ -2,7 +2,7 @@ import { createFileRoute, Link, useRouter } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { motion } from "framer-motion";
-import { GlassActionButton, GlassButton, GlassSelect } from "@/components/liquid-glass";
+import { GlassActionButton, GlassSelect } from "@/components/liquid-glass";
 import {
   GlassButtonGroup,
   GlassButtonGroupItem,
@@ -96,6 +96,7 @@ export function NowPlayingOverlay() {
   const [lyricsOpen, setLyricsOpen] = useState(false);
   const [playlistOpen, setPlaylistOpen] = useState(false);
   const [sleepPopoverOpen, setSleepPopoverOpen] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
   const [newPlaylistName, setNewPlaylistName] = useState("");
   const minimize = () => setExpanded(false);
 
@@ -202,11 +203,11 @@ export function NowPlayingOverlay() {
               collapse chevron at the other end. */}
           <header className="flex items-center justify-between">
             <div className="relative flex items-center gap-1">
-              <GlassMenu>
+              <GlassMenu open={menuOpen} onOpenChange={setMenuOpen}>
                 <GlassMenuTrigger aria-label="امکانات آهنگ" className="!h-11 !w-11 !px-0">
                   <Ellipsis className="size-5" strokeWidth={2} />
                 </GlassMenuTrigger>
-                <GlassMenuContent align="start" side="bottom" className="w-64">
+                {menuOpen && <GlassMenuContent align="start" side="bottom" className="w-64">
                   <GlassMenuItem onSelect={() => setLyricsOpen(true)}>
                     <Type /> متن ترانه
                   </GlassMenuItem>
@@ -283,39 +284,38 @@ export function NowPlayingOverlay() {
                   }))}>
                     <Share2 /> اشتراک‌گذاری آهنگ
                   </GlassMenuItem>
-                </GlassMenuContent>
+                </GlassMenuContent>}
               </GlassMenu>
               <GlassPopover open={sleepPopoverOpen} onOpenChange={setSleepPopoverOpen}>
                 <GlassPopoverTrigger aria-label="تایمر خاموش شدن موسیقی" className="!h-11 !w-11 !px-0">
                   <Timer className="size-5" strokeWidth={2} />
                 </GlassPopoverTrigger>
-                <GlassPopoverContent over="edge" side="bottom" align="start" className="w-[min(21rem,calc(100vw-2rem))] max-w-[calc(100vw-1rem)] p-4">
+                {sleepPopoverOpen && <GlassPopoverContent over="edge" side="bottom" align="start" className="w-[min(21rem,calc(100vw-2rem))] max-w-[calc(100vw-1rem)] p-4">
                   <GlassPopoverTitle>تایمر خاموش شدن موسیقی</GlassPopoverTitle>
                   <SleepSection onDone={() => setSleepPopoverOpen(false)} />
-                </GlassPopoverContent>
+                </GlassPopoverContent>}
               </GlassPopover>
               <button
                 type="button"
                 onClick={minimize}
-                className="glass-btn press !rounded-none !border-0 !bg-transparent !shadow-none text-ios-label-secondary"
+                className="btn-gray grid size-11 place-items-center rounded-full transition-transform active:scale-95"
                 aria-label="بستن صفحه پخش"
               >
                 <ChevronDown className="size-5" strokeWidth={2.2} />
               </button>
             </div>
 
-            <GlassButton
+            <button
               type="button"
-              material="clear"
-              pull={false}
-              className="muis-glisse-player-share"
-              icon={<Share2 className="size-5" strokeWidth={2} />}
+              className="btn-tinted grid size-11 place-items-center rounded-full transition-transform active:scale-95"
               aria-label="اشتراک‌گذاری آهنگ"
               onClick={() => void share().catch(() => toast.error("اشتراک‌گذاری انجام نشد", {
                 description: "دوباره تلاش کن یا دسترسی کپی لینک را بررسی کن.",
                 duration: 3200,
               }))}
-            />
+            >
+              <Share2 className="size-5" strokeWidth={2} />
+            </button>
           </header>
 
           <div className="flex min-h-0 flex-1 flex-col justify-center gap-0 overflow-hidden pt-5 pb-8">
@@ -367,12 +367,9 @@ export function NowPlayingOverlay() {
                 </div>
               </div>
               <div className="shrink-0">
-                <GlassButton
+                <button
                   type="button"
-                  material="tinted"
-                  pull={false}
-                  className={cn("muis-glisse-player-favorite", isFav && "is-favorite")}
-                  icon={<Heart className={cn("size-5", isFav && "fill-current")} strokeWidth={1.9} />}
+                  className={cn("btn-tinted grid size-11 place-items-center rounded-full transition-transform active:scale-95", isFav && "text-ios-tint")}
                   aria-label={isFav ? "حذف از علاقه‌مندی‌ها" : "افزودن به علاقه‌مندی‌ها"}
                   aria-pressed={isFav}
                   onClick={(event) => {
@@ -382,7 +379,9 @@ export function NowPlayingOverlay() {
                     }
                     toggleFav(track);
                   }}
-                />
+                >
+                  <Heart className={cn("size-5", isFav && "fill-current")} strokeWidth={1.9} />
+                </button>
               </div>
             </div>
 
@@ -392,34 +391,27 @@ export function NowPlayingOverlay() {
 
           {/* Transport — Liquid Glass controls, with the primary play action visually dominant. */}
           <div className="now-playing-transport mx-auto mt-3 flex w-full max-w-md shrink-0 flex-nowrap items-center justify-between gap-1">
-            <GlassButton
+            <button
               type="button"
-              material="tinted"
-              pull={false}
               onClick={toggleShuffle}
               aria-pressed={shuffle}
-              className={cn("!h-11 !w-11 !shrink-0 !p-0 rounded-full bg-ios-surface/55", shuffle ? "text-ios-tint" : "text-ios-label-secondary")}
+              className={cn("btn-tinted grid size-11 shrink-0 place-items-center rounded-full transition-transform active:scale-95", shuffle ? "text-ios-tint" : "text-ios-label-secondary")}
               aria-label="پخش تصادفی"
             >
               <Shuffle className="size-5" />
-            </GlassButton>
-            <GlassButton
+            </button>
+            <button
               type="button"
-              material="tinted"
-              pull={false}
               onClick={prev}
-              className="!h-12 !w-12 !shrink-0 !p-0 rounded-full bg-ios-surface/55 text-ios-label"
+              className="btn-tinted grid size-12 shrink-0 place-items-center rounded-full transition-transform active:scale-95"
               aria-label="قبلی"
             >
               <SkipBack className="size-7" strokeWidth={1.8} />
-            </GlassButton>
-            <GlassButton
+            </button>
+            <button
               type="button"
-              material="tinted"
-              pull={false}
-              size="xl"
               onClick={togglePlay}
-              className="!h-16 !w-16 !shrink-0 !p-0 rounded-full bg-ios-tint text-white shadow-xl shadow-black/30"
+              className="btn-filled grid size-16 shrink-0 place-items-center rounded-full shadow-xl shadow-black/30 transition-transform active:scale-95"
               aria-label={isPlaying ? "توقف" : "پخش"}
             >
               {isPlaying ? (
@@ -427,28 +419,24 @@ export function NowPlayingOverlay() {
               ) : (
                 <Play className="size-7 translate-x-px fill-current" strokeWidth={0} />
               )}
-            </GlassButton>
-            <GlassButton
+            </button>
+            <button
               type="button"
-              material="tinted"
-              pull={false}
               onClick={next}
-              className="!h-12 !w-12 !shrink-0 !p-0 rounded-full bg-ios-surface/55 text-ios-label"
+              className="btn-tinted grid size-12 shrink-0 place-items-center rounded-full transition-transform active:scale-95"
               aria-label="بعدی"
             >
               <SkipForward className="size-7" strokeWidth={1.8} />
-            </GlassButton>
-            <GlassButton
+            </button>
+            <button
               type="button"
-              material="tinted"
-              pull={false}
               onClick={cycleRepeat}
               aria-pressed={repeat !== "off"}
-              className={cn("!h-11 !w-11 !shrink-0 !p-0 rounded-full bg-ios-surface/55", repeat !== "off" ? "text-ios-tint" : "text-ios-label-secondary")}
+              className={cn("btn-tinted grid size-11 shrink-0 place-items-center rounded-full transition-transform active:scale-95", repeat !== "off" ? "text-ios-tint" : "text-ios-label-secondary")}
               aria-label="تکرار"
             >
               {repeat === "one" ? <Repeat1 className="size-5" /> : <Repeat className="size-5" />}
-            </GlassButton>
+            </button>
           </div>
           </div>
         </div>
@@ -461,7 +449,7 @@ export function NowPlayingOverlay() {
             {playlists.map((playlist) => {
               const exists = playlist.trackKeys.includes(key);
               return (
-                <GlassButton material="tinted" pull={false} key={playlist.id} type="button"
+                <button key={playlist.id} type="button"
                   onClick={() => {
                     if (exists) {
                       removeFromPlaylist(playlist.id, key);
@@ -472,7 +460,7 @@ export function NowPlayingOverlay() {
                     }
                     setPlaylistOpen(false);
                   }}
-                  className="flex w-full items-center gap-3 rounded-xl px-3 py-3 text-start transition hover:bg-ios-fill">
+                  className="btn-gray flex w-full items-center gap-3 rounded-xl px-3 py-3 text-start transition hover:bg-ios-fill">
                   {exists ? (
                     <Trash2 className="size-5 shrink-0 text-destructive" />
                   ) : (
@@ -482,7 +470,7 @@ export function NowPlayingOverlay() {
                   <span className={cn("text-xs", exists ? "text-destructive" : "text-ios-tint")}>
                     {exists ? "حذف آهنگ" : "افزودن"}
                   </span>
-                </GlassButton>
+                </button>
               );
             })}
             {playlists.length === 0 && <p className="py-3 text-center text-sm text-muted-foreground">هنوز پلی‌لیستی نساخته‌اید.</p>}
