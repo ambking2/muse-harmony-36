@@ -4,6 +4,7 @@ import {
   Link,
   createRootRouteWithContext,
   useRouter,
+  useRouterState,
   HeadContent,
   Scripts,
 } from "@tanstack/react-router";
@@ -324,6 +325,7 @@ function WebAppInstallPrompt() {
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
+  const pathname = useRouterState({ select: (state) => state.location.pathname });
   const hydrateDownloads = useLibrary((s) => s.hydrateDownloads);
 
   // The inline head script has already put the saved glass mode on the root
@@ -360,9 +362,13 @@ function RootComponent() {
           {/* Announces whatever the player starts playing. */}
           <NowPlayingIsland />
           {/* Required: the root shell stays mounted while only the route outlet changes. */}
-          <AppShell>
+          {pathname === "/studio" ? (
             <Outlet />
-          </AppShell>
+          ) : (
+            <AppShell>
+              <Outlet />
+            </AppShell>
+          )}
         </DynamicNotifications>
       </MotionConfig>
     </QueryClientProvider>
