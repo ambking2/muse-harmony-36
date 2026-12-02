@@ -319,8 +319,8 @@ function FullCrystalSceneContent({ anchorIds, reduce }: SceneProps) {
                   </motion.div>
                 </motion.div>
               </div>
-              <Crystal className="wm-crystal-a" topY={crystalTopY} bottomY={crystalBottomY} quality={quality} />
-              <Crystal className="wm-crystal-b" topY={crystalTopY} bottomY={crystalBottomY} quality={quality} />
+              <Crystal className="wm-crystal-a" topY={crystalTopY} bottomY={crystalBottomY} quality="high" />
+              <Crystal className="wm-crystal-b" topY={crystalTopY} bottomY={crystalBottomY} quality="high" />
             </motion.div>
           )}
         </motion.div>
