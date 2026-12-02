@@ -2148,12 +2148,17 @@ button.press:active {
   position: relative;
   z-index: 70;
 }
-/* The playlist dialog is portaled to body, so it must sit above the z-80 player overlay. */
-body:has(.muis-player-playlist-dialog[data-state="open"]) [data-radix-dialog-overlay] {
-  z-index: 90 !important;
+/* Dialog stacking uses shared tokens; no relational body selector is needed. */
+:root {
+  --z-dialog-overlay: 90;
+  --z-dialog-content: 100;
 }
+[data-radix-dialog-overlay] {
+  z-index: var(--z-dialog-overlay);
+}
+[data-radix-dialog-content],
 .muis-player-playlist-dialog {
-  z-index: 100 !important;
+  z-index: var(--z-dialog-content);
 }
 .muis-player-glisse-menu .lg-menu-card {
   width: min(236px, calc(100vw - 32px));
