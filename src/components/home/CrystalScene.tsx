@@ -275,7 +275,7 @@ function FullCrystalSceneContent({ anchorIds, reduce }: SceneProps) {
 
   const sceneStyle = reduce
     ? undefined
-    : ({ transform: sceneTransform, opacity: sceneOpacity } as unknown as MotionStyle);
+    : ({ "--scene-transform": sceneTransform, opacity: sceneOpacity } as unknown as MotionStyle);
 
   return (
     <div className="wm-scene-stage" role="img" aria-label={media.alt}>
