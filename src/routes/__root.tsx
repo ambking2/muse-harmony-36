@@ -14,13 +14,10 @@ import { SmoothScroll } from "@/components/SmoothScroll";
 import { AppShell } from "@/components/layout/AppShell";
 
 import appCss from "../styles.css?url";
-// Imported through Vite so the content hash lands in the URL. Preloading the
-// Arabic slice matters more than it looks: it is the face every word on screen
-// uses, and without a preload the browser only discovers it after it has
-// parsed the stylesheet and matched the glyphs — a full round trip of blank
-// text on a cold cache. The Latin slice is left to load on its own; it is
-// rarely needed and would only compete for bandwidth.
-import vazirmatnArabic from "@fontsource-variable/vazirmatn/files/vazirmatn-arabic-wght-normal.woff2?url";
+// Vite fingerprints these local assets. Preload only the two most common
+// weights; Light and Medium are discovered by CSS when those weights are used.
+import peydaRegular from "../assets/fonts/PeydaWebFaNum-Regular.woff2?url";
+import peydaBold from "../assets/fonts/PeydaWebFaNum-Bold.woff2?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { GlassDefs } from "@/components/ios/GlassDefs";
 import { GlassStyles } from "@/components/liquid-glass";
@@ -125,7 +122,14 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         rel: "preload",
         as: "font",
         type: "font/woff2",
-        href: vazirmatnArabic,
+        href: peydaRegular,
+        crossOrigin: "anonymous",
+      },
+      {
+        rel: "preload",
+        as: "font",
+        type: "font/woff2",
+        href: peydaBold,
         crossOrigin: "anonymous",
       },
       { rel: "icon", href: "/favicon.ico", type: "image/x-icon" },
