@@ -66,6 +66,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         "ambient relative overflow-x-clip text-foreground",
         isStandalone ? "h-dvh overflow-y-hidden" : "min-h-screen",
       )}
+      data-home-page={pathname === "/" ? "true" : undefined}
     >
       {/* The living background, then the smeared cover on top of it. Together
           they are the scene every glass surface refracts. Decorative only — the
@@ -92,22 +93,25 @@ export function AppShell({ children }: { children: ReactNode }) {
             page rather than as the app thinking. Only `transform` and `opacity`
             move, so it never costs a layout pass, and it never delays the
             route: the new screen is mounted immediately and arrives. */}
-        <motion.div
-          className={isStandalone ? "h-full" : undefined}
-          key={pathname}
-          initial="hidden"
-          animate="visible"
-          variants={page}
-        >
-          {children}
-        </motion.div>
+        <AnimatePresence initial={false}>
+          <motion.div
+            className={isStandalone ? "h-full" : undefined}
+            key={pathname}
+            initial="hidden"
+            animate="visible"
+            exit="hidden"
+            variants={page}
+          >
+            {children}
+          </motion.div>
+        </AnimatePresence>
       </main>
 
       {/* The dock lives on every screen, the player included — the full player
           is a page, not a mode. The mini player keeps its distance there: the
           same track twice on one screen is noise, not navigation. */}
       {!isStandalone && <MiniPlayer />}
-      <TabBar />
+      {!isStandalone && <TabBar />}
       <AnimatePresence>
         {playerExpanded && (
           <Suspense fallback={null}>
