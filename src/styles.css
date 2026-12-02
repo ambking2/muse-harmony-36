@@ -782,7 +782,7 @@
 }
 
 @supports (backdrop-filter: url(#muis-lens)) {
-  :root[data-fx="full"] .muis-glisse-dock .lens > .lens-bend {
+  :root[data-fx="full"]:not([data-glass="off"]) .muis-glisse-dock .lens > .lens-bend {
     backdrop-filter: url(#muis-lens);
   }
 }
