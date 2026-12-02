@@ -10,6 +10,7 @@ import {
 import { useEffect, useState, type ReactNode } from "react";
 import { MotionConfig } from "framer-motion";
 import { SmoothScroll } from "@/components/SmoothScroll";
+import { AppShell } from "@/components/layout/AppShell";
 
 import appCss from "../styles.css?url";
 // Imported through Vite so the content hash lands in the URL. Preloading the
@@ -358,8 +359,10 @@ function RootComponent() {
         <DynamicNotifications duration={3600}>
           {/* Announces whatever the player starts playing. */}
           <NowPlayingIsland />
-          {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
-          <Outlet />
+          {/* Required: the root shell stays mounted while only the route outlet changes. */}
+          <AppShell>
+            <Outlet />
+          </AppShell>
         </DynamicNotifications>
       </MotionConfig>
     </QueryClientProvider>
