@@ -174,7 +174,7 @@ export function AudioEngine() {
       title: track.name,
       artist: track.artist.join(", "),
       album: track.album,
-      artwork: art ? [{ src: art, sizes: "500x500", type: "image/jpeg" }] : [],
+      artwork: art ? [{ src: art, sizes: "300x300", type: "image/jpeg" }] : [],
     });
     const ms = navigator.mediaSession;
     try {
