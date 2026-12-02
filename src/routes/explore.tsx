@@ -4,7 +4,6 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { z } from "zod";
 import { Disc3, Loader2, Mic2, Music2, Play, Search, Shuffle, WifiOff } from "lucide-react";
 
-import { AppShell } from "@/components/layout/AppShell";
 import { EmptyState } from "@/components/ios/EmptyState";
 import { Screen } from "@/components/ios/Screen";
 import { SearchField } from "@/components/ios/SearchField";
@@ -174,7 +173,7 @@ function Explore() {
   ], [items, groups]);
 
   return (
-    <AppShell>
+    
       <Screen title="جستجو" subtitle="نام فارسی، لاتین یا بخشی از ترانه">
         {/* Stay below the fixed page controls while scrolling. */}
         <div className="sticky top-[calc(max(env(safe-area-inset-top),0.75rem)+3.75rem+0.5rem)] z-30 mx-auto w-full max-w-2xl px-4 py-2 sm:px-6">
@@ -276,7 +275,7 @@ function Explore() {
           </div>
         )}
       </Screen>
-    </AppShell>
+    
   );
 }
 
