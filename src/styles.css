@@ -1,6 +1,9 @@
 @import "tailwindcss" source(none);
 @source "../src";
 @import "tw-animate-css";
+
+/* Track artwork tint is scoped to the app shell, not the document root. */
+.ambient { --track-accent: oklch(0.55 0.17 280); }
 /* Local Peyda font files: load only the four weights used by the interface. */
 @font-face {
   font-family: "PeydaWebFaNum";
@@ -239,10 +242,6 @@
   --sidebar-border: var(--ios-separator);
   --sidebar-ring: oklch(0.545 0.215 256 / 0.55);
 
-  /* Set per-track from the artwork; drives the now-playing gradient. The
-     default is a deep indigo so the ambient glow never reads as the app's
-     own tint — the tint is for controls, this is for atmosphere. */
-  --track-accent: oklch(0.55 0.17 280);
   /* Room the fixed bottom chrome needs: the mini player, the floating tab bar
      and the home-indicator inset. Pages pad by this so content never hides
      under it. Keep in sync with the tab bar (56px) + its bottom clearance (24px) +
