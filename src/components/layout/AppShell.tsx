@@ -67,6 +67,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         isStandalone ? "h-dvh overflow-y-hidden" : "min-h-screen",
       )}
       data-home-page={pathname === "/" ? "true" : undefined}
+      data-standalone={isStandalone ? "true" : undefined}
     >
       {/* The living background, then the smeared cover on top of it. Together
           they are the scene every glass surface refracts. Decorative only — the
@@ -110,10 +111,14 @@ export function AppShell({ children }: { children: ReactNode }) {
       {/* The dock lives on every screen, the player included — the full player
           is a page, not a mode. The mini player keeps its distance there: the
           same track twice on one screen is noise, not navigation. */}
-      {!isStandalone && <MiniPlayer />}
-      {!isStandalone && <TabBar />}
+      <div className={isStandalone ? "invisible pointer-events-none" : undefined} aria-hidden={isStandalone}>
+        <MiniPlayer />
+      </div>
+      <div className={isStandalone ? "invisible pointer-events-none" : undefined} aria-hidden={isStandalone}>
+        <TabBar />
+      </div>
       <AnimatePresence>
-        {playerExpanded && (
+        {playerExpanded && !isStandalone && (
           <Suspense fallback={null}>
             <FullPlayer />
           </Suspense>
