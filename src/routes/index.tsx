@@ -5,7 +5,6 @@ import { motion, useReducedMotion, useScroll, useTransform } from "framer-motion
 
 import "@/home-motion.css";
 
-import { AppShell } from "@/components/layout/AppShell";
 import { CrystalScene } from "@/components/home/CrystalScene";
 import { QuickLinks } from "@/components/home/QuickLinks";
 import { ResumeCard } from "@/components/home/ResumeCard";
@@ -30,9 +29,9 @@ export const Route = createFileRoute("/")({ component: Home });
  */
 function Home() {
   return (
-    <AppShell>
+    
       <HomeExperience />
-    </AppShell>
+    
   );
 }
 
