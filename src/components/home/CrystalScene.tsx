@@ -10,6 +10,7 @@ import {
 } from "framer-motion";
 
 import { HOME_ASSETS } from "@/lib/home-config";
+import { useFxTier } from "@/lib/fx-tier";
 
 /**
  * The pinned 3D stage.
@@ -114,7 +115,55 @@ function Ring({ spread, quality }: { spread: MotionValue<number>; quality: "high
   );
 }
 
-export function CrystalScene({ anchorIds, reduce, quality }: { anchorIds: string[]; reduce: boolean; quality: "high" | "low" }) {
+type SceneProps = { anchorIds: string[]; reduce: boolean };
+
+export function CrystalScene({ anchorIds, reduce }: SceneProps) {
+  const tier = useFxTier();
+
+  if (tier === "lite") {
+    return (
+      <div className="wm-scene-layer" aria-hidden="true">
+        <div className="wm-scene-stage">
+          <div className="wm-lite-scene" />
+        </div>
+      </div>
+    );
+  }
+
+  if (tier === "mid") {
+    return (
+      <div className="wm-scene-layer" aria-hidden="true">
+        <div className="wm-scene-stage">
+          <div className="wm-mid-scene" />
+        </div>
+      </div>
+    );
+  }
+
+  return <FullCrystalScene anchorIds={anchorIds} reduce={reduce} />;
+}
+
+function FullCrystalScene({ anchorIds, reduce }: SceneProps) {
+  const [heroVisible, setHeroVisible] = useState(false);
+
+  useEffect(() => {
+    const hero = document.getElementById("wm-hero");
+    if (!hero) return;
+    const observer = new IntersectionObserver(([entry]) => {
+      setHeroVisible(entry.isIntersecting);
+    });
+    observer.observe(hero);
+    return () => observer.disconnect();
+  }, []);
+
+  return (
+    <div className="wm-scene-layer" aria-hidden="true">
+      {heroVisible ? <FullCrystalSceneContent anchorIds={anchorIds} reduce={reduce} /> : null}
+    </div>
+  );
+}
+
+function FullCrystalSceneContent({ anchorIds, reduce }: SceneProps) {
   const { scrollY } = useScroll();
   const keysRef = useRef<number[]>([0]);
   const posesRef = useRef<Pose[]>([poseFor(0, 1, false)]);
@@ -235,8 +284,7 @@ export function CrystalScene({ anchorIds, reduce, quality }: { anchorIds: string
     : ({ x, y: yv, scale, opacity } as unknown as MotionStyle);
 
   return (
-    <div className="wm-scene-layer" role="img" aria-label={media.alt}>
-      <div className="wm-scene-stage">
+    <div className="wm-scene-stage" role="img" aria-label={media.alt}>
         <motion.div className="wm-scene" style={sceneStyle}>
           {useMedia ? (
             media.kind === "video" ? (
@@ -267,7 +315,7 @@ export function CrystalScene({ anchorIds, reduce, quality }: { anchorIds: string
               <div className="wm-ringtilt">
                 <motion.div className="wm-ringaxis" style={reduce ? undefined : { rotateX: tilt }}>
                   <motion.div style={reduce ? undefined : { rotateY: ringSpin }} className="wm-ringspin">
-                    <Ring spread={ringSpread} quality={quality} />
+                    <Ring spread={ringSpread} quality="high" />
                   </motion.div>
                 </motion.div>
               </div>
@@ -276,7 +324,6 @@ export function CrystalScene({ anchorIds, reduce, quality }: { anchorIds: string
             </motion.div>
           )}
         </motion.div>
-      </div>
     </div>
   );
 }
