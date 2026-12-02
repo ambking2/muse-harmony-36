@@ -289,17 +289,7 @@ function RootComponent() {
           no screen can forget. */}
       <MotionConfig reducedMotion="user">
         <SmoothScroll />
-        {enableFullFx && (
-          <Suspense fallback={null}>
-            <LazyGlassResources />
-          </Suspense>
-        )}
-        {loadInstallPrompt && (
-          <Suspense fallback={null}>
-            <LazyWebAppInstallPrompt />
-          </Suspense>
-        )}
-        {/* Global audio engine — must live above the route outlet so playback persists across navigation. */}
+        {/* Persistent services and AppShell keep a stable sibling position. */}
         <AudioEngine />
         <AccountLibrarySync />
         {pathname === "/studio" ? (
@@ -313,6 +303,16 @@ function RootComponent() {
           <DynamicNotifications duration={3600}>
             <NowPlayingIsland />
           </DynamicNotifications>
+        )}
+        {enableFullFx && (
+          <Suspense fallback={null}>
+            <LazyGlassResources />
+          </Suspense>
+        )}
+        {loadInstallPrompt && (
+          <Suspense fallback={null}>
+            <LazyWebAppInstallPrompt />
+          </Suspense>
         )}
       </MotionConfig>
     </QueryClientProvider>
