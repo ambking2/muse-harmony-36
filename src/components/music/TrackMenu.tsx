@@ -40,15 +40,13 @@ export function TrackMenu({ track, playlistId, children }: { track: Track; playl
   const removeFromLibrary = useLibrary((s) => s.removeFromLibrary);
   const removeFromPlaylist = useLibrary((s) => s.removeFromPlaylist);
   const toggleFav = useLibrary((s) => s.toggleFavorite);
-  const favorites = useLibrary((s) => s.favorites);
   const playlists = useLibrary((s) => s.playlists);
   const createPlaylist = useLibrary((s) => s.createPlaylist);
   const addToPlaylist = useLibrary((s) => s.addToPlaylist);
-  const library = useLibrary((s) => s.library);
 
   const k = trackKey(track);
-  const inLibrary = library.some((x) => trackKey(x) === k);
-  const isFav = favorites.includes(k);
+  const inLibrary = useLibrary((s) => s.inLibrary(k));
+  const isFav = useLibrary((s) => s.isFavorite(k));
 
   const share = async () => {
     if (await shareTrack(track)) toast.success("لینک کپی شد");
