@@ -2,7 +2,6 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useMemo, useState, type ReactNode } from "react";
 import { Activity, AlertTriangle, CheckCircle2, ChevronRight, Database, Download, Eye, EyeOff, LayoutDashboard, ListMusic, Music2, RefreshCw, Search, ShieldCheck, Trash2, UserX, Users } from "lucide-react";
-import { AppShell } from "@/components/layout/AppShell";
 import { Screen } from "@/components/ios/Screen";
 import { Section } from "@/components/ios/Section";
 import { useSession } from "@/lib/account";
@@ -49,9 +48,9 @@ function AdminPage() {
     const url = URL.createObjectURL(new Blob([csv], {type:"text/csv;charset=utf-8"}));
     const link = document.createElement("a"); link.href=url; link.download=`muis-${kind}-${new Date().toISOString().slice(0,10)}.csv`; link.click(); URL.revokeObjectURL(url);
   };
-  if (session.isPending) return <AppShell><Screen title="مدیریت"><p className="p-8 text-center">در حال بررسی نشست…</p></Screen></AppShell>;
-  if (session.data?.username !== "amb") return <AppShell><Screen title="دسترسی محدود"><div className="mx-auto max-w-md py-16 text-center"><ShieldCheck className="mx-auto size-12 text-ios-label-tertiary"/><h2 className="type-title-2 mt-4">دسترسی مدیر لازم است</h2><p className="type-subheadline mt-2 text-ios-label-secondary">برای ورود به این بخش باید با حساب مدیر وارد شوید.</p></div></Screen></AppShell>;
-  return <AppShell><Screen title="مرکز مدیریت muis" back={{to:"/settings"}} actions={<button className="btn btn-gray h-9 min-h-9 px-3" onClick={()=>void query.refetch()} disabled={query.isFetching}><RefreshCw className={`size-4 ${query.isFetching?"animate-spin":""}`}/> بروزرسانی</button>}>
+  if (session.isPending) return <Screen title="مدیریت"><p className="p-8 text-center">در حال بررسی نشست…</p></Screen>;
+  if (session.data?.username !== "amb") return <Screen title="دسترسی محدود"><div className="mx-auto max-w-md py-16 text-center"><ShieldCheck className="mx-auto size-12 text-ios-label-tertiary"/><h2 className="type-title-2 mt-4">دسترسی مدیر لازم است</h2><p className="type-subheadline mt-2 text-ios-label-secondary">برای ورود به این بخش باید با حساب مدیر وارد شوید.</p></div></Screen>;
+  return <Screen title="مرکز مدیریت muis" back={{to:"/settings"}} actions={<button className="btn btn-gray h-9 min-h-9 px-3" onClick={()=>void query.refetch()} disabled={query.isFetching}><RefreshCw className={`size-4 ${query.isFetching?"animate-spin":""}`}/> بروزرسانی</button>}>
     <div className="space-y-5 pb-8">
       <div className="rounded-2xl border border-ios-separator bg-ios-card p-4"><div className="flex items-center justify-between gap-3"><div><p className="type-footnote text-ios-label-secondary">پنل کنترل و نظارت</p><h2 className="type-title-2 mt-1">سلام، مدیر 👋</h2><p className="type-footnote mt-1 text-ios-label-secondary">وضعیت کاربران، محتوای عمومی و سلامت داده‌ها</p></div><div className="rounded-2xl bg-ios-fill p-3"><ShieldCheck className="size-7"/></div></div>{query.data && <div className="mt-4 flex flex-wrap items-center gap-2 text-xs text-ios-label-secondary"><span className="inline-flex items-center gap-1 rounded-full bg-ios-fill px-2.5 py-1"><Activity className="size-3"/> بروزرسانی خودکار هر ۶۰ ثانیه</span><span className="rounded-full bg-ios-fill px-2.5 py-1">آخرین دریافت: {new Date(query.data.generatedAt).toLocaleTimeString("fa-IR")}</span></div>}</div>
       {query.isPending ? <p className="py-16 text-center text-ios-label-secondary">در حال دریافت اطلاعات…</p> : query.isError ? <div className="panel p-5 text-center"><AlertTriangle className="mx-auto size-8 text-ios-red"/><p className="mt-3">{(query.error as Error).message}</p><button className="btn btn-gray mt-3" onClick={()=>void query.refetch()}>تلاش دوباره</button></div> : query.data && <>
@@ -100,7 +99,7 @@ function AdminPage() {
       </>}
       <p className="type-footnote text-center text-ios-label-tertiary">muis Admin · فقط مدیر اصلی · اطلاعات محرمانه حساب‌ها نمایش داده نمی‌شود</p>
     </div>
-  </Screen></AppShell>;
+  </Screen>;
 }
 function Stat({icon,label,value}:{icon:ReactNode;label:string;value:number}){return <div className="panel p-4"><div className="flex items-center gap-2 text-ios-label-secondary">{icon}<span className="type-footnote">{label}</span></div><p className="mt-2 text-2xl font-semibold tabular-nums">{value.toLocaleString("fa-IR")}</p></div>;}
 function MiniStat({label,value,detail}:{label:string;value:string;detail:string}){return <div className="rounded-xl bg-ios-fill p-3"><p className="type-footnote text-ios-label-secondary">{label}</p><p className="mt-1 text-xl font-semibold tabular-nums">{value}</p><p className="type-footnote mt-1 text-ios-label-tertiary">{detail}</p></div>;}
