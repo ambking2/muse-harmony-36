@@ -1,7 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useMemo } from "react";
-import { AppShell } from "@/components/layout/AppShell";
 import { EmptyState } from "@/components/ios/EmptyState";
 import { Screen } from "@/components/ios/Screen";
 import { Section } from "@/components/ios/Section";
@@ -53,7 +52,7 @@ function AlbumPage() {
   const isFuzzy = exact.length === 0 && fuzzy.length > 0;
 
   return (
-    <AppShell>
+    
       <Screen title={decoded} back={{ to: "/explore" }} largeTitle={false}>
         <div className="space-y-6 pt-2">
           {hero ? (
@@ -143,6 +142,6 @@ function AlbumPage() {
           )}
         </div>
       </Screen>
-    </AppShell>
+    
   );
 }
