@@ -1116,8 +1116,6 @@
   justify-content: center;
   padding: 0;
   background: oklch(0.08 0.02 250 / .34);
-  -webkit-backdrop-filter: blur(3px);
-  backdrop-filter: blur(3px);
   animation: muis-install-dim .22s ease-out both;
 }
 .muis-install-card {
@@ -1132,8 +1130,6 @@
   border-bottom: 0;
   border-radius: 28px 28px 0 0;
   box-shadow: 0 -14px 48px oklch(0 0 0 / .18), inset 0 1px 0 oklch(1 0 0 / .16);
-  -webkit-backdrop-filter: blur(32px) saturate(1.5);
-  backdrop-filter: blur(32px) saturate(1.5);
   animation: muis-install-sheet-up .46s cubic-bezier(.2,.85,.25,1) both;
 }
 .muis-install-handle {
@@ -1952,8 +1948,6 @@ button.press:active {
   background: color-mix(in oklch, var(--ios-surface-raised) 88%, transparent) !important;
   color: var(--ios-label) !important;
   box-shadow: 0 12px 34px color-mix(in oklch, black 16%, transparent), inset 0 1px 0 color-mix(in oklch, white 22%, transparent) !important;
-  backdrop-filter: blur(22px) saturate(1.35);
-  -webkit-backdrop-filter: blur(22px) saturate(1.35);
   font-family: inherit;
   text-align: right;
 }
@@ -2004,13 +1998,6 @@ button.press:active {
     border-radius: 16px !important;
   }
 }
-@media (max-width: 1024px), (hover: none) and (pointer: coarse) {
-  .toaster [data-sonner-toast] {
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
-  }
-}
-
 /* Adaptive FX tiers: the only source of blur, saturation, mesh and shadow budgets. */
 :root[data-fx="full"] {
   --fx-panel-blur: 8px;
