@@ -520,13 +520,13 @@
 
 @utility glass {
   background: var(--color-glass);
-  backdrop-filter: blur(24px) saturate(180%);
+  backdrop-filter: var(--fx-glass-filter);
   border: 1px solid var(--color-border);
 }
 
 @utility glass-strong {
   background: var(--color-glass-strong);
-  backdrop-filter: blur(40px) saturate(200%);
+  backdrop-filter: var(--fx-glass-strong-filter);
   border: 1px solid var(--color-border);
 }
 
@@ -797,7 +797,7 @@
  */
 @utility lens {
   position: relative;
-  backdrop-filter: blur(var(--lens-blur)) saturate(var(--glass-sat)) brightness(1.06);
+  backdrop-filter: var(--fx-lens-filter);
 }
 
 /* Layer 1a. The bend itself: empty, so it only ever paints the backdrop. */
@@ -904,14 +904,14 @@
     var(--color-ios-surface) var(--material-alpha),
     transparent
   );
-  backdrop-filter: blur(var(--material-blur)) saturate(var(--glass-sat));
-  -webkit-backdrop-filter: blur(var(--material-blur)) saturate(var(--glass-sat));
+  backdrop-filter: var(--fx-material-filter);
+  -webkit-backdrop-filter: var(--fx-material-filter);
 }
 
 @utility material-thick {
   background: color-mix(in oklch, var(--color-ios-surface) 86%, transparent);
-  backdrop-filter: blur(calc(var(--material-blur) * 1.3)) saturate(var(--glass-sat));
-  -webkit-backdrop-filter: blur(calc(var(--material-blur) * 1.3)) saturate(var(--glass-sat));
+  backdrop-filter: var(--fx-material-strong-filter);
+  -webkit-backdrop-filter: var(--fx-material-strong-filter);
 }
 
 /*
@@ -924,8 +924,8 @@
  */
 @utility panel {
   background: color-mix(in oklch, var(--color-ios-surface) var(--surface-alpha), transparent);
-  backdrop-filter: blur(var(--panel-blur)) saturate(var(--glass-sat));
-  -webkit-backdrop-filter: blur(var(--panel-blur)) saturate(var(--glass-sat));
+  backdrop-filter: var(--fx-panel-filter);
+  -webkit-backdrop-filter: var(--fx-panel-filter);
   border: 1px solid var(--color-ios-separator);
   border-radius: var(--radius-card);
   box-shadow: var(--panel-shadow);
@@ -935,8 +935,8 @@
    element is the right answer rather than several small ones. */
 @utility card {
   background: color-mix(in oklch, var(--color-ios-surface) var(--surface-alpha), transparent);
-  backdrop-filter: blur(var(--panel-blur)) saturate(var(--glass-sat));
-  -webkit-backdrop-filter: blur(var(--panel-blur)) saturate(var(--glass-sat));
+  backdrop-filter: var(--fx-panel-filter);
+  -webkit-backdrop-filter: var(--fx-panel-filter);
   border-radius: var(--radius-card);
   overflow: hidden;
 }
@@ -1370,16 +1370,16 @@
 }
 
 .screen-top-frost-idle {
-  -webkit-backdrop-filter: none !important;
-  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
 }
 
 .screen-top-frost {
   background: transparent;
   border: 0;
   box-shadow: none;
-  -webkit-backdrop-filter: blur(28px) saturate(155%);
-  backdrop-filter: blur(28px) saturate(155%);
+  -webkit-backdrop-filter: var(--fx-top-frost-filter);
+  backdrop-filter: var(--fx-top-frost-filter);
   -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 30%, rgb(0 0 0 / 0.82) 48%, rgb(0 0 0 / 0.42) 70%, transparent 100%);
   mask-image: linear-gradient(to bottom, #000 0%, #000 30%, rgb(0 0 0 / 0.82) 48%, rgb(0 0 0 / 0.42) 70%, transparent 100%);
 }
@@ -1397,8 +1397,8 @@
   border-radius: 999px;
   border: 1px solid var(--color-ios-separator);
   background: color-mix(in oklch, var(--color-ios-surface) var(--material-alpha), transparent);
-  backdrop-filter: blur(var(--material-blur)) saturate(var(--glass-sat));
-  -webkit-backdrop-filter: blur(var(--material-blur)) saturate(var(--glass-sat));
+  backdrop-filter: var(--fx-material-filter);
+  -webkit-backdrop-filter: var(--fx-material-filter);
   box-shadow: var(--floating-shadow);
 }
 
@@ -1535,7 +1535,7 @@ button:disabled,
     color-mix(in oklch, var(--color-ios-tint) 12%, var(--color-ios-surface) 38%);
   border: 1px solid color-mix(in oklch, var(--color-ios-tint) 22%, var(--color-ios-separator));
   box-shadow: inset 0 1px 0 oklch(1 0 0 / 0.48), inset 0 -1px 0 oklch(0.35 0.04 255 / 0.10), 0 2px 8px oklch(0.2 0.03 255 / 0.08);
-  backdrop-filter: blur(10px) saturate(175%); -webkit-backdrop-filter: blur(10px) saturate(175%); pointer-events: none;
+  backdrop-filter: none; -webkit-backdrop-filter: none; pointer-events: none;
 }
 .dark .dock-tab-lens {
   background: radial-gradient(100% 130% at 50% 0%, oklch(1 0 0 / 0.14), transparent 72%),
