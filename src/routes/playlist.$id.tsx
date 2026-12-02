@@ -1,5 +1,4 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { AppShell } from "@/components/layout/AppShell";
 import { Screen } from "@/components/ios/Screen";
 import { useLibrary } from "@/stores/library";
 import { TrackRow } from "@/components/music/TrackRow";
@@ -29,14 +28,14 @@ function PlaylistPage() {
 
   if (!playlist) {
     return (
-      <AppShell>
+      
         <div className="py-16 text-center">
           <p className="text-muted-foreground">این پلی‌لیست پیدا نشد.</p>
           <Link to="/library" className="mt-4 inline-block text-primary underline">
             بازگشت به کتابخانه
           </Link>
         </div>
-      </AppShell>
+      
     );
   }
 
@@ -52,7 +51,7 @@ function PlaylistPage() {
   };
 
   return (
-    <AppShell>
+    
       <Screen title="پلی‌لیست" back={{ to: "/library" }} largeTitle={false}>
         <div className="space-y-5 pt-2">
           <div className="flex flex-wrap items-end gap-5">
@@ -191,6 +190,6 @@ function PlaylistPage() {
           )}
         </div>
       </Screen>
-    </AppShell>
+    
   );
 }
