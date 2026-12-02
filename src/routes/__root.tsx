@@ -304,17 +304,15 @@ function RootComponent() {
         <AccountLibrarySync />
         {pathname === "/studio" ? (
           <Outlet />
-        ) : enableFullFx ? (
-          <DynamicNotifications duration={3600}>
-            <NowPlayingIsland />
-            <AppShell>
-              <Outlet />
-            </AppShell>
-          </DynamicNotifications>
         ) : (
           <AppShell>
             <Outlet />
           </AppShell>
+        )}
+        {enableFullFx && (
+          <DynamicNotifications duration={3600}>
+            <NowPlayingIsland />
+          </DynamicNotifications>
         )}
       </MotionConfig>
     </QueryClientProvider>
