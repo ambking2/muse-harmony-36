@@ -8,9 +8,9 @@ The separate `data-glass="off"` preference overrides all glass filters and lens 
 
 | Token / feature | `full` | `mid` | `lite` |
 | --- | ---: | ---: | ---: |
-| Panel blur token | 8px | 0px | 0px |
+| Panel/card surfaces | flat (no backdrop blur) | flat | flat |
 | Material blur token | 14px | 5px | 0px |
-| Lens blur token | 8px (dock SVG lens only) | 0px | 0px |
+| SVG lens activation | dock only | off | off |
 | Glass saturation | 150% | 115% | 100% |
 | Top navigation frost | 12px blur | none | none |
 | Dock blur token | 0px; use the SVG lens instead | 2px | 0px |
