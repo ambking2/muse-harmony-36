@@ -23,15 +23,14 @@ import {
 import { EmptyState } from "@/components/ios/EmptyState";
 import { usePlayer } from "@/stores/player";
 import { usePlayerClock } from "@/stores/player-clock";
+import { useArtwork } from "@/hooks/use-artwork";
 import { useLibrary } from "@/stores/library";
 import {
   formatTime,
   getLyric,
-  getPicUrl,
   hasRealLyrics,
   isSameSong,
   lyricLookupQueries,
-  picKey,
   searchTracks,
   QUALITIES,
 } from "@/lib/gdmusic";
@@ -100,12 +99,7 @@ export function NowPlayingOverlay() {
   const [newPlaylistName, setNewPlaylistName] = useState("");
   const minimize = () => setExpanded(false);
 
-  const pic = useQuery({
-    queryKey: picKey(track?.source ?? "", track?.pic_id ?? "", 800),
-    enabled: !!track && !track.picUrl,
-    staleTime: 30 * 60_000,
-    queryFn: () => getPicUrl(track!.source, track!.pic_id, 800),
-  });
+  const artwork = useArtwork(track, 800);
 
   const lyrics = useQuery({
     queryKey: ["lyric", key],
@@ -171,7 +165,7 @@ export function NowPlayingOverlay() {
     );
   }
 
-  const art = track.picUrl ?? pic.data;
+  const art = artwork;
 
   // Rejects rather than resolving false: LoadingButton shows "کپی شد" only
   // after the action resolves, so a refused clipboard has to take the failure
