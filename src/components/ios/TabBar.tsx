@@ -66,7 +66,7 @@ export function TabBar() {
           <GlassBoundary fallback={frostSlab}>
             <GlisseTabBar
               aria-label="بخش‌های اصلی"
-              className="muis-glisse-tabbar"
+              className="muis-glisse-tabbar bevel"
               value={current}
               link={RouterAnchor}
               items={[...DOCK_ITEMS].reverse().map((item) => ({
