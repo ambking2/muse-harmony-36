@@ -2,7 +2,7 @@ import { createFileRoute, Link, useRouter } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { motion } from "framer-motion";
-import { GlassActionButton, GlassSelect } from "@/components/liquid-glass";
+import { GlassSelect } from "@/components/liquid-glass";
 import {
   GlassButtonGroup,
   GlassButtonGroupItem,
@@ -94,6 +94,7 @@ export function NowPlayingOverlay() {
   const [playlistOpen, setPlaylistOpen] = useState(false);
   const [sleepPopoverOpen, setSleepPopoverOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [downloadPending, setDownloadPending] = useState(false);
   const [newPlaylistName, setNewPlaylistName] = useState("");
   const minimize = () => setExpanded(false);
 
@@ -239,26 +240,32 @@ export function NowPlayingOverlay() {
                   </GlassMenuItem>
                   <GlassMenuSeparator />
                   <div className="px-2 py-2">
-                    <GlassActionButton
+                    <button
                       type="button"
-                      material="tinted"
-                      size="md"
-                      icon={<Download className="size-4" />}
-                      className="!h-11 w-full bg-ios-surface/60 text-foreground [&>span.relative]:-translate-x-7"
-                      disabled={downloaded}
-                      pendingLabel="در حال دانلود…"
-                      successLabel="دانلود شد"
-                      onAction={async () => {
-                        await downloadTrack(track, quality);
-                        const id = track.source + ":" + track.id + ":" + quality;
-                        const saved = useLibrary.getState().downloads.find((item) => item.id === id);
-                        if (saved?.status !== "done") {
-                          throw new Error("Offline download did not complete");
+                      className="btn-tinted flex h-11 w-full items-center justify-center gap-2 rounded-xl transition-transform active:scale-[0.99]"
+                      disabled={downloaded || downloadPending}
+                      aria-busy={downloadPending}
+                      onClick={async () => {
+                        setDownloadPending(true);
+                        try {
+                          await downloadTrack(track, quality);
+                          const id = track.source + ":" + track.id + ":" + quality;
+                          const saved = useLibrary.getState().downloads.find((item) => item.id === id);
+                          if (saved?.status !== "done") {
+                            throw new Error("Offline download did not complete");
+                          }
+                        } catch {
+                          toast.error("دانلود ناموفق بود", {
+                            description: "فضای ذخیره‌سازی یا اتصال را بررسی کن.",
+                          });
+                        } finally {
+                          setDownloadPending(false);
                         }
                       }}
                     >
-                      {downloaded ? "دانلود شده" : "دانلود برای پخش آفلاین"}
-                    </GlassActionButton>
+                      <Download className="size-4" />
+                      {downloaded ? "دانلود شده" : downloadPending ? "در حال دانلود…" : "دانلود برای پخش آفلاین"}
+                    </button>
                   </div>
                   <div className="px-2 py-2">
                     <GlassSelect
