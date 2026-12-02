@@ -10,6 +10,7 @@ import { floatUp, iconPop } from "@/lib/design/motion-gsap";
 import { useMagnetic } from "@/hooks/use-motion";
 import { useLibrary } from "@/stores/library";
 import { usePlayer } from "@/stores/player";
+import { usePlayerClock } from "@/stores/player-clock";
 import { trackKey } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
@@ -205,13 +206,13 @@ export function MiniPlayer() {
    this tiny leaf so the artwork, buttons, query and animated labels do not
    re-render on every progress tick. */
 function MiniPlayerProgress() {
-  const currentTime = usePlayer((state) => state.currentTime);
-  const duration = usePlayer((state) => state.duration);
+  const currentTime = usePlayerClock((clock) => clock.currentTime);
+  const duration = usePlayerClock((clock) => clock.duration);
   const progress = duration > 0 ? Math.min(1, currentTime / duration) : 0;
 
   return (
     <motion.div
-      className="h-full origin-left bg-ios-tint"
+      className="h-full origin-right bg-ios-tint"
       style={{ scaleX: progress }}
     />
   );
