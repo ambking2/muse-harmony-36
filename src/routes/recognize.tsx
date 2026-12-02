@@ -1,7 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowLeft, Mic } from "lucide-react";
 
-import { AppShell } from "@/components/layout/AppShell";
 import { Screen } from "@/components/ios/Screen";
 import { RecognizeSong } from "@/components/home/RecognizeSong";
 
@@ -11,7 +10,7 @@ export const Route = createFileRoute("/recognize")({
 
 function RecognizePage() {
   return (
-    <AppShell>
+    
       <Screen title="تشخیص آهنگ" subtitle="چند ثانیه از آهنگ را پخش کن">
         <div className="mt-4">
           <Link
@@ -38,6 +37,6 @@ function RecognizePage() {
           </div>
         </div>
       </Screen>
-    </AppShell>
+    
   );
 }
