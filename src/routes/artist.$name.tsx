@@ -1,7 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useMemo } from "react";
-import { AppShell } from "@/components/layout/AppShell";
 import { EmptyState } from "@/components/ios/EmptyState";
 import { Screen } from "@/components/ios/Screen";
 import { Section } from "@/components/ios/Section";
@@ -62,7 +61,7 @@ function ArtistPage() {
   const iranian = list.filter(isIranianTrack).length;
 
   return (
-    <AppShell>
+    
       <Screen title={decoded} back={{ to: "/explore" }} largeTitle={false}>
         <div className="space-y-6 pt-2">
           {hero && (
@@ -181,6 +180,6 @@ function ArtistPage() {
           )}
         </div>
       </Screen>
-    </AppShell>
+    
   );
 }
