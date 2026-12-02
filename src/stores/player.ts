@@ -27,6 +27,143 @@ interface PlayerState {
   playNext: (t: Track) => void;
   removeFromQueue: (index: number) => void;
   moveInQueue: (from: number, to: number) => void;
+  clearQueue: () => void;
+  next: () => void;
+  prev: () => void;
+  setPlaying: (p: boolean) => void;
+  setExpanded: (expanded: boolean) => void;
+  togglePlay: () => void;
+  seek: (t: number) => void;
+  setVolume: (v: number) => void;
+  toggleMute: () => void;
+  setQuality: (q: Quality) => void;
+  toggleShuffle: () => void;
+  cycleRepeat: () => void;
+  setPlaybackRate: (r: number) => void;
+  setSleepMinutes: (m: number | null) => void;
+  setAccent: (a: string | null) => void;
+}
+
+function shuffleArr<T>(arr: T[], keepIndex: number) {
+  if (arr.length === 0) return arr;
+  // Clamped rather than trusted: an index past the end used to pull
+  // `undefined` out of the array and splice it into the front of the queue.
+  const i = Math.max(0, Math.min(keepIndex, arr.length - 1));
+  const keep = arr[i];
+  const rest = arr.filter((_, k) => k !== i);
+  for (let j = rest.length - 1; j > 0; j--) {
+    const k = Math.floor(Math.random() * (j + 1));
+    [rest[j], rest[k]] = [rest[k], rest[j]];
+  }
+  return [keep, ...rest];
+}
+
+/** Tracks are identified by provider + id; position is not identity. */
+function sameTrack(a?: Track, b?: Track): boolean {
+  return !!a && !!b && a.id === b.id && a.source === b.source;
+}
+
+export const usePlayer = create<PlayerState>((set, get) => ({
+  queue: [],
+  originalQueue: [],
+  index: 0,
+  isPlaying: false,
+  isBuffering: false,
+  isExpanded: false,
+  volume: 1,
+  muted: false,
+  quality: 320,
+  shuffle: false,
+  repeat: "off",
+  playbackRate: 1,
+  sleepAt: null,
+  accent: null,
+
+  playTrack: (t, list) => {
+    const arr = list && list.length ? list : [t];
+    const found = arr.findIndex((x) => x.id === t.id && x.source === t.source);
+    set({
+      queue: arr,
+      originalQueue: arr,
+      index: found === -1 ? 0 : found,
+      shuffle: false,
+      isPlaying: true,
+      isBuffering: true,
+    });
+    resetPlayerClock();
+  },
+  playQueue: (list, startIndex = 0) => {
+    set({
+      queue: list,
+      originalQueue: list,
+      index: Math.min(Math.max(0, startIndex), Math.max(0, list.length - 1)),
+      shuffle: false,
+      isPlaying: true,
+      isBuffering: true,
+    });
+    resetPlayerClock();
+  },
+  addToQueue: (t) =>
+    set((s) => ({ queue: [...s.queue, t], originalQueue: [...s.originalQueue, t] })),
+  addTracks: (list) =>
+    set((s) => ({
+      queue: [...s.queue, ...list],
+      originalQueue: [...s.originalQueue, ...list],
+    })),
+  playNext: (t) =>
+    set((s) => {
+      const q = [...s.queue];
+      q.splice(s.index + 1, 0, t);
+      // Mirror the insert into the stored order, right after the current
+      // track. Without this the track vanished the moment shuffle was turned
+      // off, because the original order never learned it existed.
+      const o = [...s.originalQueue];
+      const current = s.queue[s.index];
+      const at = o.findIndex((x) => sameTrack(x, current));
+      o.splice(at === -1 ? o.length : at + 1, 0, t);
+      return { queue: q, originalQueue: o };
+    }),
+  removeFromQueue: (index) =>
+    set((s) => {
+      const target = s.queue[index];
+      const q = s.queue.filter((_, i) => i !== index);
+      // Filtered by identity, not by position. While shuffled, index `index`
+      // points at a different track in the stored order, and removing that one
+      // instead would resurrect a track the user just deleted.
+      const o = target ? s.originalQueue.filter((x) => !sameTrack(x, target)) : s.originalQueue;
+      let idx = s.index;
+      if (index < s.index) idx -= 1;
+      if (index === s.index) idx = Math.min(idx, q.length - 1);
+      return {
+        queue: q,
+        originalQueue: o,
+        index: Math.max(0, idx),
+        isPlaying: q.length === 0 ? false : s.isPlaying,
+      };
+    }),
+  // Move a queue item to an absolute position — used by queue drag & drop.
+  moveInQueue: (from, to) =>
+    set((s) => {
+      if (from === to) return s;
+      const clamp = (n: number) => Math.max(0, Math.min(n, s.queue.length));
+      const q = [...s.queue];
+      const [item] = q.splice(from, 1);
+      if (!item) return s;
+      q.splice(clamp(to), 0, item);
+      const current = s.queue[s.index];
+      const index = q.findIndex((t) => sameTrack(t, current));
+
+      // While shuffled, what the user is dragging is the *shuffled* order, and
+      // there is no meaningful equivalent position in the stored one. Leaving
+      // it alone is the honest answer: turning shuffle off restores the order
+      // the playlist was actually in.
+      if (s.shuffle) return { queue: q, index: index === -1 ? s.index : index };
+
+      const o = [...s.originalQueue];
+      const [stored] = o.splice(from, 1);
+      if (stored) o.splice(clamp(to), 0, stored);
+      return { queue: q, originalQueue: o, index: index === -1 ? s.index : index };
+    }),
   clearQueue: () => {
     set({
       queue: [],
