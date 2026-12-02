@@ -4,10 +4,6 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { motion } from "framer-motion";
 import { GlassSelect } from "@/components/liquid-glass";
 import {
-  GlassButtonGroup,
-  GlassButtonGroupItem,
-} from "@/components/liquid-glass/glass-button-group";
-import {
   GlassMenu,
   GlassMenuContent,
   GlassMenuItem,
@@ -751,12 +747,12 @@ function SleepSection({ onDone }: { onDone: () => void }) {
           </span>
         </div>
         <div className="mt-3 flex justify-center">
-          <GlassButtonGroup size="md" className="max-w-full">
-            <GlassButtonGroupItem onClick={() => { applyTimer(300); onDone(); }}>۵ دقیقه</GlassButtonGroupItem>
-            <GlassButtonGroupItem onClick={() => { applyTimer(900); onDone(); }}>۱۵ دقیقه</GlassButtonGroupItem>
-            <GlassButtonGroupItem onClick={() => { applyTimer(1800); onDone(); }}>۳۰ دقیقه</GlassButtonGroupItem>
-            <GlassButtonGroupItem onClick={() => { applyTimer(3600); onDone(); }}>۱ ساعت</GlassButtonGroupItem>
-          </GlassButtonGroup>
+          <div role="group" aria-label="مدت تایمر خواب" className="flex max-w-full items-center gap-1 rounded-xl bg-ios-fill p-1">
+            <button type="button" className="btn-gray rounded-lg px-3 py-2 text-xs" onClick={() => { applyTimer(300); onDone(); }}>۵ دقیقه</button>
+            <button type="button" className="btn-gray rounded-lg px-3 py-2 text-xs" onClick={() => { applyTimer(900); onDone(); }}>۱۵ دقیقه</button>
+            <button type="button" className="btn-gray rounded-lg px-3 py-2 text-xs" onClick={() => { applyTimer(1800); onDone(); }}>۳۰ دقیقه</button>
+            <button type="button" className="btn-gray rounded-lg px-3 py-2 text-xs" onClick={() => { applyTimer(3600); onDone(); }}>۱ ساعت</button>
+          </div>
         </div>
         {sleepAt && (
           <button
