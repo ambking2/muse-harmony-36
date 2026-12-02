@@ -2,7 +2,6 @@ import { createFileRoute } from "@tanstack/react-router";
 import { Heart, Mic2, Play, Shuffle } from "lucide-react";
 import { useState } from "react";
 
-import { AppShell } from "@/components/layout/AppShell";
 import { EmptyState } from "@/components/ios/EmptyState";
 import { Row } from "@/components/ios/Row";
 import { Screen } from "@/components/ios/Screen";
@@ -34,7 +33,7 @@ function FavoritesPage() {
   const tracks = favorites.map((key) => tracksById[key]).filter(Boolean);
 
   return (
-    <AppShell>
+    
       <Screen
         title="علاقه‌مندی‌ها"
         subtitle={
@@ -117,6 +116,6 @@ function FavoritesPage() {
           </div>
         )}
       </Screen>
-    </AppShell>
+    
   );
 }
