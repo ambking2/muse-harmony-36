@@ -76,13 +76,11 @@ export function NowPlayingOverlay() {
   const setQuality = usePlayer((s) => s.setQuality);
   const setExpanded = usePlayer((s) => s.setExpanded);
 
-  const favorites = useLibrary((s) => s.favorites);
-  const toggleFav = useLibrary((s) => s.toggleFavorite);
-  const downloads = useLibrary((s) => s.downloads);
   const key = track ? trackKey(track) : "";
-  const isFav = favorites.includes(key);
-  const downloaded = downloads.some((d) => d.id.startsWith(`${key}:`) && d.status === "done");
-  const library = useLibrary((s) => s.library);
+  const isFav = useLibrary((s) => s.isFavorite(key));
+  const downloaded = useLibrary((s) => s.isDownloaded(key));
+  const inLibrary = useLibrary((s) => s.inLibrary(key));
+  const toggleFav = useLibrary((s) => s.toggleFavorite);
   const playlists = useLibrary((s) => s.playlists);
   const addToLibrary = useLibrary((s) => s.addToLibrary);
   const removeFromLibrary = useLibrary((s) => s.removeFromLibrary);
@@ -91,7 +89,6 @@ export function NowPlayingOverlay() {
   const removeFromPlaylist = useLibrary((s) => s.removeFromPlaylist);
   const playNext = usePlayer((s) => s.playNext);
   const addToQueue = usePlayer((s) => s.addToQueue);
-  const inLibrary = library.some((item) => trackKey(item) === key);
 
   const [lyricsOpen, setLyricsOpen] = useState(false);
   const [playlistOpen, setPlaylistOpen] = useState(false);
