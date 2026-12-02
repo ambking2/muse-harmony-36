@@ -67,6 +67,7 @@
   top: 50%;
   width: 0;
   height: 0;
+  transform: var(--scene-transform, translate3d(0, 0, 0));
   transform-style: preserve-3d;
 }
 .wm-world, .wm-ringtilt, .wm-ringaxis, .wm-ringspin, .wm-ring3d, .wm-crystal, .wm-half {
