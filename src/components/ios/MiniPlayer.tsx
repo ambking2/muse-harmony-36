@@ -41,11 +41,9 @@ export function MiniPlayer() {
   const isBuffering = usePlayer((state) => state.isBuffering);
   const togglePlay = usePlayer((state) => state.togglePlay);
   const setExpanded = usePlayer((state) => state.setExpanded);
-  const favorites = useLibrary((state) => state.favorites);
-  const toggleFavorite = useLibrary((state) => state.toggleFavorite);
-
   const key = track ? trackKey(track) : "";
-  const isFavorite = !!key && favorites.includes(key);
+  const isFavorite = useLibrary((state) => (key ? state.isFavorite(key) : false));
+  const toggleFavorite = useLibrary((state) => state.toggleFavorite);
   const playRef = useMagnetic<HTMLButtonElement>();
 
   const art = useArtwork(track, 300);
