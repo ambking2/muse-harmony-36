@@ -1448,12 +1448,7 @@
 /* Explicit bevel utility for the few surfaces that need a tactile edge. */
 .bevel {
   border-color: color-mix(in oklch, var(--color-ios-separator) 78%, transparent);
-  box-shadow:
-    inset 0 1.25px 0 oklch(1 0 0 / 0.3),
-    inset 1px 0 0 oklch(1 0 0 / 0.14),
-    inset -1px 0 0 oklch(0 0 0 / 0.1),
-    inset 0 -1.35px 0 oklch(0 0 0 / 0.24),
-    var(--panel-shadow, 0 6px 18px oklch(0 0 0 / 0.18));
+  box-shadow: var(--fx-bevel-shadow);
 }
 
 /* Night-mode bevel: keep the same tactile glass edge across the app.
@@ -2033,4 +2028,173 @@ button.press:active {
     backdrop-filter: blur(12px);
     -webkit-backdrop-filter: blur(12px);
   }
+}
+
+/* Adaptive FX tiers: the only source of blur, saturation, mesh and shadow budgets. */
+:root[data-fx="full"] {
+  --fx-panel-blur: 8px;
+  --fx-material-blur: 14px;
+  --fx-lens-blur: 8px;
+  --fx-glass-sat: 150%;
+  --fx-panel-filter: none;
+  --fx-material-filter: blur(14px) saturate(150%);
+  --fx-material-strong-filter: none;
+  --fx-glass-filter: none;
+  --fx-glass-strong-filter: none;
+  --fx-lens-filter: none;
+  --fx-top-frost-filter: blur(12px) saturate(150%);
+  --fx-dock-blur: 8px;
+  --fx-mesh-filter: blur(58px) saturate(145%);
+  --fx-mesh-accent-filter: blur(64px);
+  --fx-ambient-filter: blur(68px) saturate(150%);
+  --fx-shadow: var(--panel-shadow);
+  --fx-bevel-shadow:
+    inset 0 1.25px 0 oklch(1 0 0 / 0.3),
+    inset 1px 0 0 oklch(1 0 0 / 0.14),
+    inset -1px 0 0 oklch(0 0 0 / 0.1),
+    inset 0 -1.35px 0 oklch(0 0 0 / 0.24),
+    var(--panel-shadow);
+  --fx-lens-enabled: 1;
+  --fx-backdrop-limit: 3;
+}
+
+:root[data-fx="mid"] {
+  --fx-panel-blur: 0px;
+  --fx-material-blur: 5px;
+  --fx-lens-blur: 0px;
+  --fx-glass-sat: 115%;
+  --fx-panel-filter: none;
+  --fx-material-filter: blur(5px) saturate(115%);
+  --fx-material-strong-filter: none;
+  --fx-glass-filter: none;
+  --fx-glass-strong-filter: none;
+  --fx-lens-filter: none;
+  --fx-top-frost-filter: none;
+  --fx-dock-blur: 2px;
+  --fx-mesh-filter: blur(28px) saturate(125%);
+  --fx-mesh-accent-filter: blur(30px);
+  --fx-ambient-filter: blur(32px) saturate(125%);
+  --fx-shadow: 0 4px 12px oklch(0 0 0 / 0.12);
+  --fx-bevel-shadow: inset 0 1px 0 oklch(1 0 0 / 0.18), var(--fx-shadow);
+  --fx-lens-enabled: 0;
+  --fx-backdrop-limit: 2;
+}
+
+:root[data-fx="lite"] {
+  --fx-panel-blur: 0px;
+  --fx-material-blur: 0px;
+  --fx-lens-blur: 0px;
+  --fx-glass-sat: 100%;
+  --fx-panel-filter: none;
+  --fx-material-filter: none;
+  --fx-material-strong-filter: none;
+  --fx-glass-filter: none;
+  --fx-glass-strong-filter: none;
+  --fx-lens-filter: none;
+  --fx-top-frost-filter: none;
+  --fx-dock-blur: 0px;
+  --fx-mesh-filter: none;
+  --fx-mesh-accent-filter: none;
+  --fx-ambient-filter: none;
+  --fx-shadow: none;
+  --fx-bevel-shadow: none;
+  --fx-lens-enabled: 0;
+  --fx-backdrop-limit: 0;
+}
+
+/* The fixed chrome owns the only CSS backdrop surfaces: dock, mini-player,
+   and (full tier only) the top navigation frost. Popovers use the shared
+   WebGL glass engine only while open; cards and buttons stay flat. */
+:root[data-fx="full"] .muis-glisse-tabbar,
+:root[data-fx="full"] .muis-glisse-mini-player {
+  -webkit-backdrop-filter: var(--fx-material-filter);
+  backdrop-filter: var(--fx-material-filter);
+}
+:root[data-fx="mid"] .muis-glisse-tabbar,
+:root[data-fx="mid"] .muis-glisse-mini-player {
+  -webkit-backdrop-filter: var(--fx-material-filter);
+  backdrop-filter: var(--fx-material-filter);
+}
+:root[data-fx="lite"] .muis-glisse-tabbar,
+:root[data-fx="lite"] .muis-glisse-mini-player {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+:root[data-fx] .material:not(.muis-glisse-mini-player),
+:root[data-fx] .material-thick,
+:root[data-fx] .glass,
+:root[data-fx] .glass-strong,
+:root[data-fx] .glass-btn,
+:root[data-fx] .card,
+:root[data-fx] .panel {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+:root[data-fx="full"] .screen-top-frost {
+  -webkit-backdrop-filter: var(--fx-top-frost-filter);
+  backdrop-filter: var(--fx-top-frost-filter);
+}
+:root[data-fx="mid"] .screen-top-frost,
+:root[data-fx="lite"] .screen-top-frost {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+:root[data-fx="full"] .mesh { filter: var(--fx-mesh-filter); }
+:root[data-fx="full"] .mesh-accent { filter: var(--fx-mesh-accent-filter); }
+:root[data-fx="full"] .ambient-art { filter: var(--fx-ambient-filter); }
+:root[data-fx="mid"] .mesh,
+:root[data-fx="mid"] .mesh-accent,
+:root[data-fx="mid"] .ambient-art {
+  animation: none;
+  filter: var(--fx-mesh-filter);
+}
+:root[data-fx="lite"] .mesh,
+:root[data-fx="lite"] .mesh-accent,
+:root[data-fx="lite"] .ambient-art {
+  display: none;
+  animation: none;
+  filter: none;
+}
+
+/* Cards remain solid in every tier so the fixed chrome stays within its budget. */
+:root[data-fx="full"] .card,
+:root[data-fx="full"] .panel {
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  box-shadow: var(--fx-shadow);
+}
+:root[data-fx="mid"] .card,
+:root[data-fx="mid"] .panel {
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  box-shadow: var(--fx-shadow);
+}
+:root[data-fx="lite"] .card,
+:root[data-fx="lite"] .panel {
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  box-shadow: none;
+}
+
+/* Glass-off is an explicit user override and wins over the device tier. */
+:root[data-glass="off"][data-fx="full"],
+:root[data-glass="off"][data-fx="mid"],
+:root[data-glass="off"][data-fx="lite"] {
+  --fx-panel-blur: 0px;
+  --fx-material-blur: 0px;
+  --fx-lens-blur: 0px;
+  --fx-glass-sat: 100%;
+  --fx-material-filter: none;
+  --fx-material-strong-filter: none;
+  --fx-glass-filter: none;
+  --fx-glass-strong-filter: none;
+  --fx-lens-filter: none;
+  --fx-top-frost-filter: none;
+  --fx-dock-blur: 0px;
+  --fx-mesh-filter: none;
+  --fx-mesh-accent-filter: none;
+  --fx-ambient-filter: none;
+  --fx-shadow: none;
+  --fx-bevel-shadow: none;
+  --fx-lens-enabled: 0;
 }
