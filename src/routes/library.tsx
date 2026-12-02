@@ -2,7 +2,6 @@ import { createFileRoute } from "@tanstack/react-router";
 import { Clock, History as HistoryIcon } from "lucide-react";
 import { useMemo, useState } from "react";
 
-import { AppShell } from "@/components/layout/AppShell";
 import { CountUp } from "@/components/ios/CountUp";
 import { EmptyState } from "@/components/ios/EmptyState";
 import { Screen } from "@/components/ios/Screen";
@@ -75,7 +74,7 @@ function LibraryPage() {
   const filtering = filter.trim().length > 0;
 
   return (
-    <AppShell>
+    
       <Screen
         title="کتابخانه"
         subtitle={
@@ -110,7 +109,7 @@ function LibraryPage() {
           {tab === "history" && <HistoryList tracks={played} filtering={filtering} />}
         </div>
       </Screen>
-    </AppShell>
+    
   );
 }
 
