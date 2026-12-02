@@ -1,5 +1,4 @@
 import { ChevronRight } from "lucide-react";
-import { GlassButton } from "@/components/liquid-glass";
 import { useEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
 
@@ -165,12 +164,13 @@ function BackButton({ to }: { to?: string }) {
 
 
   return (
-    <GlassButton
+    <button
+      type="button"
       aria-label="بازگشت"
-      className="muis-glisse-back"
-      icon={face}
+      className="btn-tinted grid size-11 place-items-center rounded-full transition-transform active:scale-95"
       onClick={go}
-      pull={false}
-    />
+    >
+      {face}
+    </button>
   );
 }
