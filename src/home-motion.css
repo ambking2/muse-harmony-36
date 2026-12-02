@@ -39,9 +39,9 @@
   -webkit-mask-image: linear-gradient(180deg, black, transparent 55%);
 }
 
-.ambient:has(.wm-page) > .mesh,
-.ambient:has(.wm-page) > .mesh-accent,
-.ambient:has(.wm-page) > .ambient-art { display: none; }
+.ambient[data-home-page="true"] > .mesh,
+.ambient[data-home-page="true"] > .mesh-accent,
+.ambient[data-home-page="true"] > .ambient-art { display: none; }
 
 /* ── Pinned layers: zero-height sticky rows. (A transformed ancestor breaks
    position:fixed in AppShell; sticky does not care.) ─────────────────── */
