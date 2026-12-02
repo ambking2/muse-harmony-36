@@ -770,13 +770,9 @@
 }
 
 @supports (backdrop-filter: url(#muis-lens)) {
-  .lens > .lens-bend {
+  :root[data-fx="full"] .muis-glisse-dock .lens > .lens-bend {
     backdrop-filter: url(#muis-lens);
   }
-
-  /* Keep the visual fallback enabled even on browsers that claim support
-     for backdrop-filter:url(). Some Chromium/WebView builds accept the
-     syntax but do not actually paint SVG displacement on a live backdrop. */
 }
 
 /* Layer 1b. Paints the same background as the page, then bends it.
