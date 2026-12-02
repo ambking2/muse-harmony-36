@@ -5,10 +5,8 @@ import { usePlayer } from "@/stores/player";
 /**
  * Derives a dominant colour from the current track's artwork and publishes it
  * as `--track-accent` so the UI can tint itself per-song (ambient glow,
- * now-playing gradient, progress bars). The artwork URL itself is published as
- * `--track-art`, which is what the blurred background layer behind the glass
- * panels is made of. Falls back to the theme indigo whenever the artwork is
- * missing, CORS-blocked, or fails to decode.
+ * now-playing gradient and progress bars. Falls back to the theme indigo when
+ * artwork is missing, CORS-blocked, or fails to decode.
  */
 
 const FALLBACK = "oklch(0.55 0.17 280)";
