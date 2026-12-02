@@ -638,7 +638,7 @@
   position: fixed;
   inset: -15%;
   z-index: -1;
-  background-image: none !important;
+  background-image: none;
   background-size: cover;
   background-position: center 20%;
   opacity: 0.5;
@@ -1703,33 +1703,23 @@ button:disabled,
 
 :root[data-glass="off"] .muis-glisse-mini-player,
 :root[data-glass="off"] .muis-glisse-tabbar,
-:root[data-glass="off"] .muis-glisse-search,
-:root[data-glass="off"] .muis-glisse-back,
 :root[data-glass="off"] .muis-glisse-create,
 :root[data-glass="off"] .muis-glisse-tabbar *,
-:root[data-glass="off"] .muis-glisse-search *,
-:root[data-glass="off"] .muis-glisse-back *,
 :root[data-glass="off"] .muis-glisse-create *,
 :root[data-glass="off"] .muis-glisse-tabbar *::before,
 :root[data-glass="off"] .muis-glisse-tabbar *::after,
-:root[data-glass="off"] .muis-glisse-search::before,
-:root[data-glass="off"] .muis-glisse-search::after,
-:root[data-glass="off"] .muis-glisse-back::before,
-:root[data-glass="off"] .muis-glisse-back::after,
 :root[data-glass="off"] .muis-glisse-create::before,
 :root[data-glass="off"] .muis-glisse-create::after {
-  -webkit-backdrop-filter: none !important;
-  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
 }
 
 :root[data-glass="off"] .muis-glisse-mini-player,
 :root[data-glass="off"] .muis-glisse-tabbar,
-:root[data-glass="off"] .muis-glisse-search,
-:root[data-glass="off"] .muis-glisse-back,
 :root[data-glass="off"] .muis-glisse-create {
-  background: var(--ios-surface) !important;
-  border-color: var(--ios-separator) !important;
-  box-shadow: 0 5px 16px oklch(0.3 0.02 268 / 0.09) !important;
+  background: var(--ios-surface);
+  border-color: var(--ios-separator);
+  box-shadow: 0 5px 16px oklch(0.3 0.02 268 / 0.09);
 }
 
 
@@ -1786,9 +1776,9 @@ button:disabled,
 
 :root[data-glass="off"] .muis-glisse-segmented .lg-tab-bar-glass,
 :root[data-glass="off"] .muis-glisse-segmented .lg-tab-lens {
-  -webkit-backdrop-filter: none !important;
-  backdrop-filter: none !important;
-  background-image: none !important;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  background-image: none;
 }
 
 
@@ -1843,16 +1833,16 @@ button:disabled,
   --lg-glass-active: var(--ios-surface-raised);
   --lg-lens-shine: 0;
   --lg-rim-shine: 0;
-  background: var(--ios-surface) !important;
+  background: var(--ios-surface);
   box-shadow: none;
-  -webkit-backdrop-filter: none !important;
-  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
 }
 
 :root[data-glass="off"] .muis-glisse-input.lg-input::before,
 :root[data-glass="off"] .muis-glisse-input.lg-input::after {
-  opacity: 0 !important;
-  background-image: none !important;
+  opacity: 0;
+  background-image: none;
 }
 
 /* Shared Glisse button language: the shared Button primitive uses Glisse's
@@ -1881,25 +1871,21 @@ button.press:active {
   button.press { transition: none; }
 }
 :root[data-glass="off"] .muis-glisse-button,
-:root[data-glass="off"] .muis-glisse-player-favorite,
 :root[data-glass="off"] .muis-glisse-player-share {
   --lg-glass: var(--ios-surface);
   --lg-glass-active: var(--ios-surface-raised);
   --lg-lens: transparent;
   --lg-lens-shine: 0;
   --lg-rim-shine: 0;
-  background: var(--ios-surface) !important;
-  box-shadow: none !important;
-  -webkit-backdrop-filter: none !important;
-  backdrop-filter: none !important;
+  background: var(--ios-surface);
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
 }
 :root[data-glass="off"] .muis-glisse-button::before,
 :root[data-glass="off"] .muis-glisse-button::after,
-:root[data-glass="off"] .muis-glisse-player-favorite::before,
-:root[data-glass="off"] .muis-glisse-player-favorite::after,
-:root[data-glass="off"] .muis-glisse-player-share::before,
 :root[data-glass="off"] .muis-glisse-player-share::after {
-  opacity: 0 !important;
+  opacity: 0;
 }
 /* Search field tucks into the fixed back-button row while scrolling. */
 .search-field-compact .muis-glisse-input.lg-input {
