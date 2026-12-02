@@ -2175,6 +2175,7 @@ button.press:active {
   --fx-lens-filter: none;
   --fx-top-frost-filter: none;
   --fx-dock-blur: 0px;
+  --fx-mini-blur: 0px;
   --fx-mesh-filter: none;
   --fx-mesh-accent-filter: none;
   --fx-ambient-filter: none;
