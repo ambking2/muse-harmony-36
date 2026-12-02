@@ -8,7 +8,7 @@ import {
   HeadContent,
   Scripts,
 } from "@tanstack/react-router";
-import { useEffect, useState, type ReactNode } from "react";
+import { lazy, Suspense, useEffect, useState, type ReactNode } from "react";
 import { MotionConfig } from "framer-motion";
 import { SmoothScroll } from "@/components/SmoothScroll";
 import { AppShell } from "@/components/layout/AppShell";
@@ -19,16 +19,17 @@ import appCss from "../styles.css?url";
 import peydaRegular from "../assets/fonts/PeydaWebFaNum-Regular.woff2?url";
 import peydaBold from "../assets/fonts/PeydaWebFaNum-Bold.woff2?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
-import { GlassDefs } from "@/components/ios/GlassDefs";
-import { GlassStyles } from "@/components/liquid-glass";
 import { DynamicNotifications, NowPlayingIsland } from "@/components/ios/dynamic-island";
 import { useSession } from "@/lib/account";
-import { initGlassMode } from "@/lib/glass";
+import { initGlassMode, useGlassMode } from "@/lib/glass";
+import { useFxTier } from "@/lib/fx-tier";
 import { initTheme } from "@/lib/theme";
 import { useAccountLibrary } from "@/lib/library-sync";
 import { AudioEngine } from "@/hooks/use-audio-engine";
 import { useLibrary } from "@/stores/library";
-import { Download, Share, X, Smartphone } from "lucide-react";
+
+const LazyWebAppInstallPrompt = lazy(() => import("@/components/pwa/WebAppInstallPrompt"));
+const LazyGlassResources = lazy(() => import("@/components/ios/GlassResources"));
 
 function NotFoundComponent() {
   return (
@@ -188,149 +189,14 @@ function AccountLibrarySync() {
   return null;
 }
 
-/** The shape Chrome hands to beforeinstallprompt; not in the DOM lib yet. */
-interface InstallPromptEvent extends Event {
-  prompt: () => Promise<void>;
-  userChoice: Promise<{ outcome: "accepted" | "dismissed" }>;
-}
-
-/** First-visit PWA install prompt, with browser-specific fallback instructions. */
-function WebAppInstallPrompt() {
-  const [visible, setVisible] = useState(false);
-  const [helpOpen, setHelpOpen] = useState(false);
-  const [ios, setIos] = useState(false);
-  const [deferredPrompt, setDeferredPrompt] = useState<InstallPromptEvent | null>(null);
-
-  useEffect(() => {
-    const w = window as Window & { __muisInstallPrompt?: InstallPromptEvent | null };
-    const isStandalone =
-      window.matchMedia("(display-mode: standalone)").matches ||
-      (navigator as Navigator & { standalone?: boolean }).standalone === true;
-    const isIOS =
-      /iphone|ipad|ipod/i.test(navigator.userAgent) ||
-      (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
-    setIos(isIOS);
-    if (isStandalone) return;
-
-    try {
-      if (localStorage.getItem("muis-install-dismissed") === "1") return;
-    } catch {
-      /* private mode: treat as never dismissed */
-    }
-
-    const onBeforeInstall = (event: Event) => {
-      event.preventDefault();
-      w.__muisInstallPrompt = event;
-      setDeferredPrompt(event);
-      setVisible(true);
-    };
-    const onInstalled = () => {
-      setVisible(false);
-      setDeferredPrompt(null);
-      try {
-        localStorage.removeItem("muis-install-dismissed");
-      } catch {
-        /* nothing to clear */
-      }
-    };
-    window.addEventListener("beforeinstallprompt", onBeforeInstall);
-    window.addEventListener("appinstalled", onInstalled);
-
-    // Some browsers (including iOS Safari) do not expose beforeinstallprompt.
-    // Still show a helpful first-visit install card; the button uses the native
-    // prompt whenever the browser provides it, otherwise it explains the steps.
-    const timer = window.setTimeout(() => setVisible(true), 1800);
-    return () => {
-      window.clearTimeout(timer);
-      window.removeEventListener("beforeinstallprompt", onBeforeInstall);
-      window.removeEventListener("appinstalled", onInstalled);
-    };
-  }, []);
-
-  const dismiss = () => {
-    setVisible(false);
-    setHelpOpen(false);
-    try {
-      localStorage.setItem("muis-install-dismissed", "1");
-    } catch {
-      /* private mode: the prompt will simply return next visit */
-    }
-  };
-
-  const install = async () => {
-    if (deferredPrompt) {
-      await deferredPrompt.prompt();
-      const choice = await deferredPrompt.userChoice;
-      setDeferredPrompt(null);
-      if (choice?.outcome === "accepted") setVisible(false);
-      else dismiss();
-      return;
-    }
-    setHelpOpen(true);
-  };
-
-  if (!visible) return null;
-  return (
-    <div className="muis-install-overlay" role="presentation">
-      <section
-        className="muis-install-card"
-        dir="rtl"
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="muis-install-title"
-      >
-        <div className="muis-install-handle" aria-hidden="true" />
-        <button className="muis-install-close" onClick={dismiss} aria-label="بستن اعلان نصب">
-          <X size={18} />
-        </button>
-        <div className="muis-install-heading">
-          <div className="muis-install-icon">
-            <Smartphone size={24} />
-          </div>
-          <div className="muis-install-copy">
-            <span className="muis-install-eyebrow">تجربه بهتر با muis</span>
-            <h2 id="muis-install-title">موسیقی همیشه دم دستت باشه</h2>
-            <p>وب‌اپ muis رو نصب کن تا مثل یک برنامه، مستقیم از صفحهٔ اصلی بازش کنی.</p>
-          </div>
-        </div>
-        {!helpOpen ? (
-          <button className="btn btn-filled muis-install-primary" onClick={install}>
-            <Download size={18} />
-            نصب وب‌اپ
-          </button>
-        ) : (
-          <div className="muis-install-help">
-            {ios ? (
-              <>
-                <p>
-                  <Share size={17} /> ۱. در Safari روی دکمهٔ اشتراک‌گذاری بزن.
-                </p>
-                <p>
-                  <span className="muis-install-plus">＋</span> ۲. گزینهٔ «افزودن به صفحهٔ اصلی» را
-                  انتخاب کن.
-                </p>
-                <p>۳. روی «افزودن» بزن تا muis نصب شود.</p>
-              </>
-            ) : (
-              <>
-                <p>از منوی مرورگر گزینهٔ «Install app» یا «افزودن به صفحهٔ اصلی» را انتخاب کن.</p>
-                <p>اگر این گزینه را نمی‌بینی، صفحه را در Chrome باز کن و دوباره امتحان کن.</p>
-              </>
-            )}
-          </div>
-        )}
-        <button className="btn btn-gray muis-install-later" onClick={dismiss}>
-          فعلاً نه
-        </button>
-      </section>
-    </div>
-  );
-}
-
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
   const pathname = useRouterState({ select: (state) => state.location.pathname });
   const hydrateDownloads = useLibrary((s) => s.hydrateDownloads);
+  const fxTier = useFxTier();
+  const glassMode = useGlassMode();
+  const [loadInstallPrompt, setLoadInstallPrompt] = useState(false);
+  const [enableFullFx, setEnableFullFx] = useState(false);
 
   // The inline head script has already put the saved glass mode on the root
   // element; this syncs the module store that the settings switch reads, so the
@@ -343,6 +209,77 @@ function RootComponent() {
     void hydrateDownloads();
   }, [hydrateDownloads]);
 
+  // Heavy glass resources and the dynamic island mount only when the root
+  // attribute and the user's saved glass preference both permit full FX.
+  useEffect(() => {
+    setEnableFullFx(fxTier === "full" && document.documentElement.dataset.glass !== "off");
+  }, [fxTier, glassMode]);
+
+  // Capture beforeinstallprompt immediately, but defer the UI chunk until a
+  // returning visitor interacts or the browser reaches an idle window.
+  useEffect(() => {
+    const w = window as Window & { __muisInstallPrompt?: Event | null };
+    const onBeforeInstall = (event: Event) => {
+      event.preventDefault();
+      w.__muisInstallPrompt = event;
+    };
+    const onInstalled = () => {
+      w.__muisInstallPrompt = null;
+    };
+    window.addEventListener("beforeinstallprompt", onBeforeInstall);
+    window.addEventListener("appinstalled", onInstalled);
+
+    let previousVisits = 0;
+    let dismissed = false;
+    try {
+      previousVisits = Number(localStorage.getItem("muis-install-visits") ?? "0");
+      localStorage.setItem("muis-install-visits", String(previousVisits + 1));
+      dismissed = localStorage.getItem("muis-install-dismissed") === "1";
+    } catch {
+      // If storage is unavailable, defer to idle rather than blocking the UI.
+      previousVisits = 1;
+    }
+
+    const standalone =
+      window.matchMedia("(display-mode: standalone)").matches ||
+      (navigator as Navigator & { standalone?: boolean }).standalone === true;
+    if (previousVisits < 1 || dismissed || standalone) {
+      return () => {
+        window.removeEventListener("beforeinstallprompt", onBeforeInstall);
+        window.removeEventListener("appinstalled", onInstalled);
+      };
+    }
+
+    let loaded = false;
+    let idleId: number | undefined;
+    let timeoutId: number | undefined;
+    const load = () => {
+      if (loaded) return;
+      loaded = true;
+      setLoadInstallPrompt(true);
+      window.removeEventListener("pointerdown", load);
+      window.removeEventListener("keydown", load);
+      if (idleId !== undefined) window.cancelIdleCallback(idleId);
+      if (timeoutId !== undefined) window.clearTimeout(timeoutId);
+    };
+    window.addEventListener("pointerdown", load, { once: true, passive: true });
+    window.addEventListener("keydown", load, { once: true });
+    if ("requestIdleCallback" in window) {
+      idleId = window.requestIdleCallback(load, { timeout: 5000 });
+    } else {
+      timeoutId = window.setTimeout(load, 5000);
+    }
+
+    return () => {
+      window.removeEventListener("pointerdown", load);
+      window.removeEventListener("keydown", load);
+      window.removeEventListener("beforeinstallprompt", onBeforeInstall);
+      window.removeEventListener("appinstalled", onInstalled);
+      if (idleId !== undefined) window.cancelIdleCallback(idleId);
+      if (timeoutId !== undefined) window.clearTimeout(timeoutId);
+    };
+  }, []);
+
   return (
     <QueryClientProvider client={queryClient}>
       {/* One place that teaches every animation in the app to listen to the OS.
@@ -352,28 +289,33 @@ function RootComponent() {
           no screen can forget. */}
       <MotionConfig reducedMotion="user">
         <SmoothScroll />
-        {/* The refraction filter every glass surface points at. Mounted once. */}
-        <GlassStyles />
-        <GlassDefs />
-        <WebAppInstallPrompt />
+        {enableFullFx && (
+          <Suspense fallback={null}>
+            <LazyGlassResources />
+          </Suspense>
+        )}
+        {loadInstallPrompt && (
+          <Suspense fallback={null}>
+            <LazyWebAppInstallPrompt />
+          </Suspense>
+        )}
         {/* Global audio engine — must live above the route outlet so playback persists across navigation. */}
         <AudioEngine />
         <AccountLibrarySync />
-        {/* The island wraps the whole app, so a notification can be raised from
-            any screen and still draw above all of them. `duration` is the
-            default lifetime for anything that does not set its own. */}
-        <DynamicNotifications duration={3600}>
-          {/* Announces whatever the player starts playing. */}
-          <NowPlayingIsland />
-          {/* Required: the root shell stays mounted while only the route outlet changes. */}
-          {pathname === "/studio" ? (
-            <Outlet />
-          ) : (
+        {pathname === "/studio" ? (
+          <Outlet />
+        ) : enableFullFx ? (
+          <DynamicNotifications duration={3600}>
+            <NowPlayingIsland />
             <AppShell>
               <Outlet />
             </AppShell>
-          )}
-        </DynamicNotifications>
+          </DynamicNotifications>
+        ) : (
+          <AppShell>
+            <Outlet />
+          </AppShell>
+        )}
       </MotionConfig>
     </QueryClientProvider>
   );
