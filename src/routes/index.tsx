@@ -1,5 +1,18 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowLeft, ArrowUp, ChevronDown, Play } from "lucide-react";
+import {
+  ArrowLeft,
+  ArrowUp,
+  ChevronDown,
+  Download,
+  Headphones,
+  Heart,
+  LibraryBig,
+  Mic2,
+  Play,
+  Radio,
+  Search,
+  Sparkles,
+} from "lucide-react";
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { motion, useReducedMotion, useScroll, useTransform } from "framer-motion";
 
@@ -45,6 +58,8 @@ function scrollToId(id: string, reduce: boolean) {
 }
 
 const fa = (n: number) => n.toLocaleString("fa-IR");
+
+const easeOut = [0.2, 0.8, 0.2, 1] as const;
 
 function HomeExperience() {
   const reduce = !!useReducedMotion();
@@ -122,7 +137,7 @@ function HomeExperience() {
   }, [mounted, resumeTrack, recent.length, liked.length, library.length]);
 
   const anchorIds = useMemo(
-    () => ["wm-hero", "wm-overview", ...chapters.map((c) => `wm-${c.id}`), "wm-end"],
+    () => ["wm-hero", "wm-overview", ...chapters.map((c) => `wm-${c.id}`), "wm-fast-paths", "wm-end"],
     [chapters],
   );
 
@@ -135,10 +150,13 @@ function HomeExperience() {
   return (
     <div className={`wm-page${reduce ? " wm-reduced" : ""}`} data-quality={quality} style={pageStyle}>
       <CrystalScene anchorIds={anchorIds} reduce={reduce} quality={quality} />
+      <MotionSignals reduce={reduce} />
       <EdgeRail chapters={chapters} reduce={reduce} />
       <Hero reduce={reduce} onOverview={() => scrollToId("wm-overview", reduce)} />
+      <SoundTicker reduce={reduce} />
 
       <ChapterSection id="wm-overview" no="—" en={C.overview.en} title={C.overview.title} reduce={reduce}>
+        <OverviewIntro reduce={reduce} />
         <ol className="wm-ov">
           {chapters.map((chapter, index) => (
             <li key={chapter.id}>
@@ -155,6 +173,7 @@ function HomeExperience() {
             </li>
           ))}
         </ol>
+        <SonicSystem reduce={reduce} />
       </ChapterSection>
 
       {chapters.map((chapter, index) => (
@@ -195,6 +214,8 @@ function HomeExperience() {
         </ChapterSection>
       ))}
 
+      <FastPaths reduce={reduce} />
+
       <section id="wm-end" className="wm-end" aria-label={C.ending.title}>
         <p className="wm-end-title">{C.ending.title}</p>
         <button type="button" className="wm-cta" onClick={() => scrollToId("wm-hero", reduce)}>
@@ -218,7 +239,7 @@ function Hero({ reduce, onOverview }: { reduce: boolean; onOverview: () => void 
       : {
           initial: { y: "115%" },
           animate: { y: 0 },
-          transition: { duration: 0.9, delay, ease: [0.2, 0.8, 0.2, 1] as const },
+          transition: { duration: 0.9, delay, ease: easeOut },
         };
   const words = [...C.title.line1, ...C.title.line2];
   const lastWord = words[words.length - 1];
@@ -262,6 +283,43 @@ function Hero({ reduce, onOverview }: { reduce: boolean; onOverview: () => void 
             </span>
           ))}
         </h1>
+        <motion.p
+          className="wm-hero-copy"
+          initial={reduce ? false : { opacity: 0, y: 16 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.7, delay: 0.52, ease: easeOut }}
+        >
+          {C.heroCopy}
+        </motion.p>
+        <motion.div
+          className="wm-hero-actions"
+          initial={reduce ? false : { opacity: 0, y: 16 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.7, delay: 0.66, ease: easeOut }}
+        >
+          <Link to="/explore" className="wm-primary-action">
+            <Search className="size-4" aria-hidden /> {C.ctas.primary}
+          </Link>
+          <Link to="/library" className="wm-secondary-action">
+            <LibraryBig className="size-4" aria-hidden /> {C.ctas.secondary}
+          </Link>
+          <button type="button" className="wm-secondary-action" onClick={onOverview}>
+            <Sparkles className="size-4" aria-hidden /> {C.ctas.overview}
+          </button>
+        </motion.div>
+        <motion.div
+          className="wm-hero-panel"
+          initial={reduce ? false : { opacity: 0, scale: 0.94, y: 18 }}
+          animate={{ opacity: 1, scale: 1, y: 0 }}
+          transition={{ duration: 0.8, delay: 0.82, ease: easeOut }}
+        >
+          {C.metrics.map((metric) => (
+            <span key={metric.label}>
+              <b>{metric.value}</b>
+              <small>{metric.label}</small>
+            </span>
+          ))}
+        </motion.div>
         {reduce && <p className="wm-note">{C.reducedMotionNote}</p>}
       </motion.div>
 
@@ -272,6 +330,134 @@ function Hero({ reduce, onOverview }: { reduce: boolean; onOverview: () => void 
         <button type="button" className="wm-cue" onClick={onOverview}>
           {C.nav.scroll} <ChevronDown className="size-4" aria-hidden />
         </button>
+      </div>
+    </section>
+  );
+}
+
+function MotionSignals({ reduce }: { reduce: boolean }) {
+  return (
+    <div className={`wm-signals${reduce ? " is-static" : ""}`} aria-hidden>
+      {Array.from({ length: 14 }, (_, i) => (
+        <span
+          key={i}
+          style={{
+            "--x": `${8 + ((i * 13) % 86)}%`,
+            "--y": `${7 + ((i * 17) % 78)}%`,
+            "--d": `${2.8 + (i % 5) * 0.45}s`,
+            "--delay": `${i * -0.32}s`,
+          } as CSSProperties}
+        />
+      ))}
+    </div>
+  );
+}
+
+function SoundTicker({ reduce }: { reduce: boolean }) {
+  const chips = [...C.genres, ...C.genres];
+  return (
+    <section className={`wm-ticker-wrap${reduce ? " is-static" : ""}`} aria-label="حال‌وهواهای موسیقی">
+      <div className="wm-ticker-fade" aria-hidden />
+      <div className="wm-ticker-track">
+        {chips.map((chip, index) => (
+          <span key={`${chip}-${index}`} className="wm-ticker-chip">
+            {chip}
+          </span>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+function OverviewIntro({ reduce }: { reduce: boolean }) {
+  return (
+    <motion.div
+      className="wm-overview-lead"
+      initial={reduce ? false : { opacity: 0, y: 24 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, amount: 0.45 }}
+      transition={{ duration: 0.7, ease: easeOut }}
+    >
+      <p>{C.overview.copy}</p>
+      <div className="wm-overview-stats" aria-label="آمار صفحه اصلی">
+        {C.metrics.map((metric) => (
+          <span key={metric.label}>
+            <b>{metric.value}</b>
+            <small>{metric.label}</small>
+          </span>
+        ))}
+      </div>
+    </motion.div>
+  );
+}
+
+function SonicSystem({ reduce }: { reduce: boolean }) {
+  const icons = [Headphones, LibraryBig, Download, Radio];
+  return (
+    <div className="wm-system-grid" aria-label="اجزای صفحه اصلی">
+      {C.systemCards.map((card, index) => {
+        const Icon = icons[index] ?? Headphones;
+        return (
+          <motion.article
+            key={card.no}
+            className="wm-system-card"
+            initial={reduce ? false : { opacity: 0, y: 28 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.28 }}
+            transition={{ duration: 0.65, delay: index * 0.08, ease: easeOut }}
+          >
+            <span className="wm-system-no">{card.no}</span>
+            <span className="wm-system-icon" aria-hidden>
+              <Icon className="size-5" />
+            </span>
+            <span className="wm-system-en">{card.en}</span>
+            <h3>{card.title}</h3>
+            <p>{card.body}</p>
+          </motion.article>
+        );
+      })}
+    </div>
+  );
+}
+
+function FastPaths({ reduce }: { reduce: boolean }) {
+  const icons = [Search, Heart, Mic2];
+  return (
+    <section id="wm-fast-paths" className="wm-fast" aria-labelledby="wm-fast-title">
+      <motion.div
+        className="wm-fast-head"
+        initial={reduce ? false : { opacity: 0, y: 28 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: true, amount: 0.35 }}
+        transition={{ duration: 0.7, ease: easeOut }}
+      >
+        <span className="wm-kicker">{C.closing.eyebrow}</span>
+        <h2 id="wm-fast-title">{C.closing.title}</h2>
+        <p>{C.closing.body}</p>
+      </motion.div>
+      <div className="wm-fast-grid">
+        {C.closing.cards.map((card, index) => {
+          const Icon = icons[index] ?? Search;
+          return (
+            <motion.article
+              key={card.title}
+              className="wm-fast-card"
+              initial={reduce ? false : { opacity: 0, y: 24 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.3 }}
+              transition={{ duration: 0.65, delay: index * 0.08, ease: easeOut }}
+            >
+              <span className="wm-fast-icon" aria-hidden>
+                <Icon className="size-5" />
+              </span>
+              <h3>{card.title}</h3>
+              <p>{card.body}</p>
+              <Link to={card.to} className="wm-fast-link">
+                {card.action} <ArrowLeft className="size-4" aria-hidden />
+              </Link>
+            </motion.article>
+          );
+        })}
       </div>
     </section>
   );
@@ -290,7 +476,7 @@ function EdgeRail({
   const { scrollYProgress } = useScroll();
 
   useEffect(() => {
-    const ids = ["wm-hero", "wm-overview", ...chapters.map((c) => `wm-${c.id}`)];
+    const ids = ["wm-hero", "wm-overview", ...chapters.map((c) => `wm-${c.id}`), "wm-fast-paths"];
     const els = ids.map((id) => document.getElementById(id)).filter(Boolean) as HTMLElement[];
     const io = new IntersectionObserver(
       (entries) => {
@@ -350,6 +536,7 @@ function ChapterSection({
   en,
   title,
   action,
+  reduce,
   children,
 }: {
   id: string;
@@ -361,12 +548,26 @@ function ChapterSection({
   children: ReactNode;
 }) {
   return (
-    <section id={id} className="wm-chapter" aria-labelledby={id + "-title"}>
+    <motion.section
+      id={id}
+      className="wm-chapter"
+      aria-labelledby={id + "-title"}
+      initial={reduce ? false : { opacity: 0.001, y: 48 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: false, amount: 0.18 }}
+      transition={{ duration: 0.78, ease: easeOut }}
+    >
       <header>
         <div className="wm-chapter-meta">
           <span className="wm-no">{no}</span>
           <span className="wm-rule-track" aria-hidden>
-            <span className="wm-rule" />
+            <motion.span
+              className="wm-rule"
+              initial={reduce ? false : { scaleX: 0 }}
+              whileInView={{ scaleX: 1 }}
+              viewport={{ once: false, amount: 0.65 }}
+              transition={{ duration: 0.9, ease: easeOut }}
+            />
           </span>
           <span className="wm-en">{en}</span>
         </div>
@@ -376,7 +577,7 @@ function ChapterSection({
         </div>
       </header>
       <div className="wm-chapter-body">{children}</div>
-    </section>
+    </motion.section>
   );
 }
 
