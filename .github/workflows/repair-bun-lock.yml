@@ -1,4 +1,4 @@
-name: Repair Bun lockfile
+name: Repair Bun lockfile and deploy trigger
 
 on:
   push:
