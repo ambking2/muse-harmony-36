@@ -19,11 +19,12 @@ import { motion, useReducedMotion, useScroll, useTransform } from "framer-motion
 import "@/home-motion.css";
 
 import { AppShell } from "@/components/layout/AppShell";
-import { CrystalScene } from "@/components/home/CrystalScene";
+import { SceneStage } from "@/components/home/SceneStage";
 import { QuickLinks } from "@/components/home/QuickLinks";
 import { ResumeCard } from "@/components/home/ResumeCard";
 import { PlaylistCard } from "@/components/music/PlaylistCard";
 import { TrackThumb } from "@/components/search/Rails";
+import { useLenis } from "@/hooks/use-lenis";
 import { useMounted } from "@/hooks/use-mounted";
 import { FEATURED_PLAYLISTS } from "@/lib/featured";
 import { HOME_CONFIG as C } from "@/lib/home-config";
@@ -63,6 +64,7 @@ const easeOut = [0.2, 0.8, 0.2, 1] as const;
 
 function HomeExperience() {
   const reduce = !!useReducedMotion();
+  useLenis(!reduce);
   const [quality, setQuality] = useState<"high" | "low">("high");
   useEffect(() => {
     const nav = navigator as Navigator & { deviceMemory?: number };
@@ -149,7 +151,7 @@ function HomeExperience() {
 
   return (
     <div className={`wm-page${reduce ? " wm-reduced" : ""}`} data-quality={quality} style={pageStyle}>
-      <CrystalScene anchorIds={anchorIds} reduce={reduce} quality={quality} />
+      <SceneStage anchorIds={anchorIds} reduce={reduce} quality={quality} />
       <MotionSignals reduce={reduce} />
       <EdgeRail chapters={chapters} reduce={reduce} />
       <Hero reduce={reduce} onOverview={() => scrollToId("wm-overview", reduce)} />
