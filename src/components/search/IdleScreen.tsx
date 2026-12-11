@@ -129,7 +129,8 @@ export function IdleScreen({
             {artists.map((artist) => (
               <Link
                 key={artist.latin}
-                to={`/artist/${encodeURIComponent(artist.fa)}`}
+                to="/artist/$name"
+                params={{ name: artist.fa }}
                 className="press flex min-w-0 items-center gap-2.5 rounded-xl bg-ios-fill/65 p-2.5 text-right"
               >
                 <span className="grid size-10 shrink-0 place-items-center rounded-full bg-tile-sky/90 text-white">

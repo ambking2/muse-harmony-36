@@ -12,6 +12,7 @@ import { Reveal } from "@/components/ios/Reveal";
 import { Row } from "@/components/ios/Row";
 import { useLibrary } from "@/stores/library";
 import { useSession } from "@/lib/account";
+import { useMounted } from "@/hooks/use-mounted";
 
 /**
  * The shortcuts at the bottom of home.
@@ -27,7 +28,11 @@ export function QuickLinks() {
   const downloads = useLibrary(
     (state) => state.downloads.filter((item) => item.status === "done").length,
   );
-  const { data: session } = useSession();
+  const { data: sessionData } = useSession();
+  // Session state only exists in the browser; reading it before hydration made
+  // the server and client text differ and forced React to re-render the page.
+  const mounted = useMounted();
+  const session = mounted ? sessionData : undefined;
 
   return (
     <Reveal index={0} className="mb-8">

@@ -182,7 +182,7 @@ export function NowPlayingOverlay() {
   const share = async () => {
     if (!(await shareTrack(track))) throw new Error("clipboard refused");
     toast.success("لینک آهنگ کپی شد", {
-      description: `${track.title} · ${track.artist.join("، ")}`,
+      description: `${track.name} · ${track.artist.join("، ")}`,
       duration: 2600,
     });
   };
