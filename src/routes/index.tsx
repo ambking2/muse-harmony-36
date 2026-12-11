@@ -24,7 +24,6 @@ import { QuickLinks } from "@/components/home/QuickLinks";
 import { ResumeCard } from "@/components/home/ResumeCard";
 import { PlaylistCard } from "@/components/music/PlaylistCard";
 import { TrackThumb } from "@/components/search/Rails";
-import { useLenis } from "@/hooks/use-lenis";
 import { useMounted } from "@/hooks/use-mounted";
 import { FEATURED_PLAYLISTS } from "@/lib/featured";
 import { HOME_CONFIG as C } from "@/lib/home-config";
@@ -64,7 +63,6 @@ const easeOut = [0.2, 0.8, 0.2, 1] as const;
 
 function HomeExperience() {
   const reduce = !!useReducedMotion();
-  useLenis(!reduce);
   const [quality, setQuality] = useState<"high" | "low">("high");
   useEffect(() => {
     const nav = navigator as Navigator & { deviceMemory?: number };

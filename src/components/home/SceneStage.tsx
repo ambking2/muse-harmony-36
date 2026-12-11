@@ -54,12 +54,16 @@ export function SceneStage({
   const [webgl, setWebgl] = useState(false);
 
   useEffect(() => {
-    if (reduce || quality === "low") return;
+    if (reduce || quality === "low") {
+      setWebgl(false);
+      return;
+    }
     if (webglSupported()) setWebgl(true);
   }, [reduce, quality]);
 
   const css = <CrystalScene anchorIds={anchorIds} reduce={reduce} quality={quality} />;
-  if (!webgl) return css;
+  // Drop back to the CSS scene as soon as the device is judged slow or motion is reduced.
+  if (!webgl || reduce || quality === "low") return css;
 
   return (
     <SceneBoundary fallback={css}>
